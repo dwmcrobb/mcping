@@ -65,6 +65,7 @@ namespace Dwm {
     {
     public:
       HostPingers(const std::vector<std::string> & hosts);
+      ~HostPingers();
       bool Start();
       void Stop();
       bool GetRttStats(const std::string & host,
