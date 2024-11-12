@@ -1,0 +1,160 @@
+//===========================================================================
+// @(#) $DwmPath$
+//===========================================================================
+//  Copyright (c) Daniel W. McRobb 2024
+//  All rights reserved.
+//
+//  Redistribution and use in source and binary forms, with or without
+//  modification, are permitted provided that the following conditions
+//  are met:
+//
+//  1. Redistributions of source code must retain the above copyright
+//     notice, this list of conditions and the following disclaimer.
+//  2. Redistributions in binary form must reproduce the above copyright
+//     notice, this list of conditions and the following disclaimer in the
+//     documentation and/or other materials provided with the distribution.
+//  3. The names of the authors and copyright holders may not be used to
+//     endorse or promote products derived from this software without
+//     specific prior written permission.
+//
+//  IN NO EVENT SHALL DANIEL W. MCROBB BE LIABLE TO ANY PARTY FOR
+//  DIRECT, INDIRECT, SPECIAL, INCIDENTAL, OR CONSEQUENTIAL DAMAGES,
+//  INCLUDING LOST PROFITS, ARISING OUT OF THE USE OF THIS SOFTWARE,
+//  EVEN IF DANIEL W. MCROBB HAS BEEN ADVISED OF THE POSSIBILITY OF SUCH
+//  DAMAGE.
+//
+//  THE SOFTWARE PROVIDED HEREIN IS ON AN "AS IS" BASIS, AND
+//  DANIEL W. MCROBB HAS NO OBLIGATION TO PROVIDE MAINTENANCE, SUPPORT,
+//  UPDATES, ENHANCEMENTS, OR MODIFICATIONS. DANIEL W. MCROBB MAKES NO
+//  REPRESENTATIONS AND EXTENDS NO WARRANTIES OF ANY KIND, EITHER
+//  IMPLIED OR EXPRESS, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
+//  WARRANTIES OF MERCHANTABILITY OR FITNESS FOR A PARTICULAR PURPOSE,
+//  OR THAT THE USE OF THIS SOFTWARE WILL NOT INFRINGE ANY PATENT,
+//  TRADEMARK OR OTHER RIGHTS.
+//===========================================================================
+
+//---------------------------------------------------------------------------
+//!  \file DwmMcpingHostPingers.cc
+//!  \author Daniel W. McRobb
+//!  \brief NOT YET DOCUMENTED
+//---------------------------------------------------------------------------
+
+extern "C" {
+  #include <unistd.h>
+}
+
+#include "DwmPacer.hh"
+#include "DwmMcpingHostPingers.hh"
+
+namespace Dwm {
+
+  namespace Mcping {
+
+    using namespace std;
+    namespace ip = boost::asio::ip;
+
+    //------------------------------------------------------------------------
+    //!  
+    //------------------------------------------------------------------------
+    HostPingers::HostPingers()
+        : _ioService(), _sock(_ioService, ip::icmp::v4()), _thread(), _mtx(),
+          _pingers()
+    {
+      _id = getpid() & 0xFFFF;
+      SetSocketOptions();
+    }
+    
+    //------------------------------------------------------------------------
+    //!  
+    //------------------------------------------------------------------------
+    void HostPingers::SetSocketOptions()
+    {
+      _sock.non_blocking(true);
+
+      boost::asio::socket_base::receive_buffer_size rcvBufOption(65536);
+      _sock.set_option(rcvBufOption);
+
+      boost::asio::socket_base::receive_low_watermark lowWaterOption(72);
+      _sock.set_option(lowWaterOption);
+
+      return;
+    }
+
+    //------------------------------------------------------------------------
+    //!  
+    //------------------------------------------------------------------------
+    bool HostPingers::SocketReadable()
+    {
+      bool  rc = false;
+      fd_set  readfds;
+
+      int  fd = _sock.native_handle();
+      FD_ZERO(&readfds);
+      FD_SET(fd, &readfds);
+      struct timeval  timeout = { 0, 500000 };
+      if (select(fd+1, &readfds, nullptr, nullptr, &timeout) > 0) {
+        if (FD_ISSET(fd, &readfds)) {
+          rc = true;
+        }
+      }
+      return rc;
+    }
+
+    //------------------------------------------------------------------------
+    //!  
+    //------------------------------------------------------------------------
+    void HostPingers::HandlePacket(const IcmpTimestamp & ts, size_t len,
+                                   const ip::icmp::endpoint & sender)
+    {
+      _rcvbuf.commit(len);
+      std::istream  is(&_rcvbuf);
+      Ipv4Header  ipv4Hdr;
+      IcmpEcho    echo;
+      if (ipv4Hdr.Read(is)) {
+        if (echo.Read(is)) {
+          if ((echo.Id() == _id) && (echo.Type() == 0)) {
+            auto  it = _pingers.find(ipv4Hdr.SrcAddr());
+            if (it != _pingers.end()) {
+              it->second.HandleReply(ts, len, ipv4Hdr, echo);
+            }
+          }
+        }
+      }
+      _rcvbuf.consume(_rcvbuf.size());
+    }
+
+    //------------------------------------------------------------------------
+    //!  
+    //------------------------------------------------------------------------
+    void HostPingers::Run()
+    {
+      IcmpTimestamp       ts;
+      Dwm::Pacer          pollPacer(1);
+      ip::icmp::endpoint  sender;
+      
+      while (_shouldRun) {
+        for (auto & pinger : _pingers) {
+          pinger.second.Send();
+          if (SocketReadable()) {
+            bool  doneReading = false;
+            while (! doneReading) {
+              try {
+                ts.SetNow();
+                size_t len = _sock.receive_from(_rcvbuf.prepare(65526),
+                                                sender);
+                HandlePacket(ts, len, sender);
+              }
+              catch (...) {
+                doneReading = true;
+              }
+            }
+          }
+        }
+        pollPacer.Pace();
+      }
+    }
+    
+        
+  }  // namespace Mcping
+
+}  // namespace Dwm
