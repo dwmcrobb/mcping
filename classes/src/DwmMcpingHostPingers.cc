@@ -68,6 +68,7 @@ namespace Dwm {
         ip::icmp::endpoint  ep =
           *(resolver.resolve(ip::icmp::v4(), host, "").begin());
         ip::address_v4  addr = ep.address().to_v4();
+        _hosts[host] = addr;
         _pingers[addr] = HostPinger(&_sock, _id, ep);
       }
     }
@@ -92,6 +93,28 @@ namespace Dwm {
         _thread.join();
       }
       return;
+    }
+
+    //------------------------------------------------------------------------
+    //!  
+    //------------------------------------------------------------------------
+    bool HostPingers::GetRttStats(const std::string & host,
+                                  std::array<uint32_t,5> & stats,
+                                  RttDatum & lastDatum, double & pktLoss)
+    {
+      bool  rc = false;
+      auto  hit = _hosts.find(host);
+      if (hit != _hosts.end()) {
+        auto  pit = _pingers.find(hit->second);
+        if (pit != _pingers.end()) {
+          const RttData & rttData = pit->second.Data();
+          stats = rttData.Stats();
+          lastDatum = rttData.LastDatum();
+          pktLoss = rttData.PacketLoss();
+          rc = true;
+        }
+      }
+      return rc;
     }
     
     //------------------------------------------------------------------------

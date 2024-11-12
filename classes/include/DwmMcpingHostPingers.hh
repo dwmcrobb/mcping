@@ -67,16 +67,20 @@ namespace Dwm {
       HostPingers(const std::vector<std::string> & hosts);
       bool Start();
       void Stop();
+      bool GetRttStats(const std::string & host,
+                       std::array<uint32_t,5> & stats,
+                       RttDatum & lastDatum, double & pktLoss);
       
     private:
-      boost::asio::io_service              _ioService;
-      uint16_t                             _id;
-      boost::asio::ip::icmp::socket        _sock;
-      std::thread                          _thread;
-      mutable std::mutex                   _mtx;
-      std::atomic<bool>                    _shouldRun;
-      std::map<ip::address_v4,HostPinger>  _pingers;
-      boost::asio::streambuf               _rcvbuf;
+      boost::asio::io_service               _ioService;
+      uint16_t                              _id;
+      boost::asio::ip::icmp::socket         _sock;
+      std::thread                           _thread;
+      mutable std::mutex                    _mtx;
+      std::atomic<bool>                     _shouldRun;
+      std::map<std::string,ip::address_v4>  _hosts;
+      std::map<ip::address_v4,HostPinger>   _pingers;
+      boost::asio::streambuf                _rcvbuf;
       
       void SetSocketOptions();
       bool SocketReadable();
