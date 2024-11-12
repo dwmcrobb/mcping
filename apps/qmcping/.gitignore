@@ -1,0 +1,4 @@
+*.o
+qmcping.app/**
+.qmake.stash
+Makefile
