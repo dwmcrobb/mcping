@@ -45,7 +45,9 @@
 #include <atomic>
 #include <map>
 #include <mutex>
+#include <string>
 #include <thread>
+#include <vector>
 #include <boost/asio.hpp>
 
 #include "DwmMcpingHostPinger.hh"
@@ -56,10 +58,13 @@ namespace Dwm {
 
     namespace ip = boost::asio::ip;
     
+    //------------------------------------------------------------------------
+    //!  
+    //------------------------------------------------------------------------
     class HostPingers
     {
     public:
-      HostPingers();
+      HostPingers(const std::vector<std::string> & hosts);
       bool Start();
       void Stop();
       

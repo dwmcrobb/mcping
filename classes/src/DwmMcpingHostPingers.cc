@@ -56,12 +56,42 @@ namespace Dwm {
     //------------------------------------------------------------------------
     //!  
     //------------------------------------------------------------------------
-    HostPingers::HostPingers()
+    HostPingers::HostPingers(const std::vector<std::string> & hosts)
         : _ioService(), _sock(_ioService, ip::icmp::v4()), _thread(), _mtx(),
           _pingers()
     {
       _id = getpid() & 0xFFFF;
       SetSocketOptions();
+
+      ip::icmp::resolver  resolver(_ioService);
+      for (const auto & host : hosts) {
+        ip::icmp::endpoint  ep =
+          *(resolver.resolve(ip::icmp::v4(), host, "").begin());
+        ip::address_v4  addr = ep.address().to_v4();
+        _pingers[addr] = HostPinger(&_sock, _id, ep);
+      }
+    }
+
+    //------------------------------------------------------------------------
+    //!  
+    //------------------------------------------------------------------------
+    bool HostPingers::Start()
+    {
+      _shouldRun.store(true);
+      _thread = std::thread(&HostPingers::Run, this);
+      return true;
+    }
+
+    //------------------------------------------------------------------------
+    //!  
+    //------------------------------------------------------------------------
+    void HostPingers::Stop()
+    {
+      _shouldRun.store(false);
+      if (_thread.joinable()) {
+        _thread.join();
+      }
+      return;
     }
     
     //------------------------------------------------------------------------
