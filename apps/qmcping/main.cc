@@ -17,8 +17,25 @@ static Dwm::Mcping::HostPingers         *g_hostPingers = nullptr;
 //----------------------------------------------------------------------------
 //!  
 //----------------------------------------------------------------------------
+void SetStatBoxPens(QCPStatisticalBox *box, const QColor & color)
+{
+  QPen  medianPen(color);
+  medianPen.setWidth(3);
+  box->setMedianPen(medianPen);
+  box->setWhiskerPen(medianPen);
+  box->setWhiskerBarPen(medianPen);
+  medianPen.setWidth(2);
+  box->setPen(medianPen);
+  return;
+}
+
+//----------------------------------------------------------------------------
+//!  
+//----------------------------------------------------------------------------
 void SetStatBoxBrush(QCPStatisticalBox *box)
 {
+  SetStatBoxPens(box, QColor(0,255,0,255));
+  
   double  key = box->dataMainKey(0);
   double  minX = key - (box->width() / 2);
   double  maxX = key + (box->width() / 2);
@@ -29,6 +46,26 @@ void SetStatBoxBrush(QCPStatisticalBox *box)
   QLinearGradient  gradient(topLeft, bottomRight);
   gradient.setColorAt(0, QColor(0, 100, 38, 255));
   gradient.setColorAt(1, QColor(0, 30, 12, 255));
+  QBrush  brush(gradient);
+  box->setBrush(brush);
+}
+
+//----------------------------------------------------------------------------
+//!  
+//----------------------------------------------------------------------------
+void SetStatBoxBrushActive(QCPStatisticalBox *box)
+{
+  SetStatBoxPens(box, QColor(255,255,255,255));
+  double  key = box->dataMainKey(0);
+  double  minX = key - (box->width() / 2);
+  double  maxX = key + (box->width() / 2);
+  double  minY = box->data()->at(0)->lowerQuartile;
+  double  maxY = box->data()->at(0)->upperQuartile;
+  QPointF  topLeft = box->coordsToPixels(minX, maxY);
+  QPointF  bottomRight = box->coordsToPixels(maxX, minY);
+  QLinearGradient  gradient(topLeft, bottomRight);
+  gradient.setColorAt(0, QColor(0, 200, 200, 255));
+  gradient.setColorAt(1, QColor(0, 60, 60, 255));
   QBrush  brush(gradient);
   box->setBrush(brush);
 }
@@ -50,21 +87,6 @@ void SetCustomPlotBackground(QCustomPlot *customPlot)
 //----------------------------------------------------------------------------
 //!  
 //----------------------------------------------------------------------------
-void SetStatBoxPens(QCPStatisticalBox *box)
-{
-  QPen  medianPen(QColor(0,255,0,255));
-  medianPen.setWidth(3);
-  box->setMedianPen(medianPen);
-  box->setWhiskerPen(medianPen);
-  box->setWhiskerBarPen(medianPen);
-  medianPen.setWidth(2);
-  box->setPen(medianPen);
-  return;
-}
-
-//----------------------------------------------------------------------------
-//!  
-//----------------------------------------------------------------------------
 void SetStatBoxOutlierStyle(QCPStatisticalBox *box)
 {
   QCPScatterStyle  outlierStyle;
@@ -77,7 +99,7 @@ void SetStatBoxOutlierStyle(QCPStatisticalBox *box)
   box->setOutlierStyle(outlierStyle);
   return;
 }
-  
+
 //----------------------------------------------------------------------------
 //!  
 //----------------------------------------------------------------------------
@@ -89,7 +111,7 @@ AddStatBox(QCustomPlot *plot, QSharedPointer<QCPAxisTickerText> xTicker,
   QCPStatisticalBox  *box = new QCPStatisticalBox(plot->xAxis, plot->yAxis);
   box->setLayer(name);
   box->layer()->setMode(QCPLayer::lmBuffered);
-  SetStatBoxPens(box);
+  SetStatBoxPens(box, QColor(0,255,0,255));
   QCPStatisticalBoxData  data(index, stats[0], stats[1], stats[2], stats[3],
                               stats[4], QVector<double>() << stats[5]);
   QCPStatisticalBoxDataContainer  dataC;
@@ -123,7 +145,7 @@ void UpdateStatBox(std::map<std::string,QCPStatisticalBox *>::iterator it)
     QCPStatisticalBoxDataContainer  dataC;
     dataC.add(data);
     box->data()->set(dataC);
-    SetStatBoxBrush(box);
+    SetStatBoxBrushActive(box);
     box->layer()->replot();
   }
   return;
@@ -136,11 +158,18 @@ void TestDataSlot()
 {
   static std::map<std::string,QCPStatisticalBox *>::iterator  it =
     g_boxes.begin();
-  
-  UpdateStatBox(it);
+  static std::map<std::string,QCPStatisticalBox *>::iterator  previt = it;
+
   ++it;
   if (it == g_boxes.end()) {
     it = g_boxes.begin();
+  }
+  UpdateStatBox(it);
+  SetStatBoxBrush(previt->second);
+  previt->second->layer()->replot();
+  ++previt;
+  if (previt == g_boxes.end()) {
+    previt = g_boxes.begin();
   }
   // g_customPlot->replot();
   return;
@@ -161,13 +190,16 @@ int main(int argc, char *argv[])
   g_hostPingers = &hostPingers;
   
   QMainWindow  *mainWindow = new QMainWindow();
+  mainWindow->setCursor(QCursor(Qt::BlankCursor));
   mainWindow->resize(1920, 1200);
+  // mainWindow->resize(1024, 768);
 
   QCustomPlot  *customPlot = new QCustomPlot(mainWindow);
-  customPlot->setOpenGl(true);
+  // customPlot->setOpenGl(true);
   
   g_customPlot = customPlot;
   customPlot->resize(1920, 1200);
+  // customPlot->resize(1024, 768);
   SetCustomPlotBackground(customPlot);
   QSharedPointer<QCPAxisTickerText> xTicker(new QCPAxisTickerText);
 
@@ -182,10 +214,11 @@ int main(int argc, char *argv[])
   customPlot->xAxis->setSubTicks(false);
   customPlot->xAxis->setTickLength(0, 4);
   customPlot->xAxis->setTickLabelRotation(-90);
+#if 1
   QFont xAxisLabelFont = customPlot->xAxis->tickLabelFont();
-  xAxisLabelFont.setPointSize(36);
+  xAxisLabelFont.setPointSize(18);
   customPlot->xAxis->setTickLabelFont(xAxisLabelFont);
-  
+#endif
   customPlot->xAxis->setTicker(xTicker);
   
   QPen  plotAxisPen(QColor(0, 255, 0, 128));
@@ -200,7 +233,7 @@ int main(int argc, char *argv[])
   customPlot->yAxis->setLabel(QString::fromUtf8("RTT (msecs)"));
   customPlot->yAxis->setLabelColor(Qt::white);
   customPlot->rescaleAxes();
-  customPlot->xAxis->scaleRange(1.1, customPlot->xAxis->range().center());
+  customPlot->xAxis->scaleRange(1.4, customPlot->xAxis->range().center());
   customPlot->yAxis->setScaleType(QCPAxis::stLogarithmic);
   customPlot->yAxis->setTicker(QSharedPointer<QCPAxisTickerLog>(new QCPAxisTickerLog));
   customPlot->yAxis->setRange(0.01, 100);
@@ -210,7 +243,23 @@ int main(int argc, char *argv[])
   customPlot->yAxis->setSubTickPen(plotAxisPen);
   customPlot->yAxis->grid()->setPen(plotGridPen);
   customPlot->yAxis->setTickLabelColor(QColor(255, 255, 255, 255));
-  
+
+  //  packet loss graph
+  customPlot->addGraph(customPlot->xAxis, customPlot->yAxis2);
+  customPlot->graph(0)->setPen(QPen(Qt::red));
+  customPlot->yAxis2->setScaleType(QCPAxis::stLogarithmic);
+  customPlot->yAxis2->setTicker(QSharedPointer<QCPAxisTickerLog>(new QCPAxisTickerLog));
+  customPlot->yAxis2->setRange(0.0, 100);
+  customPlot->yAxis2->setLabel(QString::fromUtf8("packet loss (percent)"));
+  customPlot->yAxis2->setLabelColor(Qt::white);
+  customPlot->yAxis2->setBasePen(QPen(QColor(Qt::red)));
+  customPlot->yAxis2->setTickPen(QPen(QColor(Qt::red)));
+  customPlot->yAxis2->setSubTicks(true);
+  customPlot->yAxis2->setSubTickPen(QPen(QColor(Qt::red)));
+  customPlot->yAxis2->setTickLabelColor(QColor(255, 255, 255, 255));
+  customPlot->yAxis2->setVisible(true);                                                                                          customPlot->rescaleAxes();
+  customPlot->xAxis->scaleRange(1.1, customPlot->xAxis->range().center());
+         
   // customPlot->setInteractions(QCP::iRangeDrag | QCP::iRangeZoom);
 
   hostPingers.Start();

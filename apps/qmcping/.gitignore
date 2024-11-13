@@ -1,4 +1,6 @@
+*~
 *.o
+qmcping
 qmcping.app/**
 .qmake.stash
 Makefile

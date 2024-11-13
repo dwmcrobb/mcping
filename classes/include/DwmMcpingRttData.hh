@@ -44,6 +44,7 @@
 
 #include <array>
 #include <deque>
+#include <mutex>
 #include <shared_mutex>
 
 #include "DwmMcpingRttDatum.hh"

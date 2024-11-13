@@ -43,6 +43,7 @@ extern "C" {
   #include <arpa/inet.h>
 }
 
+#include <cstring>
 #include <iostream>
 
 #include "DwmPortability.hh"

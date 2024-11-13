@@ -92,7 +92,9 @@ namespace Dwm {
       {
         shared_lock  lck(_mtx);
         for (const auto & datum : _data) {
-          rttValues.push_back(datum.RttUsecs());
+          if (datum.RttUsecs() != 0xFFFFFFFF) {
+            rttValues.push_back(datum.RttUsecs());
+          }
         }
       }
       if (! rttValues.empty()) {
