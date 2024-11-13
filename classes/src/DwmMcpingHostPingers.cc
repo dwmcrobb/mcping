@@ -152,7 +152,7 @@ namespace Dwm {
       int  fd = _sock.native_handle();
       FD_ZERO(&readfds);
       FD_SET(fd, &readfds);
-      struct timeval  timeout = { 0, 500000 };
+      struct timeval  timeout = { 0, 300000 };
       if (select(fd+1, &readfds, nullptr, nullptr, &timeout) > 0) {
         if (FD_ISSET(fd, &readfds)) {
           rc = true;

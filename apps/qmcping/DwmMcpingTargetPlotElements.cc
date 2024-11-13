@@ -53,17 +53,34 @@ namespace Dwm {
     TargetPlotElements::TargetPlotElements(QCustomPlot *plot,
                                            QSharedPointer<QCPAxisTickerText> xTicker,
                                            int index, const char *name)
+        : _plot(plot)
     {
+      _bgLayer = string(name) + "_bg";
       _barLayer = string(name) + "_bar";
       _boxLayer = string(name) + "_box";
+
       plot->addLayer(_barLayer.c_str(), 0);
       plot->addLayer(_boxLayer.c_str(), plot->layer(_barLayer.c_str()));
+      plot->addLayer(_bgLayer.c_str(), plot->layer(_boxLayer.c_str()));
 
+      _bg = new QCPBars(plot->xAxis, plot->yAxis2);
+      _bg->setLayer(_bgLayer.c_str());
+      _bg->layer()->setMode(QCPLayer::lmBuffered);
+      _bg->setPen(Qt::NoPen);
+      _bg->setBrush(QColor(0,0,0,0));
+      _bg->setWidthType(QCPBars::wtPlotCoords);
+      _bg->setWidth(2);
+      
+      QCPBarsData  bgData(index, 100.0);
+      QCPBarsDataContainer  bgDataC;
+      bgDataC.add(bgData);
+      _bg->data()->set(bgDataC);
+      
       _bar = new QCPBars(plot->xAxis, plot->yAxis2);
       _bar->setLayer(_barLayer.c_str());
       _bar->layer()->setMode(QCPLayer::lmBuffered);
       _bar->setPen(Qt::NoPen);
-      _bar->setBrush(QColor(255,0,0,64));
+      _bar->setBrush(QColor(60,60,60,160));
       QCPBarsData  barData(index, 1.0);
       QCPBarsDataContainer  barDataC;
       barDataC.add(barData);
@@ -85,7 +102,7 @@ namespace Dwm {
     //!  
     //------------------------------------------------------------------------
     void TargetPlotElements::Update(const std::array<uint32_t,5> & stats,
-                                    const Dwm::Mcping::RttDatum  & lastDatum,
+                                    const Dwm::Mcping::RttDatum & lastDatum,
                                     double pktLoss)
     {
       QCPBarsData  barData(_bar->dataMainKey(0), pktLoss);
@@ -93,16 +110,24 @@ namespace Dwm {
       barDataC.add(barData);
       _bar->data()->set(barDataC);
       _bar->layer()->replot();
-      
-      QCPStatisticalBoxData
-        boxData(_box->dataMainKey(0), stats[0] / 1000.0, stats[1] / 1000.0,
-                stats[2] / 1000.0, stats[3] / 1000.0, stats[4] / 1000.0,
-                QVector<double>() << lastDatum.RttUsecs() / 1000.0);
-      QCPStatisticalBoxDataContainer  boxDataC;
-      boxDataC.add(boxData);
-      _box->data()->set(boxDataC);
-      SetStatBoxBrushActive();
-      _box->layer()->replot();
+
+      if (pktLoss < 99) {
+        _box->layer()->setVisible(true);
+        QCPStatisticalBoxData
+          boxData(_box->dataMainKey(0), stats[0] / 1000.0, stats[1] / 1000.0,
+                  stats[2] / 1000.0, stats[3] / 1000.0, stats[4] / 1000.0,
+                  QVector<double>() << lastDatum.RttUsecs() / 1000.0);
+        QCPStatisticalBoxDataContainer  boxDataC;
+        boxDataC.add(boxData);
+        _box->data()->set(boxDataC);
+        SetStatBoxBrushActive();
+        _box->layer()->replot();
+      }
+      else {
+        _box->layer()->setVisible(false);
+      }
+
+      SetBgBrushActive();
       return;
     }
     
@@ -111,6 +136,8 @@ namespace Dwm {
     //------------------------------------------------------------------------
     void TargetPlotElements::SetStatBoxBrushInactive()
     {
+      _bar->layer()->replot();
+      
       SetStatBoxPens(QColor(0,255,0,255));
       double  key = _box->dataMainKey(0);
       double  minX = key - (_box->width() / 2);
@@ -125,6 +152,28 @@ namespace Dwm {
       QBrush  brush(gradient);
       _box->setBrush(brush);
       _box->layer()->replot();
+      _bg->setBrush(QColor(0,0,0,0));
+      _bg->layer()->replot();
+      return;
+    }
+
+    //------------------------------------------------------------------------
+    //!  
+    //------------------------------------------------------------------------
+    void TargetPlotElements::SetBgBrushActive()
+    {
+      double  key = _bg->dataMainKey(0);
+      double  minX = key - (_bg->width() / 2);
+      double  maxX = key + (_bg->width() / 2);
+      QPointF  topLeft = _bg->coordsToPixels(minX, 0);
+      QPointF  bottomRight = _bg->coordsToPixels(maxX, 0);
+      QLinearGradient  bgGradient(QPointF(topLeft.x(), 0),
+                                  QPointF(bottomRight.x(), 0));
+      bgGradient.setColorAt(0, QColor(0, 0, 0, 0));
+      bgGradient.setColorAt(0.75, QColor(0, 255, 0, 100));
+      bgGradient.setColorAt(0.751, QColor(0, 0, 0, 0));
+      _bg->setBrush(QBrush(bgGradient));
+      _bg->layer()->replot();
       return;
     }
     
@@ -141,11 +190,13 @@ namespace Dwm {
       double  maxY = _box->data()->at(0)->upperQuartile;
       QPointF  topLeft = _box->coordsToPixels(minX, maxY);
       QPointF  bottomRight = _box->coordsToPixels(maxX, minY);
+
       QLinearGradient  gradient(topLeft, bottomRight);
       gradient.setColorAt(0, QColor(0, 200, 200, 255));
       gradient.setColorAt(1, QColor(0, 60, 60, 255));
       QBrush  brush(gradient);
       _box->setBrush(brush);
+      
       return;
     }
     

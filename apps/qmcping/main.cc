@@ -11,17 +11,23 @@
 #include "DwmMcpingHostPingers.hh"
 #include "DwmMcpingTargetPlotElements.hh"
 
-// static std::vector<Dwm::Mcping::TargetPlotElements *>  g_statBoxes;
+using namespace std;
+
 static QCustomPlot                      *g_customPlot = nullptr;
 static Dwm::Mcping::HostPingers         *g_hostPingers = nullptr;
+
+using Targets = vector<pair<string,Dwm::Mcping::TargetPlotElements *>>;
+
+static Targets  g_targets;
 
 //----------------------------------------------------------------------------
 //!  
 //----------------------------------------------------------------------------
 void SetCustomPlotBackground(QCustomPlot *customPlot)
 {
-  QLinearGradient  gradient(QPointF(0, 0), QPointF(1920, 1200));
-  gradient.setColorAt(0, QColor(0, 80, 30, 255));
+  QLinearGradient  gradient(QPointF(100, 0), QPointF(192, 0));
+  gradient.setColorAt(0, Qt::black);
+  gradient.setColorAt(0.5, QColor(0, 180, 30, 125));
   gradient.setColorAt(1, Qt::black);
   // QBrush  brush(gradient);
   QBrush  brush(Qt::black);
@@ -29,14 +35,12 @@ void SetCustomPlotBackground(QCustomPlot *customPlot)
   return;
 }
 
-std::map<std::string,Dwm::Mcping::TargetPlotElements *>  g_boxes;
-
 //----------------------------------------------------------------------------
 //!  
 //----------------------------------------------------------------------------
-void UpdateStatBox(std::map<std::string,Dwm::Mcping::TargetPlotElements *>::iterator it)
+void UpdateTarget(Targets::iterator it)
 {
-  std::array<uint32_t,5>  stats;
+  array<uint32_t,5>       stats;
   Dwm::Mcping::RttDatum   lastDatum;
   double                  pktLoss;
   
@@ -49,23 +53,20 @@ void UpdateStatBox(std::map<std::string,Dwm::Mcping::TargetPlotElements *>::iter
 //----------------------------------------------------------------------------
 //!  
 //----------------------------------------------------------------------------
-void TestDataSlot()
+void UpdateOneTarget()
 {
-  static std::map<std::string,Dwm::Mcping::TargetPlotElements *>::iterator
-    it = g_boxes.begin();
-  static std::map<std::string,Dwm::Mcping::TargetPlotElements *>::iterator
-    previt = it;
+  static auto  it = g_targets.begin();
+  static auto  previt = g_targets.end() - 1;
 
-  ++it;
-  if (it == g_boxes.end()) {
-    it = g_boxes.begin();
-  }
-  UpdateStatBox(it);
+  UpdateTarget(it);
   previt->second->SetStatBoxBrushInactive();
-  // previt->second->layer()->replot();
+  ++it;
+  if (it == g_targets.end()) {
+    it = g_targets.begin();
+  }
   ++previt;
-  if (previt == g_boxes.end()) {
-    previt = g_boxes.begin();
+  if (previt == g_targets.end()) {
+    previt = g_targets.begin();
   }
   return;
 }
@@ -77,7 +78,7 @@ int main(int argc, char *argv[])
 {
   QApplication  app(argc, argv);
 
-  std::vector<std::string>  hosts;
+  vector<string>  hosts;
   for (int arg = 1; arg < argc; ++arg) {
     hosts.push_back(argv[arg]);
   }
@@ -87,22 +88,21 @@ int main(int argc, char *argv[])
   QMainWindow  *mainWindow = new QMainWindow();
   mainWindow->setCursor(QCursor(Qt::BlankCursor));
   mainWindow->resize(1920, 1200);
-  // mainWindow->resize(1024, 768);
 
   QCustomPlot  *customPlot = new QCustomPlot(mainWindow);
-  // customPlot->setOpenGl(true);
+  customPlot->setOpenGl(true);
   
   g_customPlot = customPlot;
   customPlot->resize(1920, 1200);
-  // customPlot->resize(1024, 768);
   SetCustomPlotBackground(customPlot);
   QSharedPointer<QCPAxisTickerText> xTicker(new QCPAxisTickerText);
 
   int  hostIndex = 1;
   for (const auto & host : hosts) {
-    g_boxes[host] =
+    Dwm::Mcping::TargetPlotElements *target =
       new Dwm::Mcping::TargetPlotElements(customPlot, xTicker, hostIndex,
                                           host.c_str());
+    g_targets.push_back(make_pair(host, target));
     ++hostIndex;
   }
 
@@ -141,16 +141,16 @@ int main(int argc, char *argv[])
 
   //  packet loss graph
   customPlot->addGraph(customPlot->xAxis, customPlot->yAxis2);
-  customPlot->graph(0)->setPen(QPen(Qt::red));
+  customPlot->graph(0)->setPen(QPen(Qt::green));
   customPlot->yAxis2->setScaleType(QCPAxis::stLogarithmic);
   customPlot->yAxis2->setTicker(QSharedPointer<QCPAxisTickerLog>(new QCPAxisTickerLog));
   customPlot->yAxis2->setRange(0.1, 100);
   customPlot->yAxis2->setLabel(QString::fromUtf8("packet loss (percent)"));
   customPlot->yAxis2->setLabelColor(Qt::white);
-  customPlot->yAxis2->setBasePen(QPen(QColor(Qt::red)));
-  customPlot->yAxis2->setTickPen(QPen(QColor(Qt::red)));
+  customPlot->yAxis2->setBasePen(QPen(QColor(Qt::green)));
+  customPlot->yAxis2->setTickPen(QPen(QColor(Qt::green)));
   customPlot->yAxis2->setSubTicks(true);
-  customPlot->yAxis2->setSubTickPen(QPen(QColor(Qt::red)));
+  customPlot->yAxis2->setSubTickPen(QPen(QColor(Qt::green)));
   customPlot->yAxis2->setTickLabelColor(QColor(255, 255, 255, 255));
   customPlot->yAxis2->setVisible(true);
   customPlot->xAxis->scaleRange(1.1, customPlot->xAxis->range().center());
@@ -161,13 +161,13 @@ int main(int argc, char *argv[])
   
   mainWindow->show();
 
-  for (auto target : g_boxes) {
+  for (auto target : g_targets) {
     target.second->SetStatBoxBrushInactive();
   }
   QTimer  dataTimer;
-  dataTimer.setInterval(1000);
+  dataTimer.setInterval(750);
   QObject::connect(&dataTimer, &QTimer::timeout,
-                   [] () { TestDataSlot(); });
+                   [] () { UpdateOneTarget(); });
   dataTimer.start();
   
   return app.exec();
