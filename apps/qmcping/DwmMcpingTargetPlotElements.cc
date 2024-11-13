@@ -62,6 +62,12 @@ namespace Dwm {
       _bar = new QCPBars(plot->xAxis, plot->yAxis2);
       _bar->setLayer(_barLayer.c_str());
       _bar->layer()->setMode(QCPLayer::lmBuffered);
+      _bar->setPen(Qt::NoPen);
+      _bar->setBrush(QColor(255,0,0,64));
+      QCPBarsData  barData(index, 1.0);
+      QCPBarsDataContainer  barDataC;
+      barDataC.add(barData);
+      _bar->data()->set(barDataC);
       
       _box = new QCPStatisticalBox(plot->xAxis, plot->yAxis);
       _box->setLayer(_boxLayer.c_str());
@@ -82,13 +88,19 @@ namespace Dwm {
                                     const Dwm::Mcping::RttDatum  & lastDatum,
                                     double pktLoss)
     {
+      QCPBarsData  barData(_bar->dataMainKey(0), pktLoss);
+      QCPBarsDataContainer  barDataC;
+      barDataC.add(barData);
+      _bar->data()->set(barDataC);
+      _bar->layer()->replot();
+      
       QCPStatisticalBoxData
         boxData(_box->dataMainKey(0), stats[0] / 1000.0, stats[1] / 1000.0,
                 stats[2] / 1000.0, stats[3] / 1000.0, stats[4] / 1000.0,
                 QVector<double>() << lastDatum.RttUsecs() / 1000.0);
-      QCPStatisticalBoxDataContainer  dataC;
-      dataC.add(boxData);
-      _box->data()->set(dataC);
+      QCPStatisticalBoxDataContainer  boxDataC;
+      boxDataC.add(boxData);
+      _box->data()->set(boxDataC);
       SetStatBoxBrushActive();
       _box->layer()->replot();
       return;
@@ -112,6 +124,7 @@ namespace Dwm {
       gradient.setColorAt(1, QColor(0, 30, 12, 255));
       QBrush  brush(gradient);
       _box->setBrush(brush);
+      _box->layer()->replot();
       return;
     }
     
