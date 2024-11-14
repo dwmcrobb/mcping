@@ -10,6 +10,7 @@
 
 #include "DwmMcpingHostPingers.hh"
 #include "DwmMcpingTargetPlotElements.hh"
+#include "DwmMcpingLegendLogo.hh"
 
 using namespace std;
 
@@ -23,7 +24,7 @@ static Targets  g_targets;
 //----------------------------------------------------------------------------
 //!  
 //----------------------------------------------------------------------------
-void SetCustomPlotBackground(QCustomPlot *customPlot)
+static void SetCustomPlotBackground(QCustomPlot *customPlot)
 {
   QLinearGradient  gradient(QPointF(100, 0), QPointF(192, 0));
   gradient.setColorAt(0, Qt::black);
@@ -38,7 +39,7 @@ void SetCustomPlotBackground(QCustomPlot *customPlot)
 //----------------------------------------------------------------------------
 //!  
 //----------------------------------------------------------------------------
-void UpdateTarget(Targets::iterator it)
+static void UpdateTarget(Targets::iterator it)
 {
   array<uint32_t,5>       stats;
   Dwm::Mcping::RttDatum   lastDatum;
@@ -53,12 +54,13 @@ void UpdateTarget(Targets::iterator it)
 //----------------------------------------------------------------------------
 //!  
 //----------------------------------------------------------------------------
-void UpdateOneTarget()
+static void UpdateOneTarget()
 {
   static auto  it = g_targets.begin();
   static auto  previt = g_targets.end() - 1;
 
   UpdateTarget(it);
+  previt->second->SetBarInactive();
   previt->second->SetStatBoxBrushInactive();
   ++it;
   if (it == g_targets.end()) {
@@ -74,8 +76,102 @@ void UpdateOneTarget()
 //----------------------------------------------------------------------------
 //!  
 //----------------------------------------------------------------------------
+static void ConfigureXAxis(QCustomPlot *customPlot,
+                           QSharedPointer<QCPAxisTickerText> xTicker)
+{
+  customPlot->xAxis->setSubTicks(false);
+  customPlot->xAxis->setTickLength(0, 4);
+  customPlot->xAxis->setTickLabelRotation(-90);
+
+  QFont labelFont = customPlot->xAxis->tickLabelFont();
+  labelFont.setPointSize(18);
+  customPlot->xAxis->setTickLabelFont(labelFont);
+  customPlot->xAxis->setTicker(xTicker);
+  
+  QPen  axisPen(QColor(0, 255, 0, 128));
+  customPlot->xAxis->setBasePen(axisPen);
+  customPlot->xAxis->setTickPen(axisPen);
+  customPlot->xAxis->setTickLabelColor(QColor(Qt::white));
+
+  QPen  gridPen(QColor(0, 60, 0, 128));
+  customPlot->xAxis->grid()->setPen(gridPen);
+  return;
+}
+
+//----------------------------------------------------------------------------
+//!  
+//----------------------------------------------------------------------------
+static void ConfigureYAxis(QCustomPlot *customPlot)
+{
+  QFont labelFont = customPlot->yAxis->labelFont();
+  labelFont.setPointSize(18);
+  customPlot->yAxis->setLabelFont(labelFont);
+  
+  customPlot->yAxis->setLabel(QString::fromUtf8("RTT (msecs)"));
+  customPlot->yAxis->setLabelColor(QColor(Qt::white));
+  customPlot->rescaleAxes();
+  customPlot->yAxis->setScaleType(QCPAxis::stLogarithmic);
+  customPlot->yAxis->setTicker(QSharedPointer<QCPAxisTickerLog>(new QCPAxisTickerLog));
+  customPlot->yAxis->setRange(0.01, 100);
+
+  QPen  axisPen(QColor(0,255,0,128));
+  customPlot->yAxis->setBasePen(axisPen);
+  customPlot->yAxis->setTickPen(axisPen);
+  customPlot->yAxis->setSubTickPen(axisPen);
+  customPlot->yAxis->setSubTicks(true);
+
+  customPlot->yAxis->grid()->setPen(QPen(QColor(0,100,0,128)));
+  customPlot->yAxis->grid()->setSubGridPen(QPen(QColor(0,100,0,64)));
+  customPlot->yAxis->grid()->setSubGridVisible(true);
+  customPlot->yAxis->setTickLabelColor(QColor(255,255,255,255));
+}
+
+//----------------------------------------------------------------------------
+//!  
+//----------------------------------------------------------------------------
+static void ConfigureYAxis2(QCustomPlot *customPlot)
+{
+  customPlot->yAxis2->setScaleType(QCPAxis::stLogarithmic);
+  customPlot->yAxis2->setTicker(QSharedPointer<QCPAxisTickerLog>(new QCPAxisTickerLog));
+  customPlot->yAxis2->setRange(0.5, 100);
+
+  QFont labelFont = customPlot->yAxis->labelFont();
+  labelFont.setPointSize(18);
+  customPlot->yAxis2->setLabelFont(labelFont);
+  customPlot->yAxis2->setLabel(QString::fromUtf8("% packet loss"));
+  customPlot->yAxis2->setLabelColor(QColor(255,255,255,255));
+  customPlot->yAxis2->setBasePen(QPen(QColor(255,255,255,255)));
+  customPlot->yAxis2->setTickPen(QPen(QColor(255,0,0,100)));
+  customPlot->yAxis2->setSubTicks(true);
+  customPlot->yAxis2->setSubTickPen(QPen(QColor(255,0,0,127)));
+  customPlot->yAxis2->setTickLabelColor(QColor(255, 255, 255, 255));
+  customPlot->yAxis2->grid()->setPen(QPen(QColor(255,0,0,60)));
+  customPlot->yAxis2->grid()->setVisible(true);
+  customPlot->yAxis2->grid()->setSubGridVisible(false);
+  customPlot->yAxis2->setVisible(true);
+}
+
+//----------------------------------------------------------------------------
+//!  
+//----------------------------------------------------------------------------
+static void ConfigureXAxis2(QCustomPlot *customPlot,
+                            QSharedPointer<QCPAxisTickerText> xTicker)
+{
+  customPlot->xAxis2->setBasePen(QPen(QColor(Qt::green)));
+  customPlot->xAxis2->setTickPen(QPen(QColor(Qt::green)));
+  customPlot->xAxis2->setTickLength(0, 0);
+  customPlot->xAxis2->setTicker(xTicker);
+  customPlot->xAxis2->setSubTicks(false);
+  customPlot->xAxis2->setVisible(true);
+  return;
+}
+
+//----------------------------------------------------------------------------
+//!  
+//----------------------------------------------------------------------------
 int main(int argc, char *argv[])
 {
+  QApplication::setSetuidAllowed(true);
   QApplication  app(argc, argv);
 
   vector<string>  hosts;
@@ -90,7 +186,7 @@ int main(int argc, char *argv[])
   mainWindow->resize(1920, 1200);
 
   QCustomPlot  *customPlot = new QCustomPlot(mainWindow);
-  customPlot->setOpenGl(true);
+  // customPlot->setOpenGl(true);
   
   g_customPlot = customPlot;
   customPlot->resize(1920, 1200);
@@ -106,57 +202,28 @@ int main(int argc, char *argv[])
     ++hostIndex;
   }
 
-  // prepare manual x axis labels:
-  customPlot->xAxis->setSubTicks(false);
-  customPlot->xAxis->setTickLength(0, 4);
-  customPlot->xAxis->setTickLabelRotation(-90);
-#if 1
-  QFont xAxisLabelFont = customPlot->xAxis->tickLabelFont();
-  xAxisLabelFont.setPointSize(18);
-  customPlot->xAxis->setTickLabelFont(xAxisLabelFont);
-#endif
-  customPlot->xAxis->setTicker(xTicker);
-  
-  QPen  plotAxisPen(QColor(0, 255, 0, 128));
-  customPlot->xAxis->setBasePen(plotAxisPen);
-  customPlot->xAxis->setTickPen(plotAxisPen);
-  customPlot->xAxis->setTickLabelColor(QColor(255, 255, 255, 255));
-  QPen  plotXGridPen(QColor(0, 30, 0, 128));
-  customPlot->xAxis->grid()->setPen(plotXGridPen);
-  
-  // prepare axes:
-  QPen  plotGridPen(QColor(0, 100, 0, 128));
-  customPlot->yAxis->setLabel(QString::fromUtf8("RTT (msecs)"));
-  customPlot->yAxis->setLabelColor(Qt::white);
-  customPlot->rescaleAxes();
-  customPlot->yAxis->setScaleType(QCPAxis::stLogarithmic);
-  customPlot->yAxis->setTicker(QSharedPointer<QCPAxisTickerLog>(new QCPAxisTickerLog));
-  customPlot->yAxis->setRange(0.01, 100);
-  customPlot->yAxis->setBasePen(plotAxisPen);
-  customPlot->yAxis->setTickPen(plotAxisPen);
-  customPlot->yAxis->setSubTicks(true);
-  customPlot->yAxis->setSubTickPen(plotAxisPen);
-  customPlot->yAxis->grid()->setPen(plotGridPen);
-  customPlot->yAxis->setTickLabelColor(QColor(255, 255, 255, 255));
+  ConfigureXAxis(customPlot, xTicker);
+  ConfigureYAxis(customPlot);
 
   //  packet loss graph
   customPlot->addGraph(customPlot->xAxis, customPlot->yAxis2);
   customPlot->graph(0)->setPen(QPen(Qt::green));
-  customPlot->yAxis2->setScaleType(QCPAxis::stLogarithmic);
-  customPlot->yAxis2->setTicker(QSharedPointer<QCPAxisTickerLog>(new QCPAxisTickerLog));
-  customPlot->yAxis2->setRange(0.1, 100);
-  customPlot->yAxis2->setLabel(QString::fromUtf8("packet loss (percent)"));
-  customPlot->yAxis2->setLabelColor(Qt::white);
-  customPlot->yAxis2->setBasePen(QPen(QColor(Qt::green)));
-  customPlot->yAxis2->setTickPen(QPen(QColor(Qt::green)));
-  customPlot->yAxis2->setSubTicks(true);
-  customPlot->yAxis2->setSubTickPen(QPen(QColor(Qt::green)));
-  customPlot->yAxis2->setTickLabelColor(QColor(255, 255, 255, 255));
-  customPlot->yAxis2->setVisible(true);
+
+  ConfigureYAxis2(customPlot);
+  ConfigureXAxis2(customPlot, xTicker);
+  
   customPlot->xAxis->scaleRange(1.1, customPlot->xAxis->range().center());
-         
+  customPlot->xAxis2->scaleRange(1.1, customPlot->xAxis2->range().center());
+  
   // customPlot->setInteractions(QCP::iRangeDrag | QCP::iRangeZoom);
 
+  customPlot->legend->clearItems();
+  customPlot->legend->setMinimumSize(200, 100);
+  customPlot->legend->setBrush(QColor(0,0,0,0));
+  
+  customPlot->legend->addItem(new Dwm::Mcping::LegendLogo(customPlot->legend));
+  customPlot->legend->setVisible(true);
+  
   hostPingers.Start();
   
   mainWindow->show();

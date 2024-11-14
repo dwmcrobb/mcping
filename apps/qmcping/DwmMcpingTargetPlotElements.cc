@@ -79,8 +79,10 @@ namespace Dwm {
       _bar = new QCPBars(plot->xAxis, plot->yAxis2);
       _bar->setLayer(_barLayer.c_str());
       _bar->layer()->setMode(QCPLayer::lmBuffered);
-      _bar->setPen(Qt::NoPen);
-      _bar->setBrush(QColor(60,60,60,160));
+      QPen  barPen(QColor(255,0,0,192));
+      barPen.setWidth(2);
+      _bar->setPen(barPen);
+      _bar->setBrush(QColor(0,0,0,0));
       QCPBarsData  barData(index, 1.0);
       QCPBarsDataContainer  barDataC;
       barDataC.add(barData);
@@ -109,7 +111,7 @@ namespace Dwm {
       QCPBarsDataContainer  barDataC;
       barDataC.add(barData);
       _bar->data()->set(barDataC);
-      _bar->layer()->replot();
+      SetBarActive();
 
       if (pktLoss < 99) {
         _box->layer()->setVisible(true);
@@ -176,7 +178,44 @@ namespace Dwm {
       _bg->layer()->replot();
       return;
     }
+
+    //------------------------------------------------------------------------
+    //!  
+    //------------------------------------------------------------------------
+    void TargetPlotElements::SetBarInactive()
+    {
+      QPen  barPen(QColor(255,0,0,192));
+      barPen.setWidth(2);
+      _bar->setPen(barPen);
+      _bar->layer()->replot();
+      return;
+    }
     
+    //------------------------------------------------------------------------
+    //!  
+    //------------------------------------------------------------------------
+    void TargetPlotElements::SetBarActive()
+    {
+      QPen  barPen(QColor(255,255,255,255));
+      barPen.setWidth(2);
+      _bar->setPen(barPen);
+
+      double  key = _bar->data()->at(0)->mainKey();
+      double  minX = key - (_bar->width() / 2);
+      double  maxX = key + (_bar->width() / 2);
+      double  minY = _bar->valueAxis()->range().lower;
+      double  maxY = _bar->data()->at(0)->mainValue();
+      QPointF  topLeft = _bar->coordsToPixels(minX, maxY);
+      QPointF  bottomRight = _bar->coordsToPixels(maxX, minY);
+      QLinearGradient  gradient(topLeft, bottomRight);
+      gradient.setColorAt(0, QColor(200, 0, 0, 255));
+      gradient.setColorAt(1, QColor(30, 0, 0, 255));
+      QBrush  brush(gradient);
+      _bar->setBrush(brush);
+      _bar->layer()->replot();
+      return;
+    }
+
     //------------------------------------------------------------------------
     //!  
     //------------------------------------------------------------------------

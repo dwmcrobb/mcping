@@ -76,7 +76,10 @@ namespace Dwm {
       boost::asio::io_service               _ioService;
       uint16_t                              _id;
       boost::asio::ip::icmp::socket         _sock;
-      std::thread                           _thread;
+      std::thread                           _sendThread;
+      std::atomic<bool>                     _sendRunning;
+      std::thread                           _recvThread;
+      std::atomic<bool>                     _recvRunning;
       mutable std::mutex                    _mtx;
       std::atomic<bool>                     _shouldRun;
       std::map<std::string,ip::address_v4>  _hosts;
@@ -85,9 +88,9 @@ namespace Dwm {
       
       void SetSocketOptions();
       bool SocketReadable();
-      void HandlePacket(const IcmpTimestamp & ts, size_t len,
-                        const ip::icmp::endpoint & sender);
-      void Run();
+      void HandlePacket(const IcmpTimestamp & ts, size_t len);
+      void RunSend();
+      void RunReceive();
     };
     
   }  // namespace Mcping

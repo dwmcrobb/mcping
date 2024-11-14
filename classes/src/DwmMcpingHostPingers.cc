@@ -57,8 +57,9 @@ namespace Dwm {
     //!  
     //------------------------------------------------------------------------
     HostPingers::HostPingers(const std::vector<std::string> & hosts)
-        : _ioService(), _sock(_ioService, ip::icmp::v4()), _thread(), _mtx(),
-          _pingers()
+        : _ioService(), _sock(_ioService, ip::icmp::v4()), _sendThread(),
+          _sendRunning(false), _recvThread(), _recvRunning(false),
+          _shouldRun(false), _mtx(), _pingers()
     {
       _id = getpid() & 0xFFFF;
       SetSocketOptions();
@@ -87,7 +88,11 @@ namespace Dwm {
     bool HostPingers::Start()
     {
       _shouldRun.store(true);
-      _thread = std::thread(&HostPingers::Run, this);
+      _recvThread = std::thread(&HostPingers::RunReceive, this);
+      while (! _recvRunning) {
+        std::this_thread::sleep_for(chrono::milliseconds(100));
+      }
+      _sendThread = std::thread(&HostPingers::RunSend, this);
       return true;
     }
 
@@ -97,8 +102,11 @@ namespace Dwm {
     void HostPingers::Stop()
     {
       _shouldRun.store(false);
-      if (_thread.joinable()) {
-        _thread.join();
+      if (_sendThread.joinable()) {
+        _sendThread.join();
+      }
+      if (_recvThread.joinable()) {
+        _recvThread.join();
       }
       return;
     }
@@ -130,14 +138,16 @@ namespace Dwm {
     //------------------------------------------------------------------------
     void HostPingers::SetSocketOptions()
     {
-      _sock.non_blocking(true);
-
       boost::asio::socket_base::receive_buffer_size rcvBufOption(65536);
       _sock.set_option(rcvBufOption);
 
       boost::asio::socket_base::receive_low_watermark lowWaterOption(72);
       _sock.set_option(lowWaterOption);
 
+      boost::asio::socket_base::send_buffer_size  sndBufOption;
+      _sock.get_option(sndBufOption);
+      std::cerr << "sndBufOption: " << sndBufOption.value() << '\n';
+      
       return;
     }
 
@@ -146,10 +156,10 @@ namespace Dwm {
     //------------------------------------------------------------------------
     bool HostPingers::SocketReadable()
     {
-      bool  rc = false;
-      fd_set  readfds;
+      bool           rc = false;
+      static fd_set  readfds;
+      int            fd = _sock.native_handle();
 
-      int  fd = _sock.native_handle();
       FD_ZERO(&readfds);
       FD_SET(fd, &readfds);
       struct timeval  timeout = { 0, 300000 };
@@ -164,55 +174,74 @@ namespace Dwm {
     //------------------------------------------------------------------------
     //!  
     //------------------------------------------------------------------------
-    void HostPingers::HandlePacket(const IcmpTimestamp & ts, size_t len,
-                                   const ip::icmp::endpoint & sender)
+    void HostPingers::HandlePacket(const IcmpTimestamp & ts, size_t len)
     {
-      _rcvbuf.commit(len);
-      std::istream  is(&_rcvbuf);
       Ipv4Header  ipv4Hdr;
       IcmpEcho    echo;
-      if (ipv4Hdr.Read(is)) {
-        if (echo.Read(is)) {
-          if ((echo.Id() == _id) && (echo.Type() == 0)) {
-            auto  it = _pingers.find(ipv4Hdr.SrcAddr());
-            if (it != _pingers.end()) {
-              it->second.HandleReply(ts, len, ipv4Hdr, echo);
-            }
-          }
+
+      {
+        lock_guard  lck(_mtx);
+        _rcvbuf.commit(len);
+        std::istream  is(&_rcvbuf);
+        if (! ipv4Hdr.Read(is)) {
+          _rcvbuf.consume(_rcvbuf.size());
+          return;
+        }
+        if (! echo.Read(is)) {
+          _rcvbuf.consume(_rcvbuf.size());
+          return;
+        }
+        _rcvbuf.consume(_rcvbuf.size());
+      }
+      if ((echo.Id() == _id) && (echo.Type() == 0)) {
+        auto  it = _pingers.find(ipv4Hdr.SrcAddr());
+        if (it != _pingers.end()) {
+          it->second.HandleReply(ts, len, ipv4Hdr, echo);
         }
       }
-      _rcvbuf.consume(_rcvbuf.size());
+      return;
     }
 
     //------------------------------------------------------------------------
     //!  
     //------------------------------------------------------------------------
-    void HostPingers::Run()
+    void HostPingers::RunSend()
+    {
+      Dwm::Pacer  pktPacer(_pingers.size());
+      while (_shouldRun) {
+        _sendRunning = true;
+        for (auto & pinger : _pingers) {
+          {
+            lock_guard  lck(_mtx);
+            pinger.second.Send();
+          }
+          pktPacer.Pace();
+        }
+      }
+      _sendRunning = false;
+    }
+
+    //------------------------------------------------------------------------
+    //!  
+    //------------------------------------------------------------------------
+    void HostPingers::RunReceive()
     {
       IcmpTimestamp       ts;
-      Dwm::Pacer          pollPacer(1);
-      ip::icmp::endpoint  sender;
+      size_t              len;
       
       while (_shouldRun) {
-        for (auto & pinger : _pingers) {
-          pinger.second.Send();
-          if (SocketReadable()) {
-            bool  doneReading = false;
-            while (! doneReading) {
-              try {
-                ts.SetNow();
-                size_t len = _sock.receive_from(_rcvbuf.prepare(65526),
-                                                sender);
-                HandlePacket(ts, len, sender);
-              }
-              catch (...) {
-                doneReading = true;
-              }
-            }
+        _recvRunning = true;
+        while (SocketReadable()) {
+          ts.SetNow();
+          {
+            lock_guard  lck(_mtx);
+            len = _sock.receive(_rcvbuf.prepare(65536));
           }
+          HandlePacket(ts, len);
         }
-        pollPacer.Pace();
       }
+      _recvRunning = false;
+      return;
     }
     
         

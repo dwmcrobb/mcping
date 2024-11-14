@@ -93,15 +93,20 @@ namespace Dwm {
                                && (sent.Sequence() == echo.Sequence())
                                && (sent.Data() == echo.Data())); });
       if (sentit != _sent.end()) {
+#if 0
         std::cout << len << " bytes from " << ipv4Hdr.SrcAddr()
                   << " seq=" << echo.Sequence()
                   << " ttl=" << (uint16_t)ipv4Hdr.TTL();
+#endif
         rtt -= echo.When();
         uint64_t  rttUsecs = (rtt.Secs() * 1000000) + rtt.Usecs();
+#if 0
         std::cout << " time=" << (double)(rttUsecs / 1000.0) << " ms"
                   << std::endl;
+#endif
         RttDatum  datum(echo.When(), rttUsecs);
         _rttData.AddDatum(datum);
+#if 0
         std::array<uint32_t,5> rttStats = _rttData.Stats();
         std::string sep("");
         for (const auto & stat : rttStats) {
@@ -109,7 +114,7 @@ namespace Dwm {
           sep = "/";
         }
         std::cout << std::endl;
-
+#endif
         _sent.erase(sentit);
       }
       return;

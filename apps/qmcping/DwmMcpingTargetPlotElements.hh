@@ -67,6 +67,7 @@ namespace Dwm {
                   double pktLoss);
       void SetStatBoxBrushInactive();
       void SetStatBoxBrushActive();
+      void SetBarInactive();
       
     private:
       std::string         _bgLayer;
@@ -80,6 +81,7 @@ namespace Dwm {
       void SetStatBoxPens(const QColor & color);
       void SetStatBoxOutlierStyle();
       void SetBgBrushActive();
+      void SetBarActive();
     };
     
   }  // namespace Mcping
