@@ -84,11 +84,11 @@ namespace Dwm {
       std::atomic<bool>                     _shouldRun;
       std::map<std::string,ip::address_v4>  _hosts;
       std::map<ip::address_v4,HostPinger>   _pingers;
-      boost::asio::streambuf                _rcvbuf;
       
       void SetSocketOptions();
       bool SocketReadable();
-      void HandlePacket(const IcmpTimestamp & ts, size_t len);
+      void HandlePacket(const IcmpTimestamp & ts, size_t len,
+                        boost::asio::streambuf & buf);
       void RunSend();
       void RunReceive();
     };

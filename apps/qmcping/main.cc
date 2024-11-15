@@ -114,8 +114,8 @@ static void ConfigureYAxis(QCustomPlot *customPlot)
   customPlot->yAxis->setTicker(QSharedPointer<QCPAxisTickerLog>(new QCPAxisTickerLog));
   customPlot->yAxis->setRange(0.01, 100);
 
+  customPlot->yAxis->setBasePen(QPen(QColor(255,255,255,255)));
   QPen  axisPen(QColor(0,255,0,128));
-  customPlot->yAxis->setBasePen(axisPen);
   customPlot->yAxis->setTickPen(axisPen);
   customPlot->yAxis->setSubTickPen(axisPen);
   customPlot->yAxis->setSubTicks(true);
@@ -124,6 +124,7 @@ static void ConfigureYAxis(QCustomPlot *customPlot)
   customPlot->yAxis->grid()->setSubGridPen(QPen(QColor(0,100,0,64)));
   customPlot->yAxis->grid()->setSubGridVisible(true);
   customPlot->yAxis->setTickLabelColor(QColor(255,255,255,255));
+  return;
 }
 
 //----------------------------------------------------------------------------
@@ -149,6 +150,7 @@ static void ConfigureYAxis2(QCustomPlot *customPlot)
   customPlot->yAxis2->grid()->setVisible(true);
   customPlot->yAxis2->grid()->setSubGridVisible(false);
   customPlot->yAxis2->setVisible(true);
+  return;
 }
 
 //----------------------------------------------------------------------------
@@ -193,6 +195,12 @@ int main(int argc, char *argv[])
   SetCustomPlotBackground(customPlot);
   QSharedPointer<QCPAxisTickerText> xTicker(new QCPAxisTickerText);
 
+  string  barLayerName("barLayer");
+  string  boxLayerName("boxLayer");
+  customPlot->addLayer(barLayerName.c_str(), 0);
+  customPlot->addLayer(boxLayerName.c_str(),
+                       customPlot->layer(barLayerName.c_str()));
+
   int  hostIndex = 1;
   for (const auto & host : hosts) {
     Dwm::Mcping::TargetPlotElements *target =
@@ -228,9 +236,11 @@ int main(int argc, char *argv[])
   
   mainWindow->show();
 
+#if 0
   for (auto target : g_targets) {
     target.second->SetStatBoxBrushInactive();
   }
+#endif
   QTimer  dataTimer;
   dataTimer.setInterval(750);
   QObject::connect(&dataTimer, &QTimer::timeout,

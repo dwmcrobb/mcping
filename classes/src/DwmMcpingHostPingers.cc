@@ -144,10 +144,6 @@ namespace Dwm {
       boost::asio::socket_base::receive_low_watermark lowWaterOption(72);
       _sock.set_option(lowWaterOption);
 
-      boost::asio::socket_base::send_buffer_size  sndBufOption;
-      _sock.get_option(sndBufOption);
-      std::cerr << "sndBufOption: " << sndBufOption.value() << '\n';
-      
       return;
     }
 
@@ -174,24 +170,19 @@ namespace Dwm {
     //------------------------------------------------------------------------
     //!  
     //------------------------------------------------------------------------
-    void HostPingers::HandlePacket(const IcmpTimestamp & ts, size_t len)
+    void HostPingers::HandlePacket(const IcmpTimestamp & ts, size_t len,
+                                   boost::asio::streambuf & buf)
     {
       Ipv4Header  ipv4Hdr;
       IcmpEcho    echo;
 
-      {
-        lock_guard  lck(_mtx);
-        _rcvbuf.commit(len);
-        std::istream  is(&_rcvbuf);
-        if (! ipv4Hdr.Read(is)) {
-          _rcvbuf.consume(_rcvbuf.size());
-          return;
-        }
-        if (! echo.Read(is)) {
-          _rcvbuf.consume(_rcvbuf.size());
-          return;
-        }
-        _rcvbuf.consume(_rcvbuf.size());
+      buf.commit(len);
+      std::istream  is(&buf);
+      if (! ipv4Hdr.Read(is)) {
+        return;
+      }
+      if (! echo.Read(is)) {
+        return;
       }
       if ((echo.Id() == _id) && (echo.Type() == 0)) {
         auto  it = _pingers.find(ipv4Hdr.SrcAddr());
@@ -228,16 +219,18 @@ namespace Dwm {
     {
       IcmpTimestamp       ts;
       size_t              len;
+      ip::icmp::endpoint  sender;
       
       while (_shouldRun) {
         _recvRunning = true;
         while (SocketReadable()) {
           ts.SetNow();
+          boost::asio::streambuf  buf;
           {
             lock_guard  lck(_mtx);
-            len = _sock.receive(_rcvbuf.prepare(65536));
+            len = _sock.receive_from(buf.prepare(65536), sender);
           }
-          HandlePacket(ts, len);
+          HandlePacket(ts, len, buf);
         }
       }
       _recvRunning = false;

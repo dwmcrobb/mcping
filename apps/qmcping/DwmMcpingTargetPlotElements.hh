@@ -70,17 +70,12 @@ namespace Dwm {
       void SetBarInactive();
       
     private:
-      std::string         _bgLayer;
-      std::string         _barLayer;
-      std::string         _boxLayer;
       QCustomPlot        *_plot;
-      QCPBars            *_bg;
       QCPStatisticalBox  *_box;
       QCPBars            *_bar;
 
       void SetStatBoxPens(const QColor & color);
       void SetStatBoxOutlierStyle();
-      void SetBgBrushActive();
       void SetBarActive();
     };
     
