@@ -64,7 +64,7 @@ namespace Dwm {
       HostPinger(boost::asio::ip::icmp::socket *sock, uint16_t id,
                  const boost::asio::ip::icmp::endpoint & destination);
       HostPinger(const HostPinger & pinger) = default;
-      HostPinger & operator = (const HostPinger & pinger) = default;
+      HostPinger & operator = (const HostPinger & pinger);
       
       void Send();
       void HandleReply(const IcmpTimestamp & ts, size_t len,
@@ -78,7 +78,8 @@ namespace Dwm {
       uint16_t                          _id;
       RttData                           _rttData;
       std::deque<SentId>                _sent;
-      
+      std::mutex                        _sentMtx;
+
       void HandleDrops();
     };
       

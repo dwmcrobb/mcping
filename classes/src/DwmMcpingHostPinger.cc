@@ -57,8 +57,24 @@ namespace Dwm {
     //------------------------------------------------------------------------
     HostPinger::HostPinger(boost::asio::ip::icmp::socket *sock, uint16_t id,
                            const boost::asio::ip::icmp::endpoint & destination)
-        : _sock(sock), _dest(destination), _seq(1), _id(id)
+        : _sock(sock), _dest(destination), _seq(1), _id(id), _sentMtx()
     {}
+
+    //------------------------------------------------------------------------
+    //!  
+    //------------------------------------------------------------------------
+    HostPinger & HostPinger::operator = (const HostPinger & pinger)
+    {
+      if (&pinger != this) {
+        _sock = pinger._sock;
+        _dest = pinger._dest;
+        _seq = pinger._seq;
+        _id = pinger._id;
+        _rttData = pinger._rttData;
+        _sent = pinger._sent;
+      }
+      return *this;
+    }
 
     //------------------------------------------------------------------------
     //!  
@@ -72,9 +88,12 @@ namespace Dwm {
       echoReq.SetWhenNow();
       echoReq.SetChecksum();
       _sock->send_to(boost::asio::buffer(&echoReq, sizeof(echoReq)), _dest);
-      _sent.push_front(SentId(echoReq.When(), _seq, data));
+      {
+        std::lock_guard  lck(_sentMtx);
+        _sent.push_front(SentId(echoReq.When(), _seq, data));
+        HandleDrops();
+      }
       ++_seq;
-      HandleDrops();
       return;
     }
         
@@ -86,6 +105,7 @@ namespace Dwm {
                                  const IcmpEcho & echo)
     {
       IcmpTimestamp  rtt = ts;
+      std::lock_guard  lck(_sentMtx);
       auto  sentit =
         std::find_if(_sent.begin(), _sent.end(),
                      [&] (const auto & sent)
@@ -93,28 +113,10 @@ namespace Dwm {
                                && (sent.Sequence() == echo.Sequence())
                                && (sent.Data() == echo.Data())); });
       if (sentit != _sent.end()) {
-#if 0
-        std::cout << len << " bytes from " << ipv4Hdr.SrcAddr()
-                  << " seq=" << echo.Sequence()
-                  << " ttl=" << (uint16_t)ipv4Hdr.TTL();
-#endif
         rtt -= echo.When();
         uint64_t  rttUsecs = (rtt.Secs() * 1000000) + rtt.Usecs();
-#if 0
-        std::cout << " time=" << (double)(rttUsecs / 1000.0) << " ms"
-                  << std::endl;
-#endif
         RttDatum  datum(echo.When(), rttUsecs);
         _rttData.AddDatum(datum);
-#if 0
-        std::array<uint32_t,5> rttStats = _rttData.Stats();
-        std::string sep("");
-        for (const auto & stat : rttStats) {
-          std::cout << sep << stat;
-          sep = "/";
-        }
-        std::cout << std::endl;
-#endif
         _sent.erase(sentit);
       }
       return;
