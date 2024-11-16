@@ -39,16 +39,19 @@
 //!  \brief NOT YET DOCUMENTED
 //---------------------------------------------------------------------------
 
-extern "C" {
-  #include <sys/select.h>
-  #include <unistd.h>
-}
-
 #include <iostream>
 #include <map>
 #include <boost/asio.hpp>
 
+extern "C" {
+  #include <locale.h>
+  #include <sys/ioctl.h>
+  #include <unistd.h>
+  #include <curses.h>
+}
+
 #include "DwmMcpingHostPingers.hh"
+#include "DwmMcpingHostsWindow.hh"
 
 //----------------------------------------------------------------------------
 //!  
@@ -63,10 +66,26 @@ int main(int argc, char *argv[])
     return 1;
   }
 
+  setlocale(LC_ALL, "");
+  initscr();
+  noecho();
+  nodelay(stdscr, true);
+  keypad(stdscr, true);
+  start_color();
+  curs_set(0);
+
+  Dwm::Mcping::HostsWindow  hostsWin(hosts);
   Dwm::Mcping::HostPingers  hostPingers(hosts);
   hostPingers.Start();
-
-  for (;;) {
-    sleep(1);
+  
+  while (true) {
+    for (const auto & host : hosts) {
+      std::array<uint32_t,5>  stats;
+      Dwm::Mcping::RttDatum  lastDatum;
+      double  pktLoss;
+      hostPingers.GetRttStats(host, stats, lastDatum, pktLoss);
+      hostsWin.Update(host, stats, lastDatum, pktLoss);
+      sleep(1);
+    }
   }
 }
