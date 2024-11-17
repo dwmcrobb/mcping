@@ -43,7 +43,8 @@ extern "C" {
   #include <unistd.h>
 }
 
-#include "DwmPacer.hh"
+#include <chrono>
+
 #include "DwmMcpingHostPingers.hh"
 
 namespace Dwm {
@@ -198,7 +199,7 @@ namespace Dwm {
     //------------------------------------------------------------------------
     void HostPingers::RunSend()
     {
-      Dwm::Pacer  pktPacer(_pingers.size());
+      auto  nextSendTime = std::chrono::steady_clock::now();
       while (_shouldRun) {
         _sendRunning = true;
         for (auto & pinger : _pingers) {
@@ -206,7 +207,8 @@ namespace Dwm {
             lock_guard  lck(_mtx);
             pinger.second.Send();
           }
-          pktPacer.Pace();
+          nextSendTime += std::chrono::milliseconds(1000/_pingers.size());
+          std::this_thread::sleep_until(nextSendTime);
         }
       }
       _sendRunning = false;
