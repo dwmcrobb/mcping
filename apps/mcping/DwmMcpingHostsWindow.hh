@@ -85,7 +85,8 @@ namespace Dwm {
       static const std::unordered_map<std::string,std::string>  _columnColors;
       static const std::unordered_map<std::string,int>          _columnOffsets;
       static const std::unordered_map<std::string,std::string>  _columnLabels;
-      
+
+      void DrawColumnTitles();
       void DrawHostLine(const std::string & host,
                         const std::array<uint32_t,5> & stats,
                         const RttDatum & lastDatum, double pktLoss);

@@ -40,6 +40,8 @@
 //---------------------------------------------------------------------------
 
 #include <cstdio>
+#include <format>
+#include <iomanip>
 #include <sstream>
 
 #include "DwmMcpingColorPairs.hh"
@@ -100,7 +102,6 @@ namespace Dwm {
       double             pktLoss{0.0};
       int                line = 1;
       wmove(_win, 0, 0);
-      // whline(_win, ACS_HLINE, 80);
       wattrset(_win, COLOR_PAIR(ColorPairs::Pair("white"))
                | A_UNDERLINE);
       waddstr(_win, "host                          ");
@@ -139,8 +140,33 @@ namespace Dwm {
                              const RttDatum & lastDatum,
                              double pktLoss)
     {
+      DrawColumnTitles();
       DrawHostLine(host, stats, lastDatum, pktLoss);
       wrefresh(_win);      
+    }
+
+    //------------------------------------------------------------------------
+    //!  
+    //------------------------------------------------------------------------
+    void HostsWindow::DrawColumnTitles()
+    {
+      wmove(_win, 0, 0);
+      wattrset(_win, COLOR_PAIR(ColorPairs::Pair("brightwhite"))
+               | A_UNDERLINE);
+      waddstr(_win, "host                          ");
+      wattrset(_win, COLOR_PAIR(ColorPairs::Pair("white")));
+      for (auto col : _columnOffsets) {
+        wmove(_win, 1, _width + (col.second - 1));
+        wvline(_win, ACS_VLINE, _hostToLine.size());
+        wmove(_win, 0, _width + col.second);
+        auto  cit = _columnColors.find(col.first);
+        wattrset(_win, COLOR_PAIR(ColorPairs::Pair(cit->second))
+                 | A_UNDERLINE);
+        auto  lit = _columnLabels.find(col.first);
+        waddstr(_win, lit->second.c_str());
+        wattrset(_win, COLOR_PAIR(ColorPairs::Pair("white")));
+      }
+      return;
     }
     
     //------------------------------------------------------------------------
@@ -155,63 +181,54 @@ namespace Dwm {
       if (it != _hostToLine.end()) {
         wmove(_win, it->second, 0);
         waddstr(_win, it->first.c_str());
-        char  floatbuf[8];
 
         auto  colit = _columnOffsets.find("min");
 
         wmove(_win, it->second, _width + colit->second + 1);
-        snprintf(floatbuf, sizeof(floatbuf), "%4.3g", stats[0]/1000.0);
         auto  clrit = _columnColors.find("min");
         wattrset(_win, COLOR_PAIR(ColorPairs::Pair(clrit->second)));
-        waddstr(_win, floatbuf);
-
+        waddstr(_win, format("{:4.4g}", stats[0]/1000.0).c_str());
+        
         colit = _columnOffsets.find("25th");
         wmove(_win, it->second, _width + colit->second + 1);
-        snprintf(floatbuf, sizeof(floatbuf), "%4.3g", stats[1]/1000.0);
         clrit = _columnColors.find("25th");
         wattrset(_win, COLOR_PAIR(ColorPairs::Pair(clrit->second)));
-        waddstr(_win, floatbuf);
+        waddstr(_win, format("{:4.4g}", stats[1]/1000.0).c_str());
 
         colit = _columnOffsets.find("median");
         wmove(_win, it->second, _width + colit->second + 1);
-        snprintf(floatbuf, sizeof(floatbuf), "%4.3g", stats[2]/1000.0);
         clrit = _columnColors.find("median");
         wattrset(_win, COLOR_PAIR(ColorPairs::Pair(clrit->second)));
-        waddstr(_win, floatbuf);
+        waddstr(_win, format("{:4.4g}",  stats[2]/1000.0).c_str());
 
         colit = _columnOffsets.find("75th");
         wmove(_win, it->second, _width + colit->second + 1);
-        snprintf(floatbuf, sizeof(floatbuf), "%4.3g", stats[3]/1000.0);
         clrit = _columnColors.find("75th");
         wattrset(_win, COLOR_PAIR(ColorPairs::Pair(clrit->second)));
-        waddstr(_win, floatbuf);
+        waddstr(_win, format("{:4.4g}",  stats[3]/1000.0).c_str());
 
         colit = _columnOffsets.find("95th");
         wmove(_win, it->second, _width + colit->second + 1);
-        snprintf(floatbuf, sizeof(floatbuf), "%4.3g", stats[4]/1000.0);
         clrit = _columnColors.find("95th");
         wattrset(_win, COLOR_PAIR(ColorPairs::Pair(clrit->second)));
-        waddstr(_win, floatbuf);
+        waddstr(_win, format("{:4.4g}",  stats[4]/1000.0).c_str());
 
         colit = _columnOffsets.find("latest");
         wmove(_win, it->second, _width + colit->second + 1);
-        snprintf(floatbuf, sizeof(floatbuf), "%4.3g",
-                 lastDatum.RttUsecs()/1000.0);
         clrit = _columnColors.find("latest");
         wattrset(_win, COLOR_PAIR(ColorPairs::Pair(clrit->second)));
-        waddstr(_win, floatbuf);
+        waddstr(_win, format("{:4.4g}", lastDatum.RttUsecs()/1000.0).c_str());
 
         colit = _columnOffsets.find("% loss");
         wmove(_win, it->second, _width + colit->second + 1);
-        if (pktLoss > 0) {
-          snprintf(floatbuf, sizeof(floatbuf), "%3.0f", pktLoss);
-        }
-        else {
-          snprintf(floatbuf, sizeof(floatbuf), "   ");
-        }
         clrit = _columnColors.find("% loss");
         wattrset(_win, COLOR_PAIR(ColorPairs::Pair(clrit->second)));
-        waddstr(_win, floatbuf);
+        if (pktLoss > 0) {
+          waddstr(_win, format("{:3.0f}", pktLoss).c_str());
+        }
+        else {
+          waddstr(_win, "   ");
+        }
       }
 
       wattrset(_win, COLOR_PAIR(ColorPairs::Pair("white")));
