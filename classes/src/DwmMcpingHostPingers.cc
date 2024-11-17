@@ -223,7 +223,7 @@ namespace Dwm {
       
       while (_shouldRun) {
         _recvRunning = true;
-        while (SocketReadable()) {
+        while (_shouldRun && SocketReadable()) {
           ts.SetNow();
           boost::asio::streambuf  buf;
           {
