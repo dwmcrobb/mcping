@@ -87,7 +87,7 @@ namespace Dwm {
     //------------------------------------------------------------------------
     std::array<uint32_t,5> RttData::Stats() const
     {
-      std::array<uint32_t,5>  rc;
+      std::array<uint32_t,5>  rc{0, 0, 0, 0, 0};
       deque<uint32_t>  rttValues;
       {
         shared_lock  lck(_mtx);
