@@ -1,9 +1,11 @@
+load $(shell pkg-config --variable=libdir dwmgmk)/dwm_gmk.so(dwm_gmk_setup)
+$(dwm_aliasfn my,dwm_my)
+$(my mydir := $(abspath $(dir $(abspath $(lastword $(MAKEFILE_LIST))))))
+$(dwm_include $(abspath $(my mydir)/../../Makefile.vars))
+
 CXXFLAGS  := -g -O -std=c++20
-CLASSINC  := -I../../classes/include
-BOOSTINC  := -I/opt/local/libexec/boost/1.81/include
-INCS      := ${CLASSINC} ${BOOSTINC} -I/opt/local/include
+INCS      := ${CLASSINC} ${EXTINCS}
 CLASSLIB  := ../../classes/lib/libDwmMcping.a
-EXTLIBS   := -L/opt/local/lib -lncursesw -lsodium
 OBJS      := mcping.o \
              DwmMcpingColorPairs.o \
 	     DwmMcpingHostsWindow.o

@@ -1,0 +1,25 @@
+TOP   	      	 := $(abspath $(dir $(lastword $(MAKEFILE_LIST))))
+CLASSINC         := -I${TOP}/classes/include
+CXX		 := @CXX@
+CXXFLAGS	 := @CXXFLAGS@
+CXX_SHARED_FLAGS := @CXX_SHARED_FLAGS@
+EXTINCS          := @EXTINCS@
+EXTLIBS          := @PKG_EXTLIBS@ @EXTLIBS@
+LDFLAGS		 := @LDFLAGS@
+LD_SHARED_FLAGS  := @LD_SHARED_FLAGS@
+LIBTOOL          := @LIBTOOL@
+LIBTOOLCOMPILE   := ${LIBTOOL} --mode=compile --tag=CXX ${CXX}
+LIBTOOLLINK      := ${LIBTOOL} --mode=link --tag=CXX ${CXX}
+OSNAME		 := @OSNAME@
+PTHREADCXXFLAGS	 := @PTHREADCXXFLAGS@
+PTHREADLDFLAGS	 := @PTHREADLDFLAGS@
+SHARED_LIB_EXT   := @SHARED_LIB_EXT@
+SHLIB_VERSION    := $(shell ${TOP}/getvers.sh -s)
+TARDIR		 := @TARDIR@@prefix@
+VERSION		 := @DWM_VERSION@
+INSTALL          := @LIBTOOL@ --mode=install $(TOP)/install-sh
+INSTALLPREFIX	 := @prefix@
+DOCINSTALLDIR	 := ${INSTALLPREFIX}/share/doc/libDwm
+TARGETVENDOR     := @target_vendor@
+
+# .DEFAULT_GOAL    := all

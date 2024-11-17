@@ -40,12 +40,21 @@
 //---------------------------------------------------------------------------
 
 #include <cstdio>
-#include <format>
 #include <iomanip>
 #include <sstream>
 
+#include "DwmPortability.hh"
 #include "DwmMcpingColorPairs.hh"
 #include "DwmMcpingHostsWindow.hh"
+
+#ifdef DWM_HAVE_STD_FORMAT
+    #include <format>
+    namespace fmt = std;
+#elif defined(DWM_HAVE_LIBFMT)
+    #include <fmt/format.h>
+#else
+#error "Need std::format or fmt::format!"
+#endif
 
 namespace Dwm {
 
@@ -187,44 +196,45 @@ namespace Dwm {
         wmove(_win, it->second, _width + colit->second + 1);
         auto  clrit = _columnColors.find("min");
         wattrset(_win, COLOR_PAIR(ColorPairs::Pair(clrit->second)));
-        waddstr(_win, format("{:4.4g}", stats[0]/1000.0).c_str());
+        waddstr(_win, fmt::format("{:4.4g}", stats[0]/1000.0).c_str());
         
         colit = _columnOffsets.find("25th");
         wmove(_win, it->second, _width + colit->second + 1);
         clrit = _columnColors.find("25th");
         wattrset(_win, COLOR_PAIR(ColorPairs::Pair(clrit->second)));
-        waddstr(_win, format("{:4.4g}", stats[1]/1000.0).c_str());
+        waddstr(_win, fmt::format("{:4.4g}", stats[1]/1000.0).c_str());
 
         colit = _columnOffsets.find("median");
         wmove(_win, it->second, _width + colit->second + 1);
         clrit = _columnColors.find("median");
         wattrset(_win, COLOR_PAIR(ColorPairs::Pair(clrit->second)));
-        waddstr(_win, format("{:4.4g}",  stats[2]/1000.0).c_str());
+        waddstr(_win, fmt::format("{:4.4g}",  stats[2]/1000.0).c_str());
 
         colit = _columnOffsets.find("75th");
         wmove(_win, it->second, _width + colit->second + 1);
         clrit = _columnColors.find("75th");
         wattrset(_win, COLOR_PAIR(ColorPairs::Pair(clrit->second)));
-        waddstr(_win, format("{:4.4g}",  stats[3]/1000.0).c_str());
+        waddstr(_win, fmt::format("{:4.4g}",  stats[3]/1000.0).c_str());
 
         colit = _columnOffsets.find("95th");
         wmove(_win, it->second, _width + colit->second + 1);
         clrit = _columnColors.find("95th");
         wattrset(_win, COLOR_PAIR(ColorPairs::Pair(clrit->second)));
-        waddstr(_win, format("{:4.4g}",  stats[4]/1000.0).c_str());
+        waddstr(_win, fmt::format("{:4.4g}",  stats[4]/1000.0).c_str());
 
         colit = _columnOffsets.find("latest");
         wmove(_win, it->second, _width + colit->second + 1);
         clrit = _columnColors.find("latest");
         wattrset(_win, COLOR_PAIR(ColorPairs::Pair(clrit->second)));
-        waddstr(_win, format("{:4.4g}", lastDatum.RttUsecs()/1000.0).c_str());
+        double  lastRtt = lastDatum.RttUsecs()/1000.0;
+        waddstr(_win, fmt::format("{:4.4g}", lastRtt).c_str());
 
         colit = _columnOffsets.find("% loss");
         wmove(_win, it->second, _width + colit->second + 1);
         clrit = _columnColors.find("% loss");
         wattrset(_win, COLOR_PAIR(ColorPairs::Pair(clrit->second)));
         if (pktLoss > 0) {
-          waddstr(_win, format("{:3.0f}", pktLoss).c_str());
+          waddstr(_win, fmt::format("{:3.0f}", pktLoss).c_str());
         }
         else {
           waddstr(_win, "   ");
