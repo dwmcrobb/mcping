@@ -46,7 +46,6 @@ extern "C" {
 #include <cstring>
 #include <iostream>
 
-#include "DwmPortability.hh"
 #include "DwmMcpingIcmpEcho.hh"
 
 namespace Dwm {
