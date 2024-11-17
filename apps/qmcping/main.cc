@@ -194,10 +194,14 @@ int main(int argc, char *argv[])
   g_hostPingers = &hostPingers;
   
   QMainWindow  *mainWindow = new QMainWindow();
-  mainWindow->setCursor(QCursor(Qt::BlankCursor));
+  if ((platform == "linuxfb") || (platform == "bsdfb")) {
+    mainWindow->setCursor(QCursor(Qt::BlankCursor));
+  }
   mainWindow->resize(geometry.width(), geometry.height());
 
   QCustomPlot  *customPlot = new QCustomPlot(mainWindow);
+  mainWindow->setCentralWidget(customPlot);
+  
   // customPlot->setOpenGl(true);
   
   g_customPlot = customPlot;
