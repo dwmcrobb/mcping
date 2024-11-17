@@ -46,12 +46,31 @@
 extern "C" {
   #include <locale.h>
   #include <sys/ioctl.h>
+  #include <sys/select.h>
   #include <unistd.h>
   #include <curses.h>
 }
 
 #include "DwmMcpingHostPingers.hh"
 #include "DwmMcpingHostsWindow.hh"
+
+//----------------------------------------------------------------------------
+//!  
+//----------------------------------------------------------------------------
+static bool UserInput()
+{
+  bool    rc = false;
+  fd_set  readfds;
+  FD_ZERO(&readfds);
+  FD_SET(STDIN_FILENO, &readfds);
+  struct timeval  timeOut = { 1, 0 };
+  if (select(STDIN_FILENO+1, &readfds, nullptr, nullptr, &timeOut) > 0) {
+    if (FD_ISSET(STDIN_FILENO, &readfds)) {
+      rc = true;
+    }
+  }
+  return rc;
+}
 
 //----------------------------------------------------------------------------
 //!  
@@ -85,7 +104,18 @@ int main(int argc, char *argv[])
       double  pktLoss;
       hostPingers.GetRttStats(host, stats, lastDatum, pktLoss);
       hostsWin.Update(host, stats, lastDatum, pktLoss);
-      sleep(1);
+    }
+    if (UserInput()) {
+      int  userChar = getch();
+      switch (userChar) {
+        case 'q':
+          hostPingers.Stop();
+          endwin();
+          exit(0);
+          break;
+        default:
+          break;
+      }
     }
   }
 }
