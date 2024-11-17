@@ -176,6 +176,16 @@ int main(int argc, char *argv[])
   QApplication::setSetuidAllowed(true);
   QApplication  app(argc, argv);
 
+  QRect  geometry(0, 0, 1920, 1200);
+
+  string  platform = app.platformName().toStdString();
+  if ((platform == "linuxfb") || (platform == "bsdfb")) {
+    QScreen *screen = QGuiApplication::primaryScreen();
+    geometry = screen->geometry();
+    qDebug() << "Set geometry to " << geometry.width() << "x"
+             << geometry.height() << '\n';
+  }
+
   vector<string>  hosts;
   for (int arg = 1; arg < argc; ++arg) {
     hosts.push_back(argv[arg]);
@@ -185,13 +195,13 @@ int main(int argc, char *argv[])
   
   QMainWindow  *mainWindow = new QMainWindow();
   mainWindow->setCursor(QCursor(Qt::BlankCursor));
-  mainWindow->resize(1920, 1200);
+  mainWindow->resize(geometry.width(), geometry.height());
 
   QCustomPlot  *customPlot = new QCustomPlot(mainWindow);
   // customPlot->setOpenGl(true);
   
   g_customPlot = customPlot;
-  customPlot->resize(1920, 1200);
+  customPlot->resize(geometry.width(), geometry.height());
   SetCustomPlotBackground(customPlot);
   QSharedPointer<QCPAxisTickerText> xTicker(new QCPAxisTickerText);
 
