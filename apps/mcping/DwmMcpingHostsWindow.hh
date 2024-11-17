@@ -45,6 +45,7 @@
 #include <array>
 #include <map>
 #include <string>
+#include <unordered_map>
 #include <vector>
 
 #include "DwmMcpingRttDatum.hh"
@@ -75,10 +76,16 @@ namespace Dwm {
 
     private:
       WINDOW                     *_win;
+      int                         _height;
+      int                         _width;
       std::map<std::string,int>   _hostToLine;
       int                         _contentLength;
       int                         _scrollPos;
 
+      static const std::unordered_map<std::string,std::string>  _columnColors;
+      static const std::unordered_map<std::string,int>          _columnOffsets;
+      static const std::unordered_map<std::string,std::string>  _columnLabels;
+      
       void DrawHostLine(const std::string & host,
                         const std::array<uint32_t,5> & stats,
                         const RttDatum & lastDatum, double pktLoss);
