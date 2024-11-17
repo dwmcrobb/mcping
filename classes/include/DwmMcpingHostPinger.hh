@@ -63,7 +63,7 @@ namespace Dwm {
       HostPinger() = default;
       HostPinger(boost::asio::ip::icmp::socket *sock, uint16_t id,
                  const boost::asio::ip::icmp::endpoint & destination);
-      HostPinger(const HostPinger & pinger) = default;
+      HostPinger(const HostPinger & pinger);
       HostPinger & operator = (const HostPinger & pinger);
       
       void Send();

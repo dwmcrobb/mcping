@@ -63,6 +63,15 @@ namespace Dwm {
     //------------------------------------------------------------------------
     //!  
     //------------------------------------------------------------------------
+    HostPinger::HostPinger(const HostPinger & pinger)
+        : _sock(pinger._sock), _dest(pinger._dest), _seq(pinger._seq),
+          _id(pinger._id), _rttData(pinger._rttData), _sent(pinger._sent),
+          _sentMtx()
+    {}
+    
+    //------------------------------------------------------------------------
+    //!  
+    //------------------------------------------------------------------------
     HostPinger & HostPinger::operator = (const HostPinger & pinger)
     {
       if (&pinger != this) {
