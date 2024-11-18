@@ -60,10 +60,10 @@ fi
 
 DWM_CHECK_PKG(libsodium)
 DWM_CHECK_PKG(ncursesw)
-
+DWM_CHECK_PKG(libDwm)
 AC_SUBST(PC_REQ_PKGS)
 
-PKG_EXTINCS=`pkg-config --cflags-only-I ${PC_PKGS} libDwm`
+PKG_EXTINCS=`pkg-config --cflags-only-I ${PC_PKGS}`
 PKG_EXTLIBS=`pkg-config --libs ${PC_PKGS}`
 
 EXTINCS=`dwmgmk_uniqleft ${PKG_EXTINCS} ${EXTINCS}`
