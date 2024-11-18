@@ -15,7 +15,6 @@ $(my Compile    := $(CXX) $(my CxxFlags))
 $(eval TARGETS          $(dwm_ifcwd :=,+=) $(my lib.Lib))
 $(eval CLEANTARGETS     $(dwm_ifcwd :=,+=) $(my lib.Clean))
 $(eval DISTCLEANTARGETS $(dwm_ifcwd :=,+=) $(my lib.Deps))
-$(eval TARTARGETS       $(dwm_ifcwd :=,+=) ${TARDIR}/lib/libDwmMcping.a)
 
 $(dwm_include $(abspath $(my mydir)/../../Makefile.rules))
 
@@ -40,3 +39,4 @@ $(my lib.Lib):: $(my lib.Objs)
 $(my ObjDir)/%.o: $(my mydir)/%.cc $(my mydir)/deps/%_deps
 	@dwmgmk_quiet "compiling $(dwm_relpwd $<)" \
 	 $(my lib.Compile) -c $< -o $@
+

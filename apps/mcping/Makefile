@@ -38,3 +38,6 @@ $(my mydir)/mcping: $(my Objs) ${CLASSLIB}
 
 $(my mydir)/%.o: $(my mydir)/%.cc $(my mydir)/deps/%_deps
 	${CXX} ${CXXFLAGS} $(my mcping.Incs) -c $< -o $@
+
+${TARDIR}/sbin/mcping: $(my mydir)/mcping
+	$(INSTALL) -s -c -m 4555 $< $@

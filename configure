@@ -5079,7 +5079,7 @@ printf "%s\n" "
 
 
 
-ac_config_files="$ac_config_files Makefile.vars"
+ac_config_files="$ac_config_files Makefile.vars packaging/debcontrol packaging/fbsd_manifest"
 
 cat >confcache <<\_ACEOF
 # This file is a shell script that caches the results of configure
@@ -5784,6 +5784,8 @@ for ac_config_target in $ac_config_targets
 do
   case $ac_config_target in
     "Makefile.vars") CONFIG_FILES="$CONFIG_FILES Makefile.vars" ;;
+    "packaging/debcontrol") CONFIG_FILES="$CONFIG_FILES packaging/debcontrol" ;;
+    "packaging/fbsd_manifest") CONFIG_FILES="$CONFIG_FILES packaging/fbsd_manifest" ;;
 
   *) as_fn_error $? "invalid argument: '$ac_config_target'" "$LINENO" 5;;
   esac

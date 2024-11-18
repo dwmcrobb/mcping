@@ -1,5 +1,7 @@
 *~
 autom4te.cache/**
+staging/**
 config.log
 config.status
 Makefile.vars
+mcping-*.pkg

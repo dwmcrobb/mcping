@@ -1,0 +1,15 @@
+name: "mcping"
+version: "@TAGVERSION@"
+origin: "net/mcping"
+prefix: "@prefix@"
+www: "http://www.mcplex.net"
+maintainer: "dwm@mcplex.net"
+comment: "Multi-destination ICMP pinger"
+desc: "Multi-destination ICMP pinger."
+licenselogic: "single"
+licenses: ["BSD"]
+categories: ["net"]
+files: {
+}
+scripts: {
+}

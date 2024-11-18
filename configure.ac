@@ -85,5 +85,5 @@ DWM_GET_TAG([mcping])
 
 AC_SUBST(CXXFLAGS)
 
-AC_CONFIG_FILES([Makefile.vars])
+AC_CONFIG_FILES([Makefile.vars packaging/debcontrol packaging/fbsd_manifest])
 AC_OUTPUT
