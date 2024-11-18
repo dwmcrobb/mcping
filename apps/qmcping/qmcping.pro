@@ -8,7 +8,7 @@ QMAKE_MAC_SDK.macosx.Path = /Applications/Xcode.app/Contents/Developer/Platforms
 QT += core gui widgets
 # ICON = resources/icons/qmcrover.icns
 # OUTPUT += Console
-# FORMS += qmcrover.ui
+# FORMS += qmcping.ui
 DEFINES += QCUSTOMPLOT_USE_OPENGL
 SOURCES += main.cc DwmMcpingTargetPlotElements.cc DwmMcpingLegendLogo.cc
 INCLUDEPATH += . ../../classes/include
@@ -24,7 +24,4 @@ if(macx-*) {
   LIBS = $$replace(LIBS, boost_iostreams, boost_iostreams-mt)
   LIBS = $$replace(LIBS, boost_system, boost_system-mt)
 }
-# LIBS += -L/opt/local/lib -ldnet
-# LIBS += -lssl -lcrypto -lpcre -lz -lbz2
-# LIBS +=  -std=c++20
 LIBS += -L/opt/local/lib -lQCustomPlot

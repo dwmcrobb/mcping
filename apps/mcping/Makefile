@@ -9,7 +9,7 @@ $(my ObjNames  := mcping.o DwmMcpingColorPairs.o DwmMcpingHostsWindow.o)
 $(my Objs      := $(patsubst %.o,$(my mydir)/%.o,$(my ObjNames)))
 $(my ObjDeps   := $(patsubst %.o,$(my mydir)/deps/%_deps,$(my ObjNames)))
 $(my Targets   := $(my mydir)/mcping)
-$(my Clean     := $(my Objs))
+$(my Clean     := $(my Objs) $(my Targets))
 
 $(eval CLEANTARGETS     $(dwm_ifcwd :=,+=) $(my Clean))
 $(eval DEPSTARGETS      $(dwm_ifcwd :=,+=) $(my ObjDeps))
