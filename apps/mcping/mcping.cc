@@ -39,6 +39,7 @@
 //!  \brief NOT YET DOCUMENTED
 //---------------------------------------------------------------------------
 
+#include <atomic>
 #include <iostream>
 #include <map>
 #include <boost/asio.hpp>
@@ -51,8 +52,35 @@ extern "C" {
   #include <curses.h>
 }
 
+#include "DwmSignal.hh"
 #include "DwmMcpingHostPingers.hh"
 #include "DwmMcpingHostsWindow.hh"
+
+static std::atomic<bool>  g_needResize = false;
+
+//----------------------------------------------------------------------------
+//!  
+//----------------------------------------------------------------------------
+static void SigWinchHandler(int sigNum)
+{
+  if (SIGWINCH == sigNum) {
+    g_needResize = true;
+  }
+  return;
+}
+
+//----------------------------------------------------------------------------
+//!  
+//----------------------------------------------------------------------------
+static void ResizeWindows(Dwm::Mcping::HostsWindow & hostsWindow)
+{
+  struct winsize   size;
+  ioctl(fileno(stdout), TIOCGWINSZ, (char*) &size);
+  resizeterm(size.ws_row, size.ws_col);
+  getmaxyx(stdscr, LINES, COLS);
+  hostsWindow.Resize();
+  return;
+}
 
 //----------------------------------------------------------------------------
 //!  
@@ -94,6 +122,10 @@ int main(int argc, char *argv[])
   curs_set(0);
 
   Dwm::Mcping::HostsWindow  hostsWin(hosts);
+
+  Dwm::Signal sigWinch(SIGWINCH);
+  sigWinch.PushHandler(SigWinchHandler);
+
   Dwm::Mcping::HostPingers  hostPingers(hosts);
   hostPingers.Start();
   
@@ -116,6 +148,10 @@ int main(int argc, char *argv[])
         default:
           break;
       }
+    }
+    if (g_needResize) {
+      ResizeWindows(hostsWin);
+      g_needResize = false;
     }
   }
 }

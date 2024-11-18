@@ -244,6 +244,19 @@ namespace Dwm {
       wattrset(_win, COLOR_PAIR(ColorPairs::Pair("white")));
       return;
     }
+
+    //------------------------------------------------------------------------
+    //!  
+    //------------------------------------------------------------------------
+    void HostsWindow::Resize()
+    {
+      wresize(_win, LINES - 2, COLS);
+      _width = COLS;
+      mvwin(_win, 1, 0);
+      wclear(_win);
+    
+      return;
+    }
     
     
   }  // namespace Mcping
