@@ -65,12 +65,7 @@ namespace Dwm {
         e_echoRequest = 8,
         e_echoReply   = 0
       } TypeEnum;
-#if 0
-      typedef struct __attribute__((packed)) {
-        uint64_t  sec;
-        uint32_t  usec;
-      } Timestamp;
-#endif 
+
       IcmpEcho();
       IcmpEcho(uint16_t id, uint16_t seq,
                const std::array<uint8_t,32> & data);
@@ -103,12 +98,12 @@ namespace Dwm {
         uint16_t  seq;
       } Header;
 
-      typedef struct __attribute__((packed)) {
+      typedef struct {
         IcmpTimestamp           when;
         std::array<uint8_t,32>  data;
       } Payload;
       
-      struct __attribute__((packed)) {
+      struct {
         Header   hdr;
         Payload  data;
       } _echo;
