@@ -1,20 +1,40 @@
 load $(shell pkg-config --variable=libdir dwmgmk)/dwm_gmk.so(dwm_gmk_setup)
 $(dwm_aliasfn my,dwm_my)
+$(dwm_myns mcping)
 $(my mydir := $(abspath $(dir $(abspath $(lastword $(MAKEFILE_LIST))))))
-$(dwm_include $(abspath $(my mydir)/../../Makefile.vars))
+$(dwm_include_once $(abspath $(my mydir)/../../classes/src/Makefile))
 
-CXXFLAGS  := -g -O -std=c++20
-INCS      := ${CLASSINC} ${EXTINCS}
-CLASSLIB  := ../../classes/lib/libDwmMcping.a
-OBJS      := mcping.o \
-             DwmMcpingColorPairs.o \
-	     DwmMcpingHostsWindow.o
+$(my Incs      := ${CLASSINC} ${EXTINCS})
+$(my ObjNames  := mcping.o DwmMcpingColorPairs.o DwmMcpingHostsWindow.o)
+$(my Objs      := $(patsubst %.o,$(my mydir)/%.o,$(my ObjNames)))
+$(my ObjDeps   := $(patsubst %.o,$(my mydir)/deps/%_deps,$(my ObjNames)))
+$(my Targets   := $(my mydir)/mcping)
+$(my Clean     := $(my Objs))
 
-mcping: ${OBJS}
-	${CXX} -o $@ $^ ${CLASSLIB} ${EXTLIBS}
+$(eval CLEANTARGETS     $(dwm_ifcwd :=,+=) $(my Clean))
+$(eval DEPSTARGETS      $(dwm_ifcwd :=,+=) $(my ObjDeps))
+$(eval DISTCLEANTARGETS $(dwm_ifcwd :=,+=) $(my ObjDeps))
+$(eval TARGETS          $(dwm_ifcwd :=,+=) $(my Targets))
+$(eval TARTARGETS       $(dwm_ifcwd :=,+=) ${TARDIR}/sbin/mcping)
 
-%.o: %.cc
-	${CXX} ${CXXFLAGS} ${INCS} -c $< -o $@
+$(dwm_include $(abspath $(my mydir)/../../Makefile.rules))
 
-clean::
-	rm -f ${OBJS} mcping
+# generate dependency rule
+$(eval $(dwm_cppdeps $(my mydir)/deps,\
+$(my mydir),$(my mydir)/%.cc,\
+${CXX} -MM ${CXXFLAGS} $(my Incs) -c $<))
+
+#  only include dependency makefiles if target is not a 'clean' target
+ifneq ($(MAKECMDGOALS),clean)
+ifneq ($(MAKECMDGOALS),distclean)
+ifneq ($(MAKECMDGOALS),cleandeps)
+$(dwm_include $(my ObjDeps))
+endif
+endif
+endif
+
+$(my mydir)/mcping: $(my Objs) ${CLASSLIB}
+	${CXX} -o $@ $^ ${EXTLIBS}
+
+$(my mydir)/%.o: $(my mydir)/%.cc $(my mydir)/deps/%_deps
+	${CXX} ${CXXFLAGS} $(my mcping.Incs) -c $< -o $@

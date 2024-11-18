@@ -1,5 +1,6 @@
 TOP   	      	 := $(abspath $(dir $(lastword $(MAKEFILE_LIST))))
 CLASSINC         := -I${TOP}/classes/include
+CLASSLIB         := ${TOP}/classes/lib/libDwmMcping.a
 CXX		 := @CXX@
 CXXFLAGS	 := @CXXFLAGS@
 CXX_SHARED_FLAGS := @CXX_SHARED_FLAGS@
