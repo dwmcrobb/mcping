@@ -34,10 +34,12 @@ endif
 endif
 
 $(my mydir)/mcping: $(my Objs) ${CLASSLIB}
-	${CXX} -o $@ $^ ${EXTLIBS}
+	@dwmgmk_quiet "linking $(dwm_relpwd $@)" \
+	 ${CXX} -o $@ $^ ${EXTLIBS}
 
 $(my mydir)/%.o: $(my mydir)/%.cc $(my mydir)/deps/%_deps
-	${CXX} ${CXXFLAGS} $(my mcping.Incs) -c $< -o $@
+	@dwmgmk_quiet "compiling $(dwm_relpwd $<)" \
+	 ${CXX} ${CXXFLAGS} $(my mcping.Incs) -c $< -o $@
 
 ${TARDIR}/sbin/mcping: $(my mydir)/mcping
 	$(INSTALL) -s -c -m 4555 $< $@
