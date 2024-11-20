@@ -14,6 +14,7 @@ $(my Compile    := $(CXX) $(my CxxFlags))
 
 $(eval TARGETS          $(dwm_ifcwd :=,+=) $(my lib.Lib))
 $(eval CLEANTARGETS     $(dwm_ifcwd :=,+=) $(my lib.Clean))
+$(eval DEPSTARGETS      $(dwm_ifcwd :=,+=) $(my lib.Deps))
 $(eval DISTCLEANTARGETS $(dwm_ifcwd :=,+=) $(my lib.Deps))
 
 $(dwm_include $(abspath $(my mydir)/../../Makefile.rules))
@@ -24,12 +25,8 @@ $(abspath $(my mydir)/../obj),$(my mydir)/%.cc,\
 ${CXX} -MM $(my CxxFlags) -c $<,.o .lo))
 
 #  only include dependency makefiles if target is not a 'clean' target
-ifneq ($(MAKECMDGOALS),clean)
-ifneq ($(MAKECMDGOALS),distclean)
-ifneq ($(MAKECMDGOALS),cleandeps)
+ifeq ("","$(dwm_rgxmatch ^(clean|distclean|cleandeps)$$,$(MAKECMDGOALS))")
 $(dwm_include $(my Deps))
-endif
-endif
 endif
 
 $(my lib.Lib):: $(my lib.Objs)
