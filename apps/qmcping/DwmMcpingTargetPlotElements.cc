@@ -100,22 +100,24 @@ namespace Dwm {
       *(barData->begin()) = QCPBarsData(_bar->dataMainKey(0), pktLoss);
       SetBarActive();
 
+      QSharedPointer<QCPDataContainer<QCPStatisticalBoxData>>  boxData =
+        _box->data();
       if (pktLoss < 99) {
-        _box->layer()->setVisible(true);
         double  lastRtt = lastDatum.RttUsecs() / 1000.0;
-        QSharedPointer<QCPDataContainer<QCPStatisticalBoxData>>  boxData =
-          _box->data();
         *(boxData->begin()) =
           QCPStatisticalBoxData(_box->dataMainKey(0), stats[0] / 1000.0,
                                 stats[1] / 1000.0, stats[2] / 1000.0,
                                 stats[3] / 1000.0, stats[4] / 1000.0,
                                 QVector<double>() << lastRtt);
-        SetStatBoxBrushActive();
-        _box->layer()->replot();
       }
       else {
-        _box->layer()->setVisible(false);
+        *(boxData->begin()) =
+          QCPStatisticalBoxData(_box->dataMainKey(0),
+                                1000.0, 1000.0, 1000.0, 1000.0, 1000.0,
+                                QVector<double>() << 1000.0);
       }
+      SetStatBoxBrushActive();
+      _box->layer()->replot();
       return;
     }
 
