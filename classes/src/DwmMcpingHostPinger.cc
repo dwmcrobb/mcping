@@ -101,7 +101,7 @@ namespace Dwm {
         _sock->send_to(boost::asio::buffer(&echoReq, sizeof(echoReq)), _dest);
       }
       catch (...) {
-        FSyslog(LOG_ERR, "send_to({}) failed", _dest.address().to_string());
+        FSyslog(LOG_DEBUG, "send_to({}) failed", _dest.address().to_string());
       }
       {
         std::lock_guard  lck(_sentMtx);
