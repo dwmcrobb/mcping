@@ -46,6 +46,7 @@ extern "C" {
 #include <algorithm>
 #include <iostream>
 
+#include "DwmSysLogger.hh"
 #include "DwmMcpingHostPinger.hh"
 
 namespace Dwm {
@@ -96,7 +97,12 @@ namespace Dwm {
       echoReq.Sequence(_seq);
       echoReq.SetWhenNow();
       echoReq.SetChecksum();
-      _sock->send_to(boost::asio::buffer(&echoReq, sizeof(echoReq)), _dest);
+      try {
+        _sock->send_to(boost::asio::buffer(&echoReq, sizeof(echoReq)), _dest);
+      }
+      catch (...) {
+        FSyslog(LOG_ERR, "send_to({}) failed", _dest.address().to_string());
+      }
       {
         std::lock_guard  lck(_sentMtx);
         _sent.push_front(SentId(echoReq.When(), _seq, data));

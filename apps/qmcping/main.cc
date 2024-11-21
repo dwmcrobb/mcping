@@ -8,6 +8,7 @@
 #include <QtWidgets/QMainWindow>
 #include <qcustomplot.h>
 
+#include "DwmSysLogger.hh"
 #include "DwmMcpingHostPingers.hh"
 #include "DwmMcpingTargetPlotElements.hh"
 #include "DwmMcpingLegendLogo.hh"
@@ -175,6 +176,7 @@ int main(int argc, char *argv[])
 {
   QApplication::setSetuidAllowed(true);
   QApplication  app(argc, argv);
+  Dwm::SysLogger::Open("qmcping", LOG_PID, LOG_LOCAL0);
 
   QRect  geometry(0, 0, 1920, 1200);
 
