@@ -1,8 +1,8 @@
 load $(shell pkg-config --variable=libdir dwmgmk)/dwm_gmk.so(dwm_gmk_setup)
-libSrcMkFile := $(abspath $(lastword $(MAKEFILE_LIST)))
+
 $(dwm_aliasfn my,dwm_my)
 $(dwm_myns lib)
-$(my mydir := $(abspath $(dir $(libSrcMkFile))))
+$(my mydir := $(abspath $(dir $(lastword $(MAKEFILE_LIST)))))
 
 $(dwm_include $(abspath $(my mydir)/../../Makefile.vars))
 
@@ -19,15 +19,10 @@ $(eval DISTCLEANTARGETS $(dwm_ifcwd :=,+=) $(my lib.Deps))
 
 $(dwm_include $(abspath $(my mydir)/../../Makefile.rules))
 
-#  dependency rule
-$(eval $(dwm_cppdeps $(my mydir)/deps,\
-$(abspath $(my mydir)/../obj),$(my mydir)/%.cc,\
-${CXX} -MM $(my CxxFlags) -c $<,.o .lo))
+#  dependencies generation and inclusion
+$(eval $(dwm_cppdeps2 ../obj,$(my CxxFlags)))
 
-#  only include dependency makefiles if target is not a 'clean' target
-ifeq ("","$(dwm_rgxmatch ^(clean|distclean|cleandeps)$$,$(MAKECMDGOALS))")
-$(dwm_include $(my Deps))
-endif
+# $(info $(dwm_cppdeps2 ../obj,$(my CxxFlags)))
 
 $(my lib.Lib):: $(my lib.Objs)
 	@dwmgmk_quiet "creating $(dwm_relpwd $@)"\

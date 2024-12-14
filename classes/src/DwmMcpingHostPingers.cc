@@ -133,7 +133,28 @@ namespace Dwm {
       }
       return rc;
     }
-    
+
+    //------------------------------------------------------------------------
+    //!  
+    //------------------------------------------------------------------------
+    bool HostPingers::GetAllPingStats(vector<PingStats> & stats)
+    {
+      stats.clear();
+      for (const auto & host : _hosts) {
+        auto  pit = _pingers.find(host.second);
+        if (pit != _pingers.end()) {
+          PingStats  pingStats;
+          pingStats.host = host.first;
+          const RttData & rttData = pit->second.Data();
+          pingStats.rttStats = rttData.Stats();
+          pingStats.last = rttData.LastDatum();
+          pingStats.pktLoss = rttData.PacketLoss();
+          stats.push_back(pingStats);
+        }
+      }
+      return (! stats.empty());
+    }
+
     //------------------------------------------------------------------------
     //!  
     //------------------------------------------------------------------------

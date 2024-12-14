@@ -57,6 +57,18 @@ namespace Dwm {
   namespace Mcping {
 
     namespace ip = boost::asio::ip;
+
+    //------------------------------------------------------------------------
+    //!  
+    //------------------------------------------------------------------------
+    class PingStats
+    {
+    public:
+      std::string             host;
+      std::array<uint32_t,5>  rttStats;
+      RttDatum                last;
+      double                  pktLoss;
+    };
     
     //------------------------------------------------------------------------
     //!  
@@ -71,6 +83,10 @@ namespace Dwm {
       bool GetRttStats(const std::string & host,
                        std::array<uint32_t,5> & stats,
                        RttDatum & lastDatum, double & pktLoss);
+
+      bool GetAllPingStats(std::vector<PingStats> & stats);
+
+      size_t NumHosts() const  { return _hosts.size(); }
       
     private:
       boost::asio::io_service               _ioService;

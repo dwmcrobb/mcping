@@ -1,0 +1,249 @@
+//===========================================================================
+// @(#) $DwmPath$
+//===========================================================================
+//  Copyright (c) Daniel W. McRobb 2024
+//  All rights reserved.
+//
+//  Redistribution and use in source and binary forms, with or without
+//  modification, are permitted provided that the following conditions
+//  are met:
+//
+//  1. Redistributions of source code must retain the above copyright
+//     notice, this list of conditions and the following disclaimer.
+//  2. Redistributions in binary form must reproduce the above copyright
+//     notice, this list of conditions and the following disclaimer in the
+//     documentation and/or other materials provided with the distribution.
+//  3. The names of the authors and copyright holders may not be used to
+//     endorse or promote products derived from this software without
+//     specific prior written permission.
+//
+//  IN NO EVENT SHALL DANIEL W. MCROBB BE LIABLE TO ANY PARTY FOR
+//  DIRECT, INDIRECT, SPECIAL, INCIDENTAL, OR CONSEQUENTIAL DAMAGES,
+//  INCLUDING LOST PROFITS, ARISING OUT OF THE USE OF THIS SOFTWARE,
+//  EVEN IF DANIEL W. MCROBB HAS BEEN ADVISED OF THE POSSIBILITY OF SUCH
+//  DAMAGE.
+//
+//  THE SOFTWARE PROVIDED HEREIN IS ON AN "AS IS" BASIS, AND
+//  DANIEL W. MCROBB HAS NO OBLIGATION TO PROVIDE MAINTENANCE, SUPPORT,
+//  UPDATES, ENHANCEMENTS, OR MODIFICATIONS. DANIEL W. MCROBB MAKES NO
+//  REPRESENTATIONS AND EXTENDS NO WARRANTIES OF ANY KIND, EITHER
+//  IMPLIED OR EXPRESS, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
+//  WARRANTIES OF MERCHANTABILITY OR FITNESS FOR A PARTICULAR PURPOSE,
+//  OR THAT THE USE OF THIS SOFTWARE WILL NOT INFRINGE ANY PATENT,
+//  TRADEMARK OR OTHER RIGHTS.
+//===========================================================================
+
+//---------------------------------------------------------------------------
+//!  \file DwmMcpingPolarWindow.cc
+//!  \author Daniel W. McRobb
+//!  \brief NOT YET DOCUMENTED
+//---------------------------------------------------------------------------
+
+#include <chrono>
+#include <cmath>
+#include <thread>
+
+#include "DwmMcpingPolarWindow.hh"
+
+namespace Dwm {
+
+  namespace Mcping {
+
+    //------------------------------------------------------------------------
+    //!  
+    //------------------------------------------------------------------------
+    static float toLogScale(float value, float size)
+    {
+      float  rc = 0;
+      if (value != 0) {
+        rc = (log10f(value) + 2) * .12 * size;
+      }
+      return rc;
+    }
+
+    //------------------------------------------------------------------------
+    //!  
+    //------------------------------------------------------------------------
+    PolarWindow::PolarWindow()
+        : _rotationDegrees(0.0)
+    {
+      setFillColor("#000000");
+    }
+
+    //------------------------------------------------------------------------
+    //!  
+    //------------------------------------------------------------------------
+    void PolarWindow::paint(QNanoPainter *p)
+    {
+      float  size = std::min(width(), height());
+      QPointF  center(width() / 2, height() / 2);
+
+      p->setFillStyle("#000000");
+      p->fillRect(0, 0, width(), height());
+
+      QNanoRadialGradient gradient1(center.x(), center.y(), size*0.5);
+      gradient1.setStartColor("#002040");
+      gradient1.setEndColor("#000000");
+      p->beginPath();
+      p->circle(center, size*0.48);
+      p->setFillStyle(gradient1);
+      p->fill();
+      
+      PaintRttGrid(p, size, center);
+      // PaintPktLossGrid(p, size, center);
+      DrawNodes(p);
+    }
+    
+    //------------------------------------------------------------------------
+    //!  
+    //------------------------------------------------------------------------
+    void PolarWindow::PaintRttGrid(QNanoPainter *p, float size,
+                                   const QPointF & center)
+    {
+      p->setLineWidth(2);
+      p->setStrokeStyle("#006000");
+      p->setFillStyle("#006000");
+      for (int i = 0; i < 4; ++i) {
+        p->beginPath();
+        p->circle(center, size * (i+1) * .12);
+        p->stroke();
+        // p->beginPath();
+        // p->moveTo(center);
+        
+      }
+      QNanoFont font(QNanoFont::DEFAULT_FONT_BOLD);
+      font.setPixelSize(20);
+      p->setFont(font);
+      p->fillText("0.1", center.x(), center.y() + (size * .12 * -1) - 2);
+      p->fillText("1",   center.x(), center.y() + (size * .24 * -1) - 2);
+      p->fillText("10",  center.x(), center.y() + (size * .36 * -1) - 2);
+      p->fillText("100", center.x(), center.y() + (size * .48 * -1) - 2);
+      return;
+    }
+
+    //------------------------------------------------------------------------
+    //!  
+    //------------------------------------------------------------------------
+    void PolarWindow::PaintPktLossGrid(QNanoPainter *p, float size,
+                                       const QPointF & center)
+    {
+      p->setLineWidth(2);
+      p->setStrokeStyle("#600000");
+      for (int i = 0; i < 2; ++i) {
+        p->beginPath();
+        p->circle(center, size * (i+1) * .16);
+        p->stroke();
+      }
+      return;
+    }
+
+    //------------------------------------------------------------------------
+    //!  
+    //------------------------------------------------------------------------
+    void PolarWindow::DrawOneNode(QNanoPainter *p, float size,
+                                  float boxWidth, const PingStats & pingData)
+    {
+      float  percentile75 = toLogScale(pingData.rttStats[3] / 1000.0, size);
+      float  percentile25 = toLogScale(pingData.rttStats[1] / 1000.0, size);
+
+      if (pingData.pktLoss > 0.1) {
+        p->setStrokeStyle("#FF0000");
+        p->setFillStyle("#800000");
+        p->beginPath();
+        p->moveTo(0, 0);
+        p->arc(0, 0, toLogScale(pingData.pktLoss, size),
+               boxWidth / 1.9, -boxWidth / 1.9, QNanoPainter::WINDING_CCW);
+        p->closePath();
+        p->fill();
+        p->stroke();
+      }
+      
+      if (pingData.pktLoss < 99) {
+        p->setStrokeStyle("#00FF40");
+        p->setFillStyle("#008020");
+        p->beginPath();
+        p->moveTo(toLogScale(pingData.rttStats[0] / 1000.0, size), 0);
+        p->lineTo(toLogScale(pingData.rttStats[4] / 1000.0, size), 0);
+        p->stroke();
+        
+        p->beginPath();
+        p->arc(0, 0, percentile25, boxWidth / 2, -boxWidth / 2,
+               QNanoPainter::WINDING_CCW);
+        p->arc(0, 0, percentile75, -boxWidth / 2, boxWidth / 2);
+        p->closePath();
+        p->fill();
+        p->stroke();
+        
+        //  median arc
+        p->beginPath();
+        p->arc(0, 0, toLogScale(pingData.rttStats[2] / 1000.0, size),
+               -boxWidth / 2, boxWidth / 2);
+        p->setStrokeStyle("#00FF40");
+        p->stroke();
+      }
+      
+      //  label
+      p->setFillStyle("#FFFFFF");
+      p->fillText(pingData.host.c_str(), percentile75 + 4, -2);
+
+      return;
+    }
+
+    //------------------------------------------------------------------------
+    //!  
+    //------------------------------------------------------------------------
+    void PolarWindow::DrawNodes(QNanoPainter *p)
+    {
+      if (! _data.empty()) {
+        float  size = std::min(width(), height());
+        QPointF  center(width() / 2, height() / 2);
+        
+        p->translate(center.x(), center.y());
+
+        p->rotate((_rotationDegrees * M_PI) / 180.0);
+        // IncrementRotation();
+        
+        QNanoFont font3(QNanoFont::DEFAULT_FONT_BOLD);
+        font3.setPixelSize(size / (_data.size() * 1.5));
+        p->setFont(font3);
+        float  boxWidth = M_PI / (1.25 * _data.size());
+        p->setTextAlign(QNanoPainter::ALIGN_LEFT);
+        for (const auto & node : _data) {
+          DrawOneNode(p, size, boxWidth, node);
+          p->rotate((2 * M_PI) / _data.size());
+        }
+      }
+      return;
+    }
+
+    //------------------------------------------------------------------------
+    //!  
+    //------------------------------------------------------------------------
+    void PolarWindow::RotateToNextNode()
+    {
+      double  degreesToMove = 360.0 / _data.size();
+      while (degreesToMove >= 0.1) {
+        IncrementRotation();
+        degreesToMove -= 0.1;
+        paintGL();
+        // std::this_thread::sleep_for(std::chrono::milliseconds(50));
+      }
+      return;
+    }
+    
+    //------------------------------------------------------------------------
+    //!  
+    //------------------------------------------------------------------------
+    void PolarWindow::IncrementRotation()
+    {
+      _rotationDegrees += 36.0 / _data.size();
+      if (_rotationDegrees > 360) {
+        _rotationDegrees = 0;
+      }
+      return;
+    }
+    
+    
+  }  // namespace Mcping
+
+}  // namespace Dwm
