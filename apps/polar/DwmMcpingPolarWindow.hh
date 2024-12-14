@@ -42,6 +42,7 @@
 #ifndef _DWMMCPINGPOLARWINDOW_HH_
 #define _DWMMCPINGPOLARWINDOW_HH_
 
+#include <ctime>
 #include <vector>
 
 #include "DwmMcpingHostPingers.hh"
@@ -76,7 +77,15 @@ namespace Dwm {
     private:
       std::vector<PingStats>  _data;
       double                  _rotationDegrees;
-      
+
+      void DrawHourHand(QNanoPainter *p,
+                        float size, const QPointF & center,
+                        const struct tm & tms);
+      void DrawMinuteHand(QNanoPainter *p,
+                          float size, const QPointF & center,
+                          const struct tm & tms);
+      void DrawClock(QNanoPainter *p, float size,                                                                                                  
+                     const QPointF & center);
       void PaintRttGrid(QNanoPainter *p, float size,
                         const QPointF & center);
       void PaintPktLossGrid(QNanoPainter *p, float size,

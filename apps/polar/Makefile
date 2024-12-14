@@ -250,7 +250,6 @@ DIST          = /opt/local/libexec/qt5/mkspecs/features/spec_pre.prf \
 		/opt/local/libexec/qt5/mkspecs/features/qt_config.prf \
 		/opt/local/libexec/qt5/mkspecs/macx-clang/qmake.conf \
 		/opt/local/libexec/qt5/mkspecs/features/spec_post.prf \
-		.qmake.stash \
 		/opt/local/libexec/qt5/mkspecs/features/exclusive_builds.prf \
 		/opt/local/libexec/qt5/mkspecs/features/mac/sdk.prf \
 		/opt/local/libexec/qt5/mkspecs/features/toolchain.prf \
@@ -321,7 +320,7 @@ TARGET        = polar.app/Contents/MacOS/polar
 EXPORT_QMAKE_MAC_SDK = macosx
 EXPORT_QMAKE_MAC_SDK_VERSION = 15.2
 EXPORT_QMAKE_XCODE_DEVELOPER_PATH = /Applications/Xcode.app/Contents/Developer
-EXPORT__QMAKE_STASH_ = /Users/dwm/gits/dwm/mcping/apps/polar/.qmake.stash
+EXPORT__QMAKE_STASH_ = 
 EXPORT_VALID_ARCHS = arm64
 EXPORT_DEFAULT_ARCHS = arm64
 EXPORT_ARCHS = $(filter $(EXPORT_VALID_ARCHS), $(if $(ARCHS), $(ARCHS), $(if $(EXPORT_DEFAULT_ARCHS), $(EXPORT_DEFAULT_ARCHS), $(EXPORT_VALID_ARCHS))))
@@ -498,7 +497,6 @@ Makefile: polar.pro /opt/local/libexec/qt5/mkspecs/macx-clang/qmake.conf /opt/lo
 		/opt/local/libexec/qt5/mkspecs/features/qt_config.prf \
 		/opt/local/libexec/qt5/mkspecs/macx-clang/qmake.conf \
 		/opt/local/libexec/qt5/mkspecs/features/spec_post.prf \
-		.qmake.stash \
 		/opt/local/libexec/qt5/mkspecs/features/exclusive_builds.prf \
 		/opt/local/libexec/qt5/mkspecs/features/mac/sdk.prf \
 		/opt/local/libexec/qt5/mkspecs/features/toolchain.prf \
@@ -694,7 +692,6 @@ Makefile: polar.pro /opt/local/libexec/qt5/mkspecs/macx-clang/qmake.conf /opt/lo
 /opt/local/libexec/qt5/mkspecs/features/qt_config.prf:
 /opt/local/libexec/qt5/mkspecs/macx-clang/qmake.conf:
 /opt/local/libexec/qt5/mkspecs/features/spec_post.prf:
-.qmake.stash:
 /opt/local/libexec/qt5/mkspecs/features/exclusive_builds.prf:
 /opt/local/libexec/qt5/mkspecs/features/mac/sdk.prf:
 /opt/local/libexec/qt5/mkspecs/features/toolchain.prf:
@@ -770,7 +767,6 @@ clean: compiler_clean
 
 distclean: clean 
 	-$(DEL_FILE) -r polar.app
-	-$(DEL_FILE) .qmake.stash
 	-$(DEL_FILE) Makefile
 
 

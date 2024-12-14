@@ -100,6 +100,7 @@ namespace Dwm {
     void PolarWindow::PaintRttGrid(QNanoPainter *p, float size,
                                    const QPointF & center)
     {
+      DrawClock(p, size, center);
       p->setLineWidth(2);
       p->setStrokeStyle("#006000");
       p->setFillStyle("#006000");
@@ -140,13 +141,72 @@ namespace Dwm {
     //------------------------------------------------------------------------
     //!  
     //------------------------------------------------------------------------
+    void PolarWindow::DrawMinuteHand(QNanoPainter *p,
+                                     float size, const QPointF & center,
+                                     const struct tm & tms)
+    {
+      float  minDeg = (tms.tm_min * 6) - 90;
+      float  minRad = (minDeg * M_PI) / 180.0;
+      p->beginPath();
+      p->arc(center.x(), center.y(), toLogScale(90, size),
+             minRad - M_PI/180.0, minRad + M_PI/180.0);
+      p->arc(center.x(), center.y(), toLogScale(0.02, size),
+             minRad + M_PI_2, minRad - M_PI_2, QNanoPainter::WINDING_CW);
+      p->closePath();
+      p->fill();
+      p->stroke();
+      return;
+    }
+    
+    //------------------------------------------------------------------------
+    //!  
+    //------------------------------------------------------------------------
+    void PolarWindow::DrawHourHand(QNanoPainter *p,
+                                   float size, const QPointF & center,
+                                   const struct tm & tms)
+    {
+      float  hourDeg = ((tms.tm_hour % 12) * 30.0) + (tms.tm_min * 0.5);
+      hourDeg -= 90;
+      float  hourRad = (hourDeg * M_PI) / 180.0;
+      p->setStrokeStyle("#606000");
+      p->setFillStyle(QNanoColor(0,200,200,128));
+      p->beginPath();
+      p->arc(center.x(), center.y(), toLogScale(1.0, size),
+             hourRad - M_PI/180.0, hourRad + M_PI/180.0);
+      p->arc(center.x(), center.y(), toLogScale(0.025, size),
+             hourRad + M_PI_2, hourRad - M_PI_2, QNanoPainter::WINDING_CW);
+      p->closePath();
+      p->fill();
+      p->stroke();
+      
+      return;
+    }
+    
+    //------------------------------------------------------------------------
+    //!  
+    //------------------------------------------------------------------------
+    void PolarWindow::DrawClock(QNanoPainter *p, float size,
+                                const QPointF & center)
+    {
+      time_t  now = time((time_t *)0);
+      struct tm  tm;
+      localtime_r(&now, &tm);
+      p->setLineWidth(4);
+      DrawHourHand(p, size, center, tm);
+      DrawMinuteHand(p, size, center, tm);
+      return;
+    }
+    
+    //------------------------------------------------------------------------
+    //!  
+    //------------------------------------------------------------------------
     void PolarWindow::DrawOneNode(QNanoPainter *p, float size,
                                   float boxWidth, const PingStats & pingData)
     {
       float  percentile75 = toLogScale(pingData.rttStats[3] / 1000.0, size);
       float  percentile25 = toLogScale(pingData.rttStats[1] / 1000.0, size);
 
-      if (pingData.pktLoss > 0.1) {
+      if (pingData.pktLoss >= 0.1) {
         p->setStrokeStyle("#FF0000");
         p->setFillStyle("#800000");
         p->beginPath();
@@ -162,8 +222,12 @@ namespace Dwm {
         p->setStrokeStyle("#00FF40");
         p->setFillStyle("#008020");
         p->beginPath();
+        p->arc(0, 0, toLogScale(pingData.rttStats[0] / 1000.0, size),
+               -boxWidth / 1.9, 0, QNanoPainter::WINDING_CW);
         p->moveTo(toLogScale(pingData.rttStats[0] / 1000.0, size), 0);
         p->lineTo(toLogScale(pingData.rttStats[4] / 1000.0, size), 0);
+        p->arc(0, 0, toLogScale(pingData.rttStats[4] / 1000.0, size),
+               0, boxWidth / 1.9, QNanoPainter::WINDING_CW);
         p->stroke();
         
         p->beginPath();
@@ -204,7 +268,12 @@ namespace Dwm {
         // IncrementRotation();
         
         QNanoFont font3(QNanoFont::DEFAULT_FONT_BOLD);
-        font3.setPixelSize(size / (_data.size() * 1.5));
+        float  fontSize = size / (_data.size() * 1.5);
+        if (fontSize > 24) {
+          fontSize = 24;
+        }
+        font3.setPixelSize(fontSize);
+        
         p->setFont(font3);
         float  boxWidth = M_PI / (1.25 * _data.size());
         p->setTextAlign(QNanoPainter::ALIGN_LEFT);
