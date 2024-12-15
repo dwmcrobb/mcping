@@ -141,6 +141,29 @@ namespace Dwm {
     //------------------------------------------------------------------------
     //!  
     //------------------------------------------------------------------------
+    void PolarWindow::DrawSecondHand(QNanoPainter *p,
+                                     float size, const QPointF & center,
+                                     const struct tm & tms)
+    {
+      QNanoRadialGradient  gradient(center.x(), center.y(), size * 0.48);
+      gradient.setStartColor(QNanoColor(255,0,255,128));
+      gradient.setEndColor(QNanoColor(255,0,255,160));
+      p->setFillStyle(gradient);
+      
+      float  secDeg = (tms.tm_sec * 6) - 90;
+      float  secRad = (secDeg * M_PI) / 180.0;
+      p->beginPath();
+      p->arc(center.x(), center.y(), toLogScale(100, size),
+             secRad - M_PI/360.0, secRad + M_PI/360.0);
+      p->arc(center.x(), center.y(), 10,
+             secRad + M_PI_2, secRad - M_PI_2, QNanoPainter::WINDING_CW);
+      p->closePath();
+      p->fill();
+    }
+    
+    //------------------------------------------------------------------------
+    //!  
+    //------------------------------------------------------------------------
     void PolarWindow::DrawMinuteHand(QNanoPainter *p,
                                      float size, const QPointF & center,
                                      const struct tm & tms)
@@ -229,6 +252,8 @@ namespace Dwm {
       DrawClockTickMarks(p, size, center);
       DrawMinuteHand(p, size, center, tm);
       DrawHourHand(p, size, center, tm);
+      DrawSecondHand(p, size, center, tm);
+      
       return;
     }
     
@@ -340,9 +365,10 @@ namespace Dwm {
     //------------------------------------------------------------------------
     void PolarWindow::IncrementRotation()
     {
-      _rotationDegrees += 36.0 / _data.size();
-      if (_rotationDegrees > 360) {
-        _rotationDegrees = 0;
+      // _rotationDegrees -= 9.0 / _data.size();
+      _rotationDegrees -= 0.15;
+      if (_rotationDegrees < 0) {
+        _rotationDegrees = 360;
       }
       return;
     }

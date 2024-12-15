@@ -17,13 +17,17 @@ static Dwm::Mcping::HostPingers  *g_hostPingers = nullptr;
 //----------------------------------------------------------------------------
 static void RotateNodes()
 {
+#if 1
+  g_polarWindow->IncrementRotation();
+  g_polarWindow->update();
+#else
   static int  rotateCount = 0;
   static int  waitCount = 0;
   int  numHosts = g_hostPingers->NumHosts();
   if (rotateCount < (360 / numHosts)) {
     g_polarWindow->IncrementRotation();
     g_polarWindow->update();
-    waitCount = 40 + rotateCount;
+    waitCount = 20 + rotateCount;
   }
   else {
     if (rotateCount > waitCount) {
@@ -32,6 +36,7 @@ static void RotateNodes()
     }
   }
   ++rotateCount;
+#endif
   return;
 }
 

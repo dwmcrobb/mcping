@@ -84,6 +84,8 @@ namespace Dwm {
                         const struct tm & tms);
       void DrawMinuteHand(QNanoPainter *p, float size, const QPointF & center,
                           const struct tm & tms);
+      void DrawSecondHand(QNanoPainter *p, float size, const QPointF & center,
+                          const struct tm & tms);
       void DrawClock(QNanoPainter *p, float size, const QPointF & center);
       void PaintRttGrid(QNanoPainter *p, float size, const QPointF & center);
       void PaintPktLossGrid(QNanoPainter *p, float size,
