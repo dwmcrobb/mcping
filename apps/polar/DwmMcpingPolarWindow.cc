@@ -181,7 +181,34 @@ namespace Dwm {
       
       return;
     }
-    
+
+    //------------------------------------------------------------------------
+    //!  
+    //------------------------------------------------------------------------
+    void PolarWindow::DrawHourMarks(QNanoPainter *p, float size,
+                                    const QPointF & center)
+    {
+      p->save();
+      p->setStrokeStyle("#006060");
+      p->translate(center.x(), center.y());
+      for (int i = 0; i < 360; i += 6) {
+        p->beginPath();
+        if ((i % 30) == 0) {
+          p->setLineWidth(8);
+          p->moveTo(toLogScale(70, size), 0);
+        }
+        else {
+          p->setLineWidth(2);
+          p->moveTo(toLogScale(80, size), 0);
+        }
+        p->lineTo(toLogScale(100, size), 0);
+        p->stroke();
+        p->rotate(M_PI / 22.5);
+      }
+      p->restore();
+      return;
+    }
+      
     //------------------------------------------------------------------------
     //!  
     //------------------------------------------------------------------------
@@ -192,6 +219,7 @@ namespace Dwm {
       struct tm  tm;
       localtime_r(&now, &tm);
       p->setLineWidth(4);
+      DrawHourMarks(p, size, center);
       DrawHourHand(p, size, center, tm);
       DrawMinuteHand(p, size, center, tm);
       return;
