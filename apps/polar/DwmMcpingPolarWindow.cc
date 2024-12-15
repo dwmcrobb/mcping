@@ -145,6 +145,10 @@ namespace Dwm {
                                      float size, const QPointF & center,
                                      const struct tm & tms)
     {
+      QNanoRadialGradient  gradient(center.x(), center.y(), size*0.5);
+      gradient.setStartColor(QNanoColor(0,0,255,128));
+      gradient.setEndColor(QNanoColor(0,255,255,128));
+      p->setFillStyle(gradient);
       float  minDeg = (tms.tm_min * 6) - 90;
       float  minRad = (minDeg * M_PI) / 180.0;
       p->beginPath();
@@ -154,7 +158,7 @@ namespace Dwm {
              minRad + M_PI_2, minRad - M_PI_2, QNanoPainter::WINDING_CW);
       p->closePath();
       p->fill();
-      p->stroke();
+      // p->stroke();
       return;
     }
     
@@ -165,11 +169,14 @@ namespace Dwm {
                                    float size, const QPointF & center,
                                    const struct tm & tms)
     {
+      QNanoRadialGradient  gradient(center.x(), center.y(), size * 0.25);
+      gradient.setStartColor(QNanoColor(0,0,255,128));
+      gradient.setEndColor(QNanoColor(0,255,255,128));
+      p->setFillStyle(gradient);
       float  hourDeg = ((tms.tm_hour % 12) * 30.0) + (tms.tm_min * 0.5);
       hourDeg -= 90;
       float  hourRad = (hourDeg * M_PI) / 180.0;
       p->setStrokeStyle("#606000");
-      p->setFillStyle(QNanoColor(0,200,200,128));
       p->beginPath();
       p->arc(center.x(), center.y(), toLogScale(1.0, size),
              hourRad - M_PI/180.0, hourRad + M_PI/180.0);
@@ -177,7 +184,7 @@ namespace Dwm {
              hourRad + M_PI_2, hourRad - M_PI_2, QNanoPainter::WINDING_CW);
       p->closePath();
       p->fill();
-      p->stroke();
+      // p->stroke();
       
       return;
     }
@@ -185,8 +192,8 @@ namespace Dwm {
     //------------------------------------------------------------------------
     //!  
     //------------------------------------------------------------------------
-    void PolarWindow::DrawHourMarks(QNanoPainter *p, float size,
-                                    const QPointF & center)
+    void PolarWindow::DrawClockTickMarks(QNanoPainter *p, float size,
+                                         const QPointF & center)
     {
       p->save();
       p->setStrokeStyle("#006060");
@@ -203,7 +210,7 @@ namespace Dwm {
         }
         p->lineTo(toLogScale(100, size), 0);
         p->stroke();
-        p->rotate(M_PI / 22.5);
+        p->rotate(M_PI / 30.0);
       }
       p->restore();
       return;
@@ -219,9 +226,9 @@ namespace Dwm {
       struct tm  tm;
       localtime_r(&now, &tm);
       p->setLineWidth(4);
-      DrawHourMarks(p, size, center);
-      DrawHourHand(p, size, center, tm);
+      DrawClockTickMarks(p, size, center);
       DrawMinuteHand(p, size, center, tm);
+      DrawHourHand(p, size, center, tm);
       return;
     }
     

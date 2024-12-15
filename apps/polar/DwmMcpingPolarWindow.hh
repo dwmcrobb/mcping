@@ -78,8 +78,8 @@ namespace Dwm {
       std::vector<PingStats>  _data;
       double                  _rotationDegrees;
 
-      void DrawHourMarks(QNanoPainter *p, float size,
-                         const QPointF & center);
+      void DrawClockTickMarks(QNanoPainter *p, float size,
+                              const QPointF & center);
       void DrawHourHand(QNanoPainter *p, float size, const QPointF & center,
                         const struct tm & tms);
       void DrawMinuteHand(QNanoPainter *p, float size, const QPointF & center,
