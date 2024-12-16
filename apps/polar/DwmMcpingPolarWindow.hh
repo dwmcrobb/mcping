@@ -77,7 +77,8 @@ namespace Dwm {
     private:
       std::vector<PingStats>  _data;
       double                  _rotationDegrees;
-
+      QNanoFont               _tableFont;
+      
       void DrawClockTickMarks(QNanoPainter *p, float size,
                               const QPointF & center);
       void DrawHourHand(QNanoPainter *p, float size, const QPointF & center,
@@ -93,6 +94,9 @@ namespace Dwm {
       void DrawOneNode(QNanoPainter *p, float size, float boxWidth,
                        const PingStats & pingData);
       void DrawNodes(QNanoPainter *p);
+      void DrawStatsTableRow(QNanoPainter *p, int x, int y,
+                             const PingStats & pingData);
+      void DrawStatsTable(QNanoPainter *p);
     };
     
   }  // namespace Mcping

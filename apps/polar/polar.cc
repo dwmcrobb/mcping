@@ -81,7 +81,7 @@ int main(int argc, char *argv[])
 
   g_polarWindow = new Dwm::Mcping::PolarWindow();
 
-  g_polarWindow->resize(1200, 1200);
+  g_polarWindow->resize(1920, 1200);
   g_polarWindow->show();
 
   QTimer  dataTimer;
