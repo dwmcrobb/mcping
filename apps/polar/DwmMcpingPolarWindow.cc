@@ -75,7 +75,7 @@ namespace Dwm {
     //!  
     //------------------------------------------------------------------------
     PolarWindow::PolarWindow()
-        : _rotationDegrees(0.0), _tableFont("~/.fonts/Menlo.ttc")
+        : _rotationDegrees(0.0), _tableFont("/Users/dwm/.fonts/Menlo.ttc")
     {
       setFillColor("#000000");
       _tableFont.setPixelSize(16);
@@ -308,11 +308,30 @@ namespace Dwm {
     //------------------------------------------------------------------------
     void PolarWindow::DrawStatsTable(QNanoPainter *p)
     {
+      static int  startY = 0;
+      --startY;
+      // int  totalHeight = _data.size() * 20;
+      int  totalHeight = 600 + 20;
+      if (totalHeight - startY < 0) {
+        startY = 0;
+      }
       p->setFont(_tableFont);
+      int  y = 20 + startY;
       int  x = height() + 20;
       for (size_t i = 0; i < _data.size(); ++i) {
-        DrawStatsTableRow(p, x, 20 * i + 20, _data[i]);
+        DrawStatsTableRow(p, x, y, _data[i]);
+        y += 20;
       }
+      while (y <= totalHeight) {
+        for (size_t i = 0; i < _data.size(); ++i) {
+          DrawStatsTableRow(p, x, y, _data[i]);
+          y += 20;
+          if (y > totalHeight) {
+            break;
+          }
+        }
+      }
+      
       return;
     }
     
