@@ -158,6 +158,18 @@ namespace Dwm {
     //------------------------------------------------------------------------
     //!  
     //------------------------------------------------------------------------
+    void HostPingers::GetAllDatum(vector<RttDatum> & datum) const
+    {
+      datum.clear();
+      for (const auto & pinger : _pingers) {
+        auto  pingerDatum = pinger.second.Data().GetDatum();
+        datum.insert(datum.end(), pingerDatum.begin(), pingerDatum.end());
+      }
+    }
+    
+    //------------------------------------------------------------------------
+    //!  
+    //------------------------------------------------------------------------
     void HostPingers::SetSocketOptions()
     {
       boost::asio::socket_base::receive_buffer_size rcvBufOption(65536);

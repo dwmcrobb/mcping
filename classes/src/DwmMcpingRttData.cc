@@ -155,7 +155,19 @@ namespace Dwm {
       }
       return 0.0;
     }
+
+    //------------------------------------------------------------------------
+    //!  
+    //------------------------------------------------------------------------
+    vector<RttDatum> RttData::GetDatum() const
+    {
+      vector<RttDatum>  data;
+      shared_lock  lck(_mtx);
+      std::copy(_data.begin(), _data.end(),  std::back_inserter(data));
+      return data;
+    }
     
+      
   }  // namespace Mcping
 
 }  // namespace Dwm

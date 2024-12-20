@@ -87,6 +87,8 @@ namespace Dwm {
       bool GetAllPingStats(std::vector<PingStats> & stats);
 
       size_t NumHosts() const  { return _hosts.size(); }
+
+      void GetAllDatum(std::vector<RttDatum> & datum) const;
       
     private:
       boost::asio::io_service               _ioService;

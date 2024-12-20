@@ -46,6 +46,7 @@
 #include <deque>
 #include <mutex>
 #include <shared_mutex>
+#include <vector>
 
 #include "DwmMcpingRttDatum.hh"
 
@@ -67,6 +68,7 @@ namespace Dwm {
       std::array<uint32_t,5> Stats() const;
       RttDatum LastDatum() const;
       double PacketLoss() const;
+      std::vector<RttDatum> GetDatum() const;
       
     private:
       mutable std::shared_mutex  _mtx;
