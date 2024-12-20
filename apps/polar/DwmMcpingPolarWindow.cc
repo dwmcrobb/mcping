@@ -75,7 +75,7 @@ namespace Dwm {
     //!  
     //------------------------------------------------------------------------
     PolarWindow::PolarWindow()
-        : _rotationDegrees(0.0), _tableFont("/Users/dwm/.fonts/Menlo.ttc")
+        : _rotationDegrees(0.0), _tableFont("/home/dwm/.fonts/Menlo.ttc")
     {
       setFillColor("#000000");
       _tableFont.setPixelSize(16);
@@ -104,6 +104,7 @@ namespace Dwm {
       // PaintPktLossGrid(p, size, center);
       if (! _data.empty()) {
         DrawStatsTable(p);
+        DrawHistogram(p);
       }
       DrawNodes(p);
     }
@@ -127,7 +128,6 @@ namespace Dwm {
         
       }
       QNanoFont font(QNanoFont::DEFAULT_FONT_BOLD);
-      // QNanoFont font("/System/Library/Fonts/Menlo.ttc");
       font.setPixelSize(20);
       p->setFont(font);
       p->fillText("0.1", center.x(), center.y() + (size * .12 * -1) - 2);
@@ -187,7 +187,7 @@ namespace Dwm {
       gradient.setStartColor(QNanoColor(0,255,0,96));
       gradient.setEndColor(QNanoColor(0,255,0,160));
       p->setFillStyle(gradient);
-      float  minDeg = (tms.tm_min * 6) - 90;
+      float  minDeg = (tms.tm_min * 6) + (tms.tm_sec * 0.1) - 90;
       float  minRad = (minDeg * M_PI) / 180.0;
       p->beginPath();
       p->arc(center.x(), center.y(), size * .46,
@@ -196,7 +196,6 @@ namespace Dwm {
              minRad + M_PI_2, minRad - M_PI_2, QNanoPainter::WINDING_CW);
       p->closePath();
       p->fill();
-      // p->stroke();
       return;
     }
     
@@ -208,8 +207,8 @@ namespace Dwm {
                                    const struct tm & tms)
     {
       QNanoRadialGradient  gradient(center.x(), center.y(), size * 0.25);
-      gradient.setStartColor(QNanoColor(0,255,0,96));
-      gradient.setEndColor(QNanoColor(0,255,0,160));
+      gradient.setStartColor(QNanoColor(0,192,96,96));
+      gradient.setEndColor(QNanoColor(0,192,96,160));
       p->setFillStyle(gradient);
       float  hourDeg = ((tms.tm_hour % 12) * 30.0) + (tms.tm_min * 0.5);
       hourDeg -= 90;
@@ -263,6 +262,13 @@ namespace Dwm {
       time_t  now = time((time_t *)0);
       struct tm  tm;
       localtime_r(&now, &tm);
+      p->setFillStyle("#60FF60");
+      QNanoFont font(QNanoFont::DEFAULT_FONT_BOLD);
+      font.setPixelSize(96);
+      p->setFont(font);
+      p->fillText(fmt::format("{:2d}:{:02d}",tm.tm_hour,tm.tm_min).c_str(),
+                  4, 100);
+      
       p->setLineWidth(4);
       DrawClockTickMarks(p, size, center);
       DrawMinuteHand(p, size, center, tm);
@@ -280,7 +286,13 @@ namespace Dwm {
     {
       p->setFillStyle("#B0FFB0");
       p->fillText(fmt::format("{:16.16s}", pingData.host).c_str(), x, y);
-      x += 256;
+      x += 206;
+      if (pingData.pktLoss > 0) {
+        p->setFillStyle("#FF0000");
+        p->fillText(fmt::format("{:3d}", std::lround(pingData.pktLoss)).c_str(),
+                    x, y);
+      }
+      x += 50;
       p->setFillStyle("#006000");
       p->fillText(fmt::format("{:4.4g}", pingData.rttStats[0]/1000.0).c_str(),
                   x, y);
@@ -308,30 +320,66 @@ namespace Dwm {
     //------------------------------------------------------------------------
     void PolarWindow::DrawStatsTable(QNanoPainter *p)
     {
-      static int  startY = 0;
-      --startY;
-      // int  totalHeight = _data.size() * 20;
-      int  totalHeight = 600 + 20;
-      if (totalHeight - startY < 0) {
-        startY = 0;
-      }
-      p->setFont(_tableFont);
-      int  y = 20 + startY;
+      static int     scrollOffset = 0;
+      static size_t  rotateIndex = 0;
+      
       int  x = height() + 20;
-      for (size_t i = 0; i < _data.size(); ++i) {
-        DrawStatsTableRow(p, x, y, _data[i]);
+      int  y = 40 - scrollOffset;
+      auto  dataCopy = _data;
+      std::rotate(dataCopy.begin(), dataCopy.begin() + rotateIndex,
+                  dataCopy.end());
+      for (size_t i = 0; i < dataCopy.size(); ++i) {
+        DrawStatsTableRow(p, x, y, dataCopy[i]);
         y += 20;
       }
-      while (y <= totalHeight) {
-        for (size_t i = 0; i < _data.size(); ++i) {
-          DrawStatsTableRow(p, x, y, _data[i]);
-          y += 20;
-          if (y > totalHeight) {
-            break;
-          }
-        }
-      }
+      DrawStatsTableRow(p, x, y, dataCopy[0]);
       
+      ++scrollOffset;
+      if (scrollOffset > 20) {
+        scrollOffset = 0;
+        ++rotateIndex;
+      }
+      if (rotateIndex >= _data.size()) {
+        rotateIndex = 0;
+      }
+      p->setFillStyle("#000000");
+      p->fillRect(x, 0, width() - x, 20);
+      p->fillRect(x, dataCopy.size() * 20 + 20, width() - x, 60);
+      
+      return;
+    }
+
+    //------------------------------------------------------------------------
+    //!  
+    //------------------------------------------------------------------------
+    void PolarWindow::DrawHistogram(QNanoPainter *p)
+    {
+      const auto & histoData = _histogramData.Data();
+      auto  maxBin = std::max_element(histoData.begin(), histoData.end(),
+                                      [] (const auto & a, const auto & b)
+                                      { return a.second < b.second; });
+      uint32_t  maxValue = maxBin->second;
+      uint32_t  barWidth = (width() - (height() + 20)) / histoData.size();
+      QPointF   origin(height(), (height() * 6) / 10);
+      int       histoHeight = height() - origin.y();
+      
+      p->moveTo(origin);
+      p->setFillStyle("#000000");
+      p->fillRect(origin.x(), origin.y(), (width() - (height() + 20)),
+                  histoHeight);
+      p->setStrokeStyle(QNanoColor(0,255,0,255));
+      // p->setLineWidth(1);
+      p->setFillStyle(QNanoColor(0,192,0,128));
+      
+      int  binX = 0;
+      for (const auto & b : histoData) {
+        int  barHeight = (b.second * histoHeight) / maxValue;
+        p->fillRect(origin.x() + binX, origin.y() + (histoHeight - barHeight),
+                    barWidth, barHeight);
+        p->strokeRect(origin.x() + binX, origin.y() + (histoHeight - barHeight),
+                      barWidth, barHeight);
+        binX += barWidth;
+      }
       return;
     }
     
@@ -353,7 +401,7 @@ namespace Dwm {
                boxWidth / 1.9, -boxWidth / 1.9, QNanoPainter::WINDING_CCW);
         p->closePath();
         p->fill();
-        p->stroke();
+        // p->stroke();
       }
       
       if (pingData.pktLoss < 99) {
@@ -402,9 +450,7 @@ namespace Dwm {
         QPointF  center(height() / 2, height() / 2);
         
         p->translate(center.x(), center.y());
-
         p->rotate((_rotationDegrees * M_PI) / 180.0);
-        // IncrementRotation();
         
         QNanoFont font3(QNanoFont::DEFAULT_FONT_NORMAL);
         float  fontSize = size / (_data.size() * 1.5);
@@ -444,7 +490,6 @@ namespace Dwm {
     //------------------------------------------------------------------------
     void PolarWindow::IncrementRotation()
     {
-      // _rotationDegrees -= 9.0 / _data.size();
       _rotationDegrees -= 0.15;
       if (_rotationDegrees < 0) {
         _rotationDegrees = 360;

@@ -46,6 +46,7 @@
 #include <vector>
 
 #include "DwmMcpingHostPingers.hh"
+#include "DwmMcpingHistogramData.hh"
 
 #include "qnanowindow.h"
 #include "qnanopainter.h"
@@ -68,14 +69,19 @@ namespace Dwm {
       void Update(const std::vector<PingStats> & pingStats)
       {
         _data = pingStats;
-        //        update();
       }
 
+      void UpdateHistogram(const std::vector<RttDatum> & datum)
+      {
+        _histogramData.Populate(datum);
+      }
+      
       void RotateToNextNode();
       void IncrementRotation();
       
     private:
       std::vector<PingStats>  _data;
+      HistogramData           _histogramData;
       double                  _rotationDegrees;
       QNanoFont               _tableFont;
       
@@ -97,6 +103,7 @@ namespace Dwm {
       void DrawStatsTableRow(QNanoPainter *p, int x, int y,
                              const PingStats & pingData);
       void DrawStatsTable(QNanoPainter *p);
+      void DrawHistogram(QNanoPainter *p);
     };
     
   }  // namespace Mcping
