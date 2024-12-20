@@ -380,6 +380,26 @@ namespace Dwm {
                       barWidth, barHeight);
         binX += barWidth;
       }
+
+      p->setFillStyle(QNanoColor(0,192,255,128));
+      int  sampleX = origin.x() + binX - barWidth / 2;
+      auto  sit = _rttSamples.rbegin();
+      for ( ; sit != _rttSamples.rend(); ++sit) {
+        for (const auto & rttSample : *sit) {
+          float  circleY = (origin.y() + histoHeight);
+          circleY -= toLogScale(rttSample / 1000.0, histoHeight);
+          p->beginPath();
+          p->circle(sampleX, circleY, 2);
+          p->fill();
+        }
+        sampleX -= 6;
+        if (sampleX < origin.x()) {
+          break;
+        }
+      }
+      if (sit != _rttSamples.rend()) {
+        _rttSamples.pop_front();
+      }
       return;
     }
     

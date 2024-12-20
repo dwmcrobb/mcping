@@ -69,6 +69,15 @@ namespace Dwm {
       void Update(const std::vector<PingStats> & pingStats)
       {
         _data = pingStats;
+        std::vector<uint32_t>  newSamples;
+        for (const auto & pingStat : _data) {
+          if (pingStat.last.RttUsecs() != 0xFFFFFFFF) {
+            newSamples.push_back(pingStat.last.RttUsecs());
+          }
+        }
+        if (! newSamples.empty()) {
+          _rttSamples.push_back(newSamples);
+        }
       }
 
       void UpdateHistogram(const std::vector<RttDatum> & datum)
@@ -80,10 +89,11 @@ namespace Dwm {
       void IncrementRotation();
       
     private:
-      std::vector<PingStats>  _data;
-      HistogramData           _histogramData;
-      double                  _rotationDegrees;
-      QNanoFont               _tableFont;
+      std::vector<PingStats>             _data;
+      HistogramData                      _histogramData;
+      std::deque<std::vector<uint32_t>>  _rttSamples;
+      double                             _rotationDegrees;
+      QNanoFont                          _tableFont;
       
       void DrawClockTickMarks(QNanoPainter *p, float size,
                               const QPointF & center);
