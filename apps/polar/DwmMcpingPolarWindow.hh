@@ -47,6 +47,7 @@
 
 #include "DwmMcpingHostPingers.hh"
 #include "DwmMcpingHistogramData.hh"
+#include "DwmMcpingBinaryClock.hh"
 
 #include "qnanowindow.h"
 #include "qnanopainter.h"
@@ -94,6 +95,7 @@ namespace Dwm {
       std::deque<std::vector<uint32_t>>  _rttSamples;
       double                             _rotationDegrees;
       QNanoFont                          _tableFont;
+      BinaryClock                        _binaryClock;
       
       void DrawClockTickMarks(QNanoPainter *p, float size,
                               const QPointF & center);

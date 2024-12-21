@@ -66,7 +66,11 @@ namespace Dwm {
     {
       float  rc = 0;
       if (value != 0) {
+#if 1
         rc = (log10f(value) + 2) * .12 * size;
+#else
+        rc = (log10f(value) + 2) * .09 * size;
+#endif
       }
       return rc;
     }
@@ -96,7 +100,11 @@ namespace Dwm {
       gradient1.setStartColor("#002040");
       gradient1.setEndColor("#000000");
       p->beginPath();
+#if 1
       p->circle(center, size*0.48);
+#else
+      p->circle(center, size*0.45);
+#endif
       p->setFillStyle(gradient1);
       p->fill();
       
@@ -119,21 +127,34 @@ namespace Dwm {
       p->setLineWidth(2);
       p->setStrokeStyle("#006000");
       p->setFillStyle("#006000");
+#if 1
       for (int i = 0; i < 4; ++i) {
+#else
+      for (int i = 0; i < 5; ++i) {
+#endif
         p->beginPath();
+#if 1
         p->circle(center, size * (i+1) * .12);
+#else
+        p->circle(center, size * (i+1) * .09);
+#endif
         p->stroke();
-        // p->beginPath();
-        // p->moveTo(center);
-        
       }
       QNanoFont font(QNanoFont::DEFAULT_FONT_BOLD);
       font.setPixelSize(20);
       p->setFont(font);
+#if 1
       p->fillText("0.1", center.x(), center.y() + (size * .12 * -1) - 2);
       p->fillText("1",   center.x(), center.y() + (size * .24 * -1) - 2);
       p->fillText("10",  center.x(), center.y() + (size * .36 * -1) - 2);
       p->fillText("100", center.x(), center.y() + (size * .48 * -1) - 2);
+#else
+      p->fillText("0.1",  center.x(), center.y() + (size * .09 * -1) - 2);
+      p->fillText("1",    center.x(), center.y() + (size * .18 * -1) - 2);
+      p->fillText("10",   center.x(), center.y() + (size * .27 * -1) - 2);
+      p->fillText("100",  center.x(), center.y() + (size * .36 * -1) - 2);
+      p->fillText("1000", center.x(), center.y() + (size * .45 * -1) - 2);
+#endif
       return;
     }
 
@@ -160,7 +181,11 @@ namespace Dwm {
                                      float size, const QPointF & center,
                                      const struct tm & tms)
     {
+#if 1
       QNanoRadialGradient  gradient(center.x(), center.y(), size * 0.48);
+#else
+      QNanoRadialGradient  gradient(center.x(), center.y(), size * 0.48);
+#endif
       gradient.setStartColor(QNanoColor(0,64,0,128));
       gradient.setEndColor(QNanoColor(0,160,0,160));
       p->setFillStyle(gradient);
@@ -190,7 +215,7 @@ namespace Dwm {
       float  minDeg = (tms.tm_min * 6) + (tms.tm_sec * 0.1) - 90;
       float  minRad = (minDeg * M_PI) / 180.0;
       p->beginPath();
-      p->arc(center.x(), center.y(), size * .46,
+      p->arc(center.x(), center.y(), size * .48,
              minRad - M_PI/180, minRad + M_PI/180);
       p->arc(center.x(), center.y(), toLogScale(0.02, size),
              minRad + M_PI_2, minRad - M_PI_2, QNanoPainter::WINDING_CW);
@@ -264,16 +289,17 @@ namespace Dwm {
       localtime_r(&now, &tm);
       p->setFillStyle("#60FF60");
       QNanoFont font(QNanoFont::DEFAULT_FONT_BOLD);
-      font.setPixelSize(96);
+      font.setPixelSize(size / 12.5);
       p->setFont(font);
       p->fillText(fmt::format("{:2d}:{:02d}",tm.tm_hour,tm.tm_min).c_str(),
-                  4, 100);
+                  4, size / 12.5 + 4);
       
       p->setLineWidth(4);
       DrawClockTickMarks(p, size, center);
       DrawMinuteHand(p, size, center, tm);
       DrawHourHand(p, size, center, tm);
       DrawSecondHand(p, size, center, tm);
+      _binaryClock.paint(p, size, tm);
       
       return;
     }
@@ -296,19 +322,19 @@ namespace Dwm {
       p->setFillStyle("#006000");
       p->fillText(fmt::format("{:4.4g}", pingData.rttStats[0]/1000.0).c_str(),
                   x, y);
-      x += 80;
+      x += 70;
       p->setFillStyle("#00AF00");
       p->fillText(fmt::format("{:4.4g}", pingData.rttStats[1]/1000.0).c_str(),
                   x, y);
-      x += 80;
+      x += 70;
       p->setFillStyle("#00FF00");
       p->fillText(fmt::format("{:4.4g}", pingData.rttStats[2]/1000.0).c_str(),
                   x, y);
-      x += 80;
+      x += 70;
       p->setFillStyle("#00AF00");
       p->fillText(fmt::format("{:4.4g}", pingData.rttStats[3]/1000.0).c_str(),
                   x, y);
-      x += 80;
+      x += 70;
       p->setFillStyle("#006000");
       p->fillText(fmt::format("{:4.4g}", pingData.rttStats[4]/1000.0).c_str(),
                   x, y);
