@@ -360,7 +360,7 @@ namespace Dwm {
                                       { return a.second < b.second; });
       uint32_t  maxValue = maxBin->second;
       uint32_t  barWidth = (width() - (height() + 20)) / histoData.size();
-      QPointF   origin(height(), (height() * 6) / 10);
+      QPointF   origin(height(), (height() * 7) / 10);
       int       histoHeight = height() - origin.y();
       
       p->moveTo(origin);
@@ -382,20 +382,20 @@ namespace Dwm {
       }
 
       p->setFillStyle(QNanoColor(0,192,255,128));
-      int  sampleX = origin.x() + binX - barWidth / 2;
+      int  sampleX = (origin.x() + binX) - 8;
       auto  sit = _rttSamples.rbegin();
       for ( ; sit != _rttSamples.rend(); ++sit) {
+        if (sampleX < (origin.x() - 4)) {
+          break;
+        }
         for (const auto & rttSample : *sit) {
           float  circleY = (origin.y() + histoHeight);
           circleY -= toLogScale(rttSample / 1000.0, histoHeight);
           p->beginPath();
-          p->circle(sampleX, circleY, 2);
+          p->circle(sampleX, circleY, 4);
           p->fill();
         }
-        sampleX -= 6;
-        if (sampleX < origin.x()) {
-          break;
-        }
+        sampleX -= 12;
       }
       if (sit != _rttSamples.rend()) {
         _rttSamples.pop_front();
