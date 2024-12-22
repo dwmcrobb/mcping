@@ -45,6 +45,8 @@
 #include <ctime>
 #include <vector>
 
+#include <QKeyEvent>
+
 #include "DwmMcpingHostPingers.hh"
 #include "DwmMcpingHistogramData.hh"
 #include "DwmMcpingBinaryClock.hh"
@@ -88,6 +90,9 @@ namespace Dwm {
       
       void RotateToNextNode();
       void IncrementRotation();
+
+    protected:
+      void keyPressEvent(QKeyEvent *ev) override;
       
     private:
       std::vector<PingStats>             _data;

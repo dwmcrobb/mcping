@@ -415,11 +415,14 @@ namespace Dwm {
           break;
         }
         for (const auto & rttSample : *sit) {
-          float  circleY = (origin.y() + histoHeight);
-          circleY -= toLogScale(rttSample / 1000.0, histoHeight);
+          float  sampleY = (origin.y() + histoHeight);
+          sampleY -= toLogScale(rttSample / 1000.0, histoHeight);
+          p->fillRect(sampleX - 4, sampleY, 8, 2);
+#if 0
           p->beginPath();
-          p->circle(sampleX, circleY, 4);
+          p->circle(sampleX, sampleY, 4);
           p->fill();
+#endif
         }
         sampleX -= 12;
       }
@@ -539,6 +542,17 @@ namespace Dwm {
       _rotationDegrees -= 0.15;
       if (_rotationDegrees < 0) {
         _rotationDegrees = 360;
+      }
+      return;
+    }
+
+    //------------------------------------------------------------------------
+    //!  
+    //------------------------------------------------------------------------
+    void PolarWindow::keyPressEvent(QKeyEvent *ev)
+    {
+      if (Qt::Key_Q == ev->key()) {
+        exit(0);
       }
       return;
     }
