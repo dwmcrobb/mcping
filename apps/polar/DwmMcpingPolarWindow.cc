@@ -386,23 +386,35 @@ namespace Dwm {
       int       histoWidth = (width() - (height() + 50));
       uint32_t  barWidth = histoWidth / histoData.size();
       QPointF   origin(height(), (height() * 7) / 10);
-      int       histoHeight = height() - origin.y();
+      int       histoHeight = height() - (origin.y() + 30);
       
       p->moveTo(origin);
       p->setFillStyle("#000000");
       p->fillRect(origin.x(), origin.y(), (width() - (height() + 20)),
                   histoHeight);
-      p->setStrokeStyle(QNanoColor(0,255,0,255));
-      // p->setLineWidth(1);
-      p->setFillStyle(QNanoColor(0,192,0,128));
-      
+      QNanoColor  barStrokeColor(0,255,0,255);
+      p->setStrokeStyle(barStrokeColor);
+      QNanoColor  barFillColor(0,192,0,128);
+
+      p->setTextBaseline(QNanoPainter::BASELINE_TOP);
+      p->setTextAlign(QNanoPainter::QNanoPainter::ALIGN_CENTER);
+      QNanoFont barLabelFont(QNanoFont::DEFAULT_FONT_BOLD);
+      barLabelFont.setPixelSize(barWidth / 1.75);
+      p->setFont(barLabelFont);
+
       int  binX = 0;
       for (const auto & b : histoData) {
         int  barHeight = (b.second * histoHeight) / maxValue;
-        p->fillRect(origin.x() + binX, origin.y() + (histoHeight - barHeight),
-                    barWidth, barHeight);
-        p->strokeRect(origin.x() + binX, origin.y() + (histoHeight - barHeight),
+        if (barHeight > 0) {
+          p->setFillStyle(barFillColor);
+          p->fillRect(origin.x() + binX, origin.y() + (histoHeight - barHeight),
                       barWidth, barHeight);
+          p->strokeRect(origin.x() + binX, origin.y() + (histoHeight - barHeight),
+                        barWidth, barHeight);
+        }
+        p->setFillStyle(barStrokeColor);
+        p->fillText(fmt::format("{:g}", b.first/1000.0).c_str(),
+                    origin.x() + binX + barWidth / 2, origin.y() + histoHeight + 3);
         binX += barWidth;
       }
 
@@ -435,7 +447,7 @@ namespace Dwm {
       p->fillRect(origin.x() + histoWidth, origin.y(), 50, histoHeight);
       p->setTextAlign(QNanoPainter::ALIGN_LEFT);
       p->setTextBaseline(QNanoPainter::BASELINE_MIDDLE);
-      p->setFillStyle(QNanoColor(0,192,255,128));
+      p->setFillStyle(QNanoColor(0,192,255,192));
       p->fillText(".1", origin.x() + histoWidth + 4,
                   (origin.y() + histoHeight) - toLogScale(0.1,histoHeight,.25));
       p->fillText("1", origin.x() + histoWidth + 4,
@@ -467,7 +479,8 @@ namespace Dwm {
         p->fill();
         // p->stroke();
       }
-      
+
+      int  labelX;
       if (pingData.pktLoss < 99) {
         p->setStrokeStyle("#00FF40");
         p->setFillStyle("#008020");
@@ -494,12 +507,16 @@ namespace Dwm {
                -boxWidth / 2, boxWidth / 2);
         p->setStrokeStyle("#00FF40");
         p->stroke();
+        labelX = percentile75 + 4;
+      }
+      else {
+        labelX = toLogScale(10, size) + 4;
       }
       
       //  label
       // p->setFillStyle("#FFFFFF");
       p->setFillStyle("#B0FFB0");
-      p->fillText(pingData.host.c_str(), percentile75 + 4, -4);
+      p->fillText(pingData.host.c_str(), labelX, -4);
 
       return;
     }
