@@ -62,15 +62,11 @@ namespace Dwm {
     //------------------------------------------------------------------------
     //!  
     //------------------------------------------------------------------------
-    static float toLogScale(float value, float size)
+    static float toLogScale(float value, float size, float fraction = 0.12)
     {
       float  rc = 0;
       if (value != 0) {
-#if 1
-        rc = (log10f(value) + 2) * .12 * size;
-#else
-        rc = (log10f(value) + 2) * .09 * size;
-#endif
+        rc = (log10f(value) + 2) * fraction * size;
       }
       return rc;
     }
@@ -387,7 +383,8 @@ namespace Dwm {
                                       [] (const auto & a, const auto & b)
                                       { return a.second < b.second; });
       uint32_t  maxValue = maxBin->second;
-      uint32_t  barWidth = (width() - (height() + 20)) / histoData.size();
+      int       histoWidth = (width() - (height() + 50));
+      uint32_t  barWidth = histoWidth / histoData.size();
       QPointF   origin(height(), (height() * 7) / 10);
       int       histoHeight = height() - origin.y();
       
@@ -410,27 +407,22 @@ namespace Dwm {
       }
 
       p->setFillStyle(QNanoColor(0,192,255,128));
-      // int  sampleX = (origin.x() + binX) - 8;
       static int offset = 0;
-      int  sampleX = (origin.x() + binX) - offset;
+      int  sampleX = (origin.x() + histoWidth + 20) - offset;
       ++offset;
       if (offset >= 20) {
         offset = 0;
       }
       auto  sit = _rttSamples.rbegin();
       for ( ; sit != _rttSamples.rend(); ++sit) {
-        if (sampleX < (origin.x() - 4)) {
+        // if (sampleX < (origin.x() - 4)) {
+        if (sampleX < (origin.x() - 16)) {
           break;
         }
         for (const auto & rttSample : *sit) {
           float  sampleY = (origin.y() + histoHeight);
-          sampleY -= toLogScale(rttSample / 1000.0, histoHeight);
+          sampleY -= toLogScale(rttSample / 1000.0, histoHeight, .25);
           p->fillRect(sampleX - 4, sampleY, 16, 2);
-#if 0
-          p->beginPath();
-          p->circle(sampleX, sampleY, 4);
-          p->fill();
-#endif
         }
         // sampleX -= 12;
         sampleX -= 20;
@@ -438,6 +430,20 @@ namespace Dwm {
       if (sit != _rttSamples.rend()) {
         _rttSamples.pop_front();
       }
+      p->setFillStyle("#000000");
+      p->fillRect(origin.x() - 20, origin.y(), 20, histoHeight);
+      p->fillRect(origin.x() + histoWidth, origin.y(), 50, histoHeight);
+      p->setTextAlign(QNanoPainter::ALIGN_LEFT);
+      p->setTextBaseline(QNanoPainter::BASELINE_MIDDLE);
+      p->setFillStyle(QNanoColor(0,192,255,128));
+      p->fillText(".1", origin.x() + histoWidth + 4,
+                  (origin.y() + histoHeight) - toLogScale(0.1,histoHeight,.25));
+      p->fillText("1", origin.x() + histoWidth + 4,
+                  (origin.y() + histoHeight) - toLogScale(1,histoHeight,.25));
+      p->fillText("10", origin.x() + histoWidth + 4,
+                  (origin.y() + histoHeight) - toLogScale(10,histoHeight,.25));
+      p->fillText("100", origin.x() + histoWidth + 4,
+                  (origin.y() + histoHeight) - toLogScale(100,histoHeight,.25));
       return;
     }
     
