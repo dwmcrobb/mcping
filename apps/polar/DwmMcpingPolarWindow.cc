@@ -189,8 +189,10 @@ namespace Dwm {
       gradient.setStartColor(QNanoColor(0,64,0,128));
       gradient.setEndColor(QNanoColor(0,160,0,160));
       p->setFillStyle(gradient);
+      struct timeval  tv;
+      gettimeofday(&tv, nullptr);
       
-      float  secDeg = (tms.tm_sec * 6) - 90;
+      float  secDeg = ((tms.tm_sec + tv.tv_usec / 1000000.0) * 6) - 90;
       float  secRad = (secDeg * M_PI) / 180.0;
       p->beginPath();
       p->arc(center.x(), center.y(), toLogScale(100, size),
