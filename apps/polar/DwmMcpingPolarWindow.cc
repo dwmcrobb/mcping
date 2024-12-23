@@ -410,7 +410,13 @@ namespace Dwm {
       }
 
       p->setFillStyle(QNanoColor(0,192,255,128));
-      int  sampleX = (origin.x() + binX) - 8;
+      // int  sampleX = (origin.x() + binX) - 8;
+      static int offset = 0;
+      int  sampleX = (origin.x() + binX) - offset;
+      ++offset;
+      if (offset >= 20) {
+        offset = 0;
+      }
       auto  sit = _rttSamples.rbegin();
       for ( ; sit != _rttSamples.rend(); ++sit) {
         if (sampleX < (origin.x() - 4)) {
@@ -419,14 +425,15 @@ namespace Dwm {
         for (const auto & rttSample : *sit) {
           float  sampleY = (origin.y() + histoHeight);
           sampleY -= toLogScale(rttSample / 1000.0, histoHeight);
-          p->fillRect(sampleX - 4, sampleY, 8, 2);
+          p->fillRect(sampleX - 4, sampleY, 16, 2);
 #if 0
           p->beginPath();
           p->circle(sampleX, sampleY, 4);
           p->fill();
 #endif
         }
-        sampleX -= 12;
+        // sampleX -= 12;
+        sampleX -= 20;
       }
       if (sit != _rttSamples.rend()) {
         _rttSamples.pop_front();
