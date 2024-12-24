@@ -317,25 +317,35 @@ namespace Dwm {
                     x, y);
       }
       x += 50;
-      p->setFillStyle("#006000");
-      p->fillText(fmt::format("{:4.4g}", pingData.rttStats[0]/1000.0).c_str(),
-                  x, y);
+      if (pingData.rttStats[0]) {
+        p->setFillStyle("#006000");
+        p->fillText(fmt::format("{:4.4g}", pingData.rttStats[0]/1000.0).c_str(),
+                    x, y);
+      }
       x += 70;
-      p->setFillStyle("#00AF00");
-      p->fillText(fmt::format("{:4.4g}", pingData.rttStats[1]/1000.0).c_str(),
-                  x, y);
+      if (pingData.rttStats[1]) {
+        p->setFillStyle("#00AF00");
+        p->fillText(fmt::format("{:4.4g}", pingData.rttStats[1]/1000.0).c_str(),
+                    x, y);
+      }
       x += 70;
-      p->setFillStyle("#00FF00");
-      p->fillText(fmt::format("{:4.4g}", pingData.rttStats[2]/1000.0).c_str(),
-                  x, y);
+      if (pingData.rttStats[2]) {
+        p->setFillStyle("#00FF00");
+        p->fillText(fmt::format("{:4.4g}", pingData.rttStats[2]/1000.0).c_str(),
+                    x, y);
+      }
       x += 70;
-      p->setFillStyle("#00AF00");
-      p->fillText(fmt::format("{:4.4g}", pingData.rttStats[3]/1000.0).c_str(),
-                  x, y);
+      if (pingData.rttStats[3]) {
+        p->setFillStyle("#00AF00");
+        p->fillText(fmt::format("{:4.4g}", pingData.rttStats[3]/1000.0).c_str(),
+                    x, y);
+      }
       x += 70;
-      p->setFillStyle("#006000");
-      p->fillText(fmt::format("{:4.4g}", pingData.rttStats[4]/1000.0).c_str(),
-                  x, y);
+      if (pingData.rttStats[4]) {
+        p->setFillStyle("#006000");
+        p->fillText(fmt::format("{:4.4g}", pingData.rttStats[4]/1000.0).c_str(),
+                    x, y);
+      }
       return;
     }
 
@@ -403,8 +413,11 @@ namespace Dwm {
       p->setFont(barLabelFont);
 
       int  binX = 0;
-      for (const auto & b : histoData) {
-        int  barHeight = (b.second * histoHeight) / maxValue;
+      auto  binit = histoData.cbegin();
+      auto  lastbin = histoData.cend();
+      --lastbin;
+      for ( ; binit != lastbin; ++binit) {
+        int  barHeight = (binit->second * histoHeight) / maxValue;
         if (barHeight > 0) {
           p->setFillStyle(barFillColor);
           p->fillRect(origin.x() + binX, origin.y() + (histoHeight - barHeight),
@@ -413,11 +426,21 @@ namespace Dwm {
                         barWidth, barHeight);
         }
         p->setFillStyle(barStrokeColor);
-        p->fillText(fmt::format("{:g}", b.first/1000.0).c_str(),
+        p->fillText(fmt::format("{:g}", binit->first/1000.0).c_str(),
                     origin.x() + binX + barWidth / 2, origin.y() + histoHeight + 3);
         binX += barWidth;
       }
-
+      int  barHeight = (binit->second * histoHeight) / maxValue;
+      if (barHeight > 0) {
+        p->setFillStyle(QNanoColor(255,0,0,160));
+        p->setStrokeStyle("#FF0000");
+        p->fillRect(origin.x() + binX, origin.y() + (histoHeight - barHeight),                            
+                    barWidth, barHeight);
+        p->strokeRect(origin.x() + binX, origin.y() + (histoHeight - barHeight),                          
+                        barWidth, barHeight);
+      }
+      binX += barWidth;
+      
       p->setFillStyle(QNanoColor(0,192,255,128));
       static int offset = 0;
       int  sampleX = (origin.x() + histoWidth + 20) - offset;
@@ -427,7 +450,6 @@ namespace Dwm {
       }
       auto  sit = _rttSamples.rbegin();
       for ( ; sit != _rttSamples.rend(); ++sit) {
-        // if (sampleX < (origin.x() - 4)) {
         if (sampleX < (origin.x() - 16)) {
           break;
         }
