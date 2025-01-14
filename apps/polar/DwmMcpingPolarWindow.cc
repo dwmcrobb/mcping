@@ -420,24 +420,29 @@ namespace Dwm {
         int  barHeight = (binit->second * histoHeight) / maxValue;
         if (barHeight > 0) {
           p->setFillStyle(barFillColor);
-          p->fillRect(origin.x() + binX, origin.y() + (histoHeight - barHeight),
+          p->fillRect(origin.x() + binX,
+                      origin.y() + (histoHeight - barHeight),
                       barWidth, barHeight);
-          p->strokeRect(origin.x() + binX, origin.y() + (histoHeight - barHeight),
+          p->strokeRect(origin.x() + binX,
+                        origin.y() + (histoHeight - barHeight),
                         barWidth, barHeight);
         }
         p->setFillStyle(barStrokeColor);
         p->fillText(fmt::format("{:g}", binit->first/1000.0).c_str(),
-                    origin.x() + binX + barWidth / 2, origin.y() + histoHeight + 3);
+                    origin.x() + binX + barWidth / 2,
+                    origin.y() + histoHeight + 3);
         binX += barWidth;
       }
       int  barHeight = (binit->second * histoHeight) / maxValue;
       if (barHeight > 0) {
         p->setFillStyle(QNanoColor(255,0,0,160));
         p->setStrokeStyle("#FF0000");
-        p->fillRect(origin.x() + binX, origin.y() + (histoHeight - barHeight),                            
+        p->fillRect(origin.x() + binX,
+                    origin.y() + (histoHeight - barHeight),
                     barWidth, barHeight);
-        p->strokeRect(origin.x() + binX, origin.y() + (histoHeight - barHeight),                          
-                        barWidth, barHeight);
+        p->strokeRect(origin.x() + binX,
+                      origin.y() + (histoHeight - barHeight),
+                      barWidth, barHeight);
       }
       binX += barWidth;
       
@@ -445,12 +450,12 @@ namespace Dwm {
       static int offset = 0;
       int  sampleX = (origin.x() + histoWidth + 20) - offset;
       ++offset;
-      if (offset >= 20) {
+      if (offset > 20) {
         offset = 0;
       }
       auto  sit = _rttSamples.rbegin();
       for ( ; sit != _rttSamples.rend(); ++sit) {
-        if (sampleX < (origin.x() - 16)) {
+        if (sampleX <= (origin.x() - 16)) {
           break;
         }
         for (const auto & rttSample : *sit) {
@@ -538,7 +543,7 @@ namespace Dwm {
       //  label
       // p->setFillStyle("#FFFFFF");
       p->setFillStyle("#B0FFB0");
-      p->fillText(pingData.host.c_str(), labelX, -4);
+      p->fillText(pingData.host.c_str(), labelX, -2);
 
       return;
     }
@@ -564,6 +569,7 @@ namespace Dwm {
         
         p->setFont(font3);
         float  boxWidth = M_PI / (1.25 * _data.size());
+        p->setTextBaseline(QNanoPainter::BASELINE_BOTTOM);
         p->setTextAlign(QNanoPainter::ALIGN_LEFT);
         for (const auto & node : _data) {
           DrawOneNode(p, size, boxWidth, node);
