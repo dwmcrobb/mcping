@@ -103,7 +103,9 @@ static void UpdateNodes()
     }
     count = 0;
   }
-  ++count;
+  else {
+    ++count;
+  }
   
   return;
 }
