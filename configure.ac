@@ -44,6 +44,7 @@ echo "host_os ${host_os}"
 
 DWM_REQUIRES_DWMPKG(dwmgmk,0.0.0)
 DWM_REQUIRES_DWMPKG(libDwm,0.9.22)
+DWM_REQUIRES_DWMPKG(DwmDns,0.2.10)
 
 dnl  Check for C++20
 DWM_CHECK_CPLUSPLUS_20
@@ -58,6 +59,7 @@ fi
 
 DWM_CHECK_PKG(libsodium)
 DWM_CHECK_PKG(ncursesw)
+DWM_CHECK_PKG(DwmDns)
 DWM_CHECK_PKG(libDwm)
 AC_SUBST(PC_REQ_PKGS)
 

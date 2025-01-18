@@ -4415,6 +4415,48 @@ printf "%s\n" "not found!!!" >&6; }
   fi
 
 
+  if test 2 -gt 1 ; then
+    { printf "%s\n" "$as_me:${as_lineno-$LINENO}: checking for required DwmDns version >= 0.2.10" >&5
+printf %s "checking for required DwmDns version >= 0.2.10... " >&6; }
+  else
+    { printf "%s\n" "$as_me:${as_lineno-$LINENO}: checking for required DwmDns" >&5
+printf %s "checking for required DwmDns... " >&6; }
+  fi
+  pkg-config --exists DwmDns
+  if test $? -eq 0 ; then
+    dwm_pkg_full_version=$(pkg-config --modversion DwmDns)
+
+  dwm_triple_vers_str=$dwm_pkg_full_version
+  dwm_triple_vers_maj=${dwm_triple_vers_str%%\.*}
+  dwm_triple_vers_rev=${dwm_triple_vers_str##*.}
+  dwm_triple_vers_min=${dwm_triple_vers_str%?$dwm_triple_vers_rev}
+  dwm_triple_vers_min=${dwm_triple_vers_min##*.}
+  dwm_pkg_version_installed=$(((dwm_triple_vers_maj * 1000000) + (dwm_triple_vers_min * 1000) + dwm_triple_vers_rev))
+
+    if test 2 -gt 1 ; then
+
+  dwm_triple_vers_str=0.2.10
+  dwm_triple_vers_maj=${dwm_triple_vers_str%%\.*}
+  dwm_triple_vers_rev=${dwm_triple_vers_str##*.}
+  dwm_triple_vers_min=${dwm_triple_vers_str%?$dwm_triple_vers_rev}
+  dwm_triple_vers_min=${dwm_triple_vers_min##*.}
+  dwm_pkg_version_minimum=$(((dwm_triple_vers_maj * 1000000) + (dwm_triple_vers_min * 1000) + dwm_triple_vers_rev))
+
+      if test ${dwm_pkg_version_installed} -lt ${dwm_pkg_version_minimum} ; then
+         { printf "%s\n" "$as_me:${as_lineno-$LINENO}: result: need at least version 0.2.10 of DwmDns!!!" >&5
+printf "%s\n" "need at least version 0.2.10 of DwmDns!!!" >&6; }
+	 exit 1
+      fi
+    fi
+    { printf "%s\n" "$as_me:${as_lineno-$LINENO}: result: found version ${dwm_pkg_full_version}" >&5
+printf "%s\n" "found version ${dwm_pkg_full_version}" >&6; }
+  else
+    { printf "%s\n" "$as_me:${as_lineno-$LINENO}: result: not found!!!" >&5
+printf "%s\n" "not found!!!" >&6; }
+    exit 1
+  fi
+
+
 
   { printf "%s\n" "$as_me:${as_lineno-$LINENO}: checking for C++20" >&5
 printf %s "checking for C++20... " >&6; }
@@ -4860,6 +4902,53 @@ printf %s "checking for ncursesw pkg... " >&6; }
       PC_REQ_PKGS="${PC_REQ_PKGS}, ncursesw"
     else
       PC_REQ_PKGS="ncursesw"
+    fi
+  fi
+
+    { printf "%s\n" "$as_me:${as_lineno-$LINENO}: result: found" >&5
+printf "%s\n" "found" >&6; }
+  else
+    { printf "%s\n" "$as_me:${as_lineno-$LINENO}: result: not found" >&5
+printf "%s\n" "not found" >&6; }
+
+  fi
+
+
+  { printf "%s\n" "$as_me:${as_lineno-$LINENO}: checking for DwmDns pkg" >&5
+printf %s "checking for DwmDns pkg... " >&6; }
+  DWM_HAVE_DwmDns_PKG=0
+  pkg-config --exists DwmDns
+  if [ $? -eq 0 ]; then
+    DWM_HAVE_DwmDns_PKG=1
+
+  inc_found=0
+  for inc in ${PC_PKGS} ; do
+    if [ "DwmDns" = "${inc}" ]; then
+      inc_found=1
+      break
+    fi
+  done
+  if [ ${inc_found} -eq 0 ]; then
+    if [ -n "${PC_PKGS}" ]; then
+      PC_PKGS="${PC_PKGS} DwmDns"
+    else
+      PC_PKGS="DwmDns"
+    fi
+  fi
+
+
+  inc_found=0
+  for inc in ${PC_REQ_PKGS} ; do
+    if [ "DwmDns" = "${inc}" ]; then
+      inc_found=1
+      break
+    fi
+  done
+  if [ ${inc_found} -eq 0 ]; then
+    if [ -n "${PC_REQ_PKGS}" ]; then
+      PC_REQ_PKGS="${PC_REQ_PKGS}, DwmDns"
+    else
+      PC_REQ_PKGS="DwmDns"
     fi
   fi
 
