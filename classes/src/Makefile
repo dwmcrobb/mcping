@@ -6,7 +6,7 @@ $(my mydir := $(abspath $(dir $(lastword $(MAKEFILE_LIST)))))
 
 $(dwm_include $(abspath $(my mydir)/../../Makefile.vars))
 
-$(dwm_setlibvars lib,../lib/libDwmMcping.a,../obj,deps,.+\.cc$$)
+$(dwm_setlibvars lib,../lib/libDwmMcping.a,../obj,deps,.+\.(cc|lex|y)$$)
 
 $(my Incs       := ${CLASSINC} ${EXTINCS})
 $(my CxxFlags   := ${CXXFLAGS} ${PTHREADCXXFLAGS} $(my Incs))
@@ -31,4 +31,12 @@ $(my lib.Lib):: $(my lib.Objs)
 $(my ObjDir)/%.o: $(my mydir)/%.cc $(my mydir)/deps/%_deps
 	@dwmgmk_quiet "compiling $(dwm_relpwd $<)" \
 	 $(my lib.Compile) -c $< -o $@
+
+$(my lib.mydir)/%Parse.cc $(my lib.mydir)/%Parse.hh &: $(my lib.mydir)/%Parse.y
+	@dwmgmk_quiet "generating parser from $(dwm_relpwd $<)" \
+	 bison -d -o $(patsubst %.hh,%.cc,$@) $<
+
+$(my lib.mydir)/%Lex.cc: $(my lib.mydir)/%Lex.lex
+	@dwmgmk_quiet "generating lexer from $(dwm_relpwd $<)" \
+	 flex -f -o$@ $<
 

@@ -42,20 +42,42 @@
 
   #include <string>
 
+  #include "DwmMcpingConfig.hh"
   #include "DwmMcpingConfigParse.hh"
+
+  extern std::string  g_configPath;
+
+  extern "C" {
+    #include <stdarg.h>
+
+    //------------------------------------------------------------------------
+    //!  
+    //------------------------------------------------------------------------
+    void mcpingcfg_error(const char *arg, ...)
+    {
+      va_list  ap;
+      va_start(ap, arg);
+      vfprintf(stderr, arg, ap);
+      fprintf(stderr, ": '%s' at line %d of %s\n",
+              yytext, yylineno, g_configPath.c_str());
+      return;
+    }
+  }
+  
 %}
 
 m_ip4octet [0-9]|[1-9][0-9]|1[0-9][0-9]|2[0-4][0-9]|25[0-5]
 m_ip4addr  {m_ip4octet}\.{m_ip4octet}\.{m_ip4octet}\.{m_ip4octet}
 m_ip4pfx   {m_ip4octet}(\.{m_ip4octet}){1,3}\/([89]|1[0-9]|2[0-9]|3[0-2])
-m_h8       [0-9A-Fa-f][0-9A-Fa-f]
+m_h8       [0-9A-Fa-f]{1,2}
 m_h16      [0-9A-Fa-f]{1,4}
 m_ls32     {m_h16}:{m_h16}|{m_ip4addr}
 m_ip6addr  ({m_h16}:){6}{m_ls32}|::({m_h16}:){5}{m_ls32}|({m_h16})?::({m_h16}:){4}{m_ls32}|(({m_h16}:){0,1}{m_h16})?::({m_h16}:){3}{m_ls32}|(({m_h16}:){0,2}{m_h16})?::({m_h16}:){2}{m_ls32}|(({m_h16}:){0,3}{m_h16})?::{m_h16}:{m_ls32}|(({m_h16}:){0,4}{m_h16})?::{m_ls32}|(({m_h16}:){0,5}{m_h16})?::{m_h16}|(({m_h16}:){0,6}{m_h16})?::
 m_macaddr  ({m_h8}:){5}{m_h8}
 
 %option prefix="mcpingcfg_"
-%option stack noyywrap reentrant
+%option stack noyywrap yylineno
+%option extra-type="std::string *"
 
 %x x_interface
 %x x_intfname
@@ -71,76 +93,78 @@ m_macaddr  ({m_h8}:){5}{m_h8}
 %%
 
 <INITIAL>{
-  interface[ \t]*"{"[ \t\n]*     { yy_push_state(x_interface, yyscanner);
+  interface[ \t]*"{"[ \t\n]*     { yy_push_state(x_interface);
                                    return INTERFACE; }
+  [ \t\n]
 }
 <x_interface>{
-  name[ \t]*":"[ \t]*            { yy_push_state(x_intfname, yyscanner);
+  name[ \t]*":"[ \t]*            { yy_push_state(x_intfname);
                                    return INTFNAME; }
-  network[ \t]*"{"[ \t\n]*       { yy_push_state(x_network, yyscanner);
+  network[ \t]*"{"[ \t\n]*       { yy_push_state(x_network);
                                    return NETWORK; }
-  "}"                            { yy_pop_state(yyscanner); return '}'; }
+  "}"                            { yy_pop_state(); return '}'; }
+  [ \t\n]
 }
 
 <x_intfname>{
   [a-zA-Z0-9_]+    { mcpingcfg_lval.stringVal = new std::string(yytext);
                      return STRING; }
-  ";"              { yy_pop_state(yyscanner); return ';'; }
+  ";"              { yy_pop_state(); return ';'; }
   [ \t\n]
 }
 
 <x_network>{
-  prefix[ \t]*":"[ \t]*  { yy_push_state(x_prefix, yyscanner);
+  prefix[ \t]*":"[ \t]*  { yy_push_state(x_prefix);
                            return PREFIX; }
-  icmp_targets[ \t]*"["[ \t\n]*  { yy_push_state(x_icmp_targets, yyscanner);
+  icmp_targets[ \t]*"["[ \t\n]*  { yy_push_state(x_icmp_targets);
                                    return ICMP_TARGETS; }
-  "}"                            { yy_pop_state(yyscanner); return '}'; }
+  "}"                            { yy_pop_state(); return '}'; }
   [ \t\n]
 }
 
 <x_prefix>{
   {m_ip4pfx}  { mcpingcfg_lval.stringVal = new std::string(yytext);
                 return STRING; }
-  ";"         { yy_pop_state(yyscanner); return ';'; }
+  ";"         { yy_pop_state(); return ';'; }
   [ \t\n]
 }
 
 <x_icmp_targets>{
-  "{"   { yy_push_state(x_icmp_target, yyscanner); return '{'; }
+  "{"   { yy_push_state(x_icmp_target); return '{'; }
   ","   { return ','; }
-  "]"   { yy_pop_state(yyscanner); return ']'; }
+  "]"   { yy_pop_state(); return ']'; }
   [ \t\n]
 }
 
 <x_icmp_target>{
-  ethaddr[ \t]*":"[ \t]*   { yy_push_state(x_ethaddr, yyscanner);
+  ethaddr[ \t]*":"[ \t]*   { yy_push_state(x_ethaddr);
                              return ETHADDR; }
-  ipv4addr[ \t]*":"[ \t]*  { yy_push_state(x_ipv4addr, yyscanner);
+  ipv4addr[ \t]*":"[ \t]*  { yy_push_state(x_ipv4addr);
                              return IPV4ADDR; }
-  name[ \t]*":"[ \t]*      { yy_push_state(x_name, yyscanner);
+  name[ \t]*":"[ \t]*      { yy_push_state(x_name);
                              return NAME; }
-  "}"                      { yy_pop_state(yyscanner); return '}'; }
+  "}"                      { yy_pop_state(); return '}'; }
   [ \t\n]
 }
 
 <x_ethaddr>{
   {m_macaddr}   { mcpingcfg_lval.stringVal = new std::string(yytext);
                   return STRING; }
-  ";"           { yy_pop_state(yyscanner); }
+  ";"           { yy_pop_state(); return ';'; }
   [ \t\n]
 }
 
 <x_ipv4addr>{
   {m_ip4addr}  { mcpingcfg_lval.stringVal = new std::string(yytext);           
                  return STRING; }
-  ";"          { yy_pop_state(yyscanner); }
+  ";"          { yy_pop_state(); return ';'; }
   [ \t\n]
 }
 
 <x_name>{
   [a-zA-Z0-9\-\.]+  { mcpingcfg_lval.stringVal = new std::string(yytext);
                       return STRING; }
-  ";"               { yy_pop_state(yyscanner); }
+  ";"               { yy_pop_state(); return ';'; }
   [ \t\n]
 }
 
