@@ -38,5 +38,4 @@ $(my lib.mydir)/%Parse.cc $(my lib.mydir)/%Parse.hh &: $(my lib.mydir)/%Parse.y
 
 $(my lib.mydir)/%Lex.cc: $(my lib.mydir)/%Lex.lex
 	@dwmgmk_quiet "generating lexer from $(dwm_relpwd $<)" \
-	 flex -f -o$@ $<
-
+	 flex -f -o$@ --header-file=$(patsubst %.cc,%.hh,$@) $<
