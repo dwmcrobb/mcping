@@ -119,6 +119,12 @@ namespace Dwm {
         }
         ++addr;
       }
+      //  Wait for stragglers.
+      for (uint8_t i = 0; i < 10; ++i) {
+        if (pc.RecvPacketReady({0, 20000})) {
+          pc.Dispatch(1, PcapCallback, (uint8_t *)&found);
+        }
+      }
       return;
     }
 
