@@ -132,6 +132,8 @@ namespace Dwm {
       //----------------------------------------------------------------------
       bool Parse(const std::string & fileName);
 
+      const std::string & FileName() const  { return _fileName; }
+      
       const std::map<std::string,Interface> & Interfaces() const
       { return _interfaces; }
 
@@ -139,6 +141,7 @@ namespace Dwm {
       { return _interfaces; }
         
     private:
+      std::string                      _fileName;
       std::map<std::string,Interface>  _interfaces;
     };
     

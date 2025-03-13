@@ -44,20 +44,30 @@
   #include <string>
 
   extern "C" {
-    extern void mcpingcfg_error(const char *arg, ...);
-    extern FILE *mcpingcfg_in;
+    typedef void * yyscan_t;
+      
+    extern void mcpingcfg_error(yyscan_t scanner, const char *arg, ...);
   }
 
+  #define YYPARSE_PARAM yyscan_t scanner
+  #define YYLEX_PARAM scanner
+
   #include "DwmMcpingConfig.hh"
-  
-  using namespace std;
-  
-  string                g_configPath;
-  Dwm::Mcping::Config  *g_config = nullptr;
-  
+  #include "DwmMcpingConfigParse.hh"
+  #include "DwmMcpingConfigLex.hh"
 %}
 
+%code requires {
+  typedef void* yyscan_t;
+}
+
+%code {
+  int mcpingcfg_lex(MCPINGCFG_STYPE *yylvalp, yyscan_t scanner);
+}
+
 %define api.prefix {mcpingcfg_}
+%define api.pure full
+%param {yyscan_t scanner}
 
 %union {
     std::string                            *stringVal;
@@ -70,15 +80,6 @@
     Dwm::MacAddress                        *macAddrVal;
 }
 
-%code provides
-{
-  // Tell Flex the expected prototype of yylex.
-  #define YY_DECL                             \
-    int mcpingcfg_lex ()
-
-  // Declare the scanner.
-  YY_DECL;
-}
 
 %token INTERFACE INTFNAME NETWORK PREFIX ICMP_TARGETS ETHADDR IPV4ADDR NAME
 %token<stringVal> STRING
@@ -96,12 +97,12 @@
 
 Interfaces: Interface
 {
-    g_config->Interfaces()[$1->Name()] = *$1;
+    mcpingcfg_get_extra(scanner)->Interfaces()[$1->Name()] = *$1;
     delete $1;
 }
 | Interfaces Interface
 {
-    g_config->Interfaces()[$2->Name()] = *$2;
+    mcpingcfg_get_extra(scanner)->Interfaces()[$2->Name()] = *$2;
     delete $2;
 };
 
@@ -246,52 +247,3 @@ Name: NAME STRING ';'
 };
 
 %%
-
-namespace Dwm {
-
-  namespace Mcping {
-    
-
-    //------------------------------------------------------------------------
-    bool Config::Target::operator < (const Target & target) const
-    {
-      bool  rc = false;
-      if (_macAddr < target._macAddr) {
-        rc = true;
-      }
-      else if (_macAddr == target._macAddr) {
-        if (_ip4Addr < target._ip4Addr) {
-          rc = true;
-        }
-        else if (_ip4Addr == target._ip4Addr) {
-          rc = (_name < target._name);
-        }
-      }
-      return rc;
-    }
-        
-    //------------------------------------------------------------------------
-    bool Config::Target::operator == (const Target & target) const
-    {
-      return ((_macAddr == target._macAddr)
-              && (_ip4Addr == target._ip4Addr)
-              && (_name == target._name));
-    }
-      
-    //------------------------------------------------------------------------
-    bool Config::Parse(const std::string & fileName)
-    {
-      bool  rc = false;
-      mcpingcfg_in = fopen(fileName.c_str(), "r");
-      if (mcpingcfg_in) {
-        g_configPath = fileName;
-        g_config = this;
-        rc = (0 == mcpingcfg_parse());
-        fclose(mcpingcfg_in);
-      }
-      return rc;
-    }
-    
-  }  // namespace Mcping
-
-}  // namespace Dwm

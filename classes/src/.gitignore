@@ -1,4 +1,5 @@
 *~
 DwmMcpingConfigLex.cc
+DwmMcpingConfigLex.hh
 DwmMcpingConfigParse.cc
 DwmMcpingConfigParse.hh

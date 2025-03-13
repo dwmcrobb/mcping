@@ -62,7 +62,19 @@ int main(int argc, char *argv[])
         if (UnitAssert(it->second.Ip4Networks().size() == 1)) {
           auto  nit =
             it->second.Ip4Networks().find(Ipv4Prefix("192.168.168.0/24"));
-          UnitAssert(nit->second.IcmpTargets().size() == 2);
+          if (UnitAssert(nit != it->second.Ip4Networks().end())) {
+            UnitAssert(nit->second.IcmpTargets().size() == 2);
+          }
+        }
+      }
+      it = config.Interfaces().find("en1");
+      if (UnitAssert(it != config.Interfaces().end())) {
+        if (UnitAssert(it->second.Ip4Networks().size() == 1)) {
+          auto  nit =
+            it->second.Ip4Networks().find(Ipv4Prefix("192.168.168.0/24"));
+          if (UnitAssert(nit != it->second.Ip4Networks().end())) {
+            UnitAssert(nit->second.IcmpTargets().size() == 1);
+          }
         }
       }
     }
