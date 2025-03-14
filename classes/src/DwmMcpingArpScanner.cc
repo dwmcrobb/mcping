@@ -155,6 +155,55 @@ namespace Dwm {
     //------------------------------------------------------------------------
     //!  
     //------------------------------------------------------------------------
+    static void ScanIntf(const Dwm::LocalInterface & intf,
+                         Config & config)
+    {
+      config.Interfaces().erase(intf.Name());
+      Dwm::Pcap  pc;
+      if (SetupPcap(pc, intf)) {
+        string  pcapExpr("arp[6:2] = 2 and ether dst "
+                         + (string)intf.MacAddr());
+        if (pc.SetFilter(pcapExpr, true)) {
+          Dwm::Ipv4Prefix  pfx(intf.Addr(), intf.Mask());
+          vector<ArpResult>  found;
+          ScanPrefix(pc, intf, pfx, found);
+          if (! found.empty()) {
+            config.Interfaces()[intf.Name()].Name(intf.Name());
+            auto & network = config.Interfaces()[intf.Name()].Ip4Networks()[pfx];
+            network.Prefix(pfx);
+            for (const auto & fe : found) {
+              Config::Target  target;
+              target.MacAddr(fe.macAddr);
+              target.Ip4Addr(fe.ipv4Addr);
+              target.Name(fe.name);
+              network.IcmpTargets()[target.Ip4Addr()] = target;
+            }
+          }
+          for (const auto & alias : intf.Aliases()) {
+            pfx.Set(alias.Addr(), alias.Mask());
+            found.clear();
+            ScanPrefix(pc, intf, pfx, found);
+            if (! found.empty()) {
+              config.Interfaces()[intf.Name()].Name(intf.Name());
+              auto & network = config.Interfaces()[intf.Name()].Ip4Networks()[pfx];
+              network.Prefix(pfx);
+              for (const auto & fe : found) {
+                Config::Target  target;
+                target.MacAddr(fe.macAddr);
+                target.Ip4Addr(fe.ipv4Addr);
+                target.Name(fe.name);
+                network.IcmpTargets()[target.Ip4Addr()] = target;
+              }
+            }
+          }
+        }
+      }
+      return;
+    }
+    
+    //------------------------------------------------------------------------
+    //!  
+    //------------------------------------------------------------------------
     static std::string RemoveSearchDomain(const Dns::Resolver & resolver,
                                           std::string name)
     {
@@ -193,6 +242,36 @@ namespace Dwm {
         }
       }
       return (! results.empty());
+    }
+
+    //------------------------------------------------------------------------
+    //!  
+    //------------------------------------------------------------------------
+    bool ArpScanner::Scan(string intf, Config & config)
+    {
+      bool  rc = false;
+      map<string,Dwm::LocalInterface>  localInterfaces;
+      if (Dwm::GetLocalInterfaces(localInterfaces)) {
+        auto  it = localInterfaces.find(intf);
+        if (it != localInterfaces.end()) {
+          ScanIntf(it->second, config);
+          auto  iit = config.Interfaces().find(intf);
+          if (iit != config.Interfaces().end()) {
+            Dns::Resolver  resolver;
+            for (auto & network : iit->second.Ip4Networks()) {
+              for (auto & target : network.second.IcmpTargets()) {
+                rc = true;
+                in_addr  inAddr = { .s_addr = target.first.Raw() };
+                vector<string>  names;
+                if (resolver.GetHostByAddr(inAddr, names)) {
+                  target.second.Name(RemoveSearchDomain(resolver, names.front()));
+                }
+              }
+            }
+          }
+        }
+      }
+      return rc;
     }
     
   }  // namespace Mcping

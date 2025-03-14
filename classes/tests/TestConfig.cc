@@ -56,6 +56,7 @@ int main(int argc, char *argv[])
   
   Dwm::Mcping::Config  config;
   if (UnitAssert(config.Parse("../../etc/mcping_example.cfg"))) {
+    cout << config;
     if (UnitAssert(config.Interfaces().size() == 2)) {
       auto it = config.Interfaces().find("en0");
       if (UnitAssert(it != config.Interfaces().end())) {

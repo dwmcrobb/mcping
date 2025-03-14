@@ -70,14 +70,14 @@
 %param {yyscan_t scanner}
 
 %union {
-    std::string                            *stringVal;
-    Dwm::Mcping::Config::Interface         *interfaceVal;
-    Dwm::Mcping::Config::Ipv4Network       *ip4NetworkVal;
-    Dwm::Mcping::Config::Target            *targetVal;
-    std::set<Dwm::Mcping::Config::Target>  *targetSetVal;
-    Dwm::Ipv4Address                       *ip4AddrVal;
-    Dwm::Ipv4Prefix                        *ip4PrefixVal;
-    Dwm::MacAddress                        *macAddrVal;
+    std::string                                             *stringVal;
+    Dwm::Mcping::Config::Interface                          *interfaceVal;
+    Dwm::Mcping::Config::Ipv4Network                        *ip4NetworkVal;
+    Dwm::Mcping::Config::Target                             *targetVal;
+    std::map<Dwm::Ipv4Address,Dwm::Mcping::Config::Target>  *targetSetVal;
+    Dwm::Ipv4Address                                        *ip4AddrVal;
+    Dwm::Ipv4Prefix                                         *ip4PrefixVal;
+    Dwm::MacAddress                                         *macAddrVal;
 }
 
 
@@ -180,13 +180,13 @@ IcmpTargets: ICMP_TARGETS IcmpTargetList ']'
 
 IcmpTargetList: IcmpTarget
 {
-    $$ = new std::set<Dwm::Mcping::Config::Target>();
-    $$->insert(*$1);
+    $$ = new std::map<Dwm::Ipv4Address,Dwm::Mcping::Config::Target>();
+    (*$$)[$1->Ip4Addr()] = *$1;
     delete $1;
 }
 | IcmpTargetList ',' IcmpTarget
 {
-    $$->insert(*$3);
+    (*$$)[$3->Ip4Addr()] = *$3;
     delete $3;
 };
 

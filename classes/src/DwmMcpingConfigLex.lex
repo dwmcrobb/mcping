@@ -45,8 +45,7 @@
   #include "DwmMcpingConfig.hh"
   #include "DwmMcpingConfigParse.hh"
 
-  // #define YYSTYPE MCPINGCFG_STYPE
-  
+  #define YYSTYPE MCPINGCFG_STYPE
 %}
 
 m_ip4octet [0-9]|[1-9][0-9]|1[0-9][0-9]|2[0-4][0-9]|25[0-5]

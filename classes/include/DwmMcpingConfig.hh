@@ -80,6 +80,9 @@ namespace Dwm {
 
         bool operator < (const Target & target) const;
         bool operator == (const Target & target) const;
+
+        friend std::ostream &
+        operator << (std::ostream & os, const Target & target);
         
       private:
         MacAddress   _macAddr;
@@ -97,12 +100,17 @@ namespace Dwm {
         const Ipv4Prefix & Prefix(const Ipv4Prefix & prefix)
         { return _ip4Prefix = prefix; }
 
-        const std::set<Target> & IcmpTargets() const  { return _icmpTargets; }
-        std::set<Target> & IcmpTargets()  { return _icmpTargets; }
-          
+        const std::map<Ipv4Address,Target> & IcmpTargets() const
+        { return _icmpTargets; }
+        
+        std::map<Ipv4Address,Target> & IcmpTargets()  { return _icmpTargets; }
+
+        friend std::ostream &
+        operator << (std::ostream & os, const Ipv4Network & network);
+        
       private:
-        Ipv4Prefix        _ip4Prefix;
-        std::set<Target>  _icmpTargets;
+        Ipv4Prefix                    _ip4Prefix;
+        std::map<Ipv4Address,Target>  _icmpTargets;
       };
 
       //----------------------------------------------------------------------
@@ -120,7 +128,10 @@ namespace Dwm {
 
         std::map<Ipv4Prefix,Ipv4Network> & Ip4Networks()
         { return _ip4Networks; }
-          
+
+        friend std::ostream &
+        operator << (std::ostream & os, const Interface & interface);
+        
       private:
         std::string                       _name;
         std::map<Ipv4Prefix,Ipv4Network>  _ip4Networks;
@@ -139,7 +150,10 @@ namespace Dwm {
 
       std::map<std::string,Interface> & Interfaces()
       { return _interfaces; }
-        
+
+      friend std::ostream &
+      operator << (std::ostream & os, const Config & config);
+
     private:
       std::string                      _fileName;
       std::map<std::string,Interface>  _interfaces;

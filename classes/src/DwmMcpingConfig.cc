@@ -50,6 +50,16 @@ namespace Dwm {
   namespace Mcping {
 
     //------------------------------------------------------------------------
+    std::ostream &
+    operator << (std::ostream & os, const Config::Target & target)
+    {
+      os << "      { ethaddr: " << target._macAddr
+         << "; ipv4addr: " << target._ip4Addr
+         << "; name: " << target._name << "; }";
+      return os;
+    }
+
+    //------------------------------------------------------------------------
     bool Config::Target::operator < (const Target & target) const
     {
       bool  rc = false;
@@ -74,7 +84,41 @@ namespace Dwm {
               && (_ip4Addr == target._ip4Addr)
               && (_name == target._name));
     }
-      
+
+    //------------------------------------------------------------------------
+    std::ostream &                                                                
+    operator << (std::ostream & os, const Config::Ipv4Network & network)
+    {
+      os << "  network {\n"
+         << "    prefix: " << network._ip4Prefix << ";\n";
+      if (! network._icmpTargets.empty()) {
+        os << "    icmp_targets [\n";
+        auto  it = network._icmpTargets.begin();
+        os << it->second;
+        ++it;
+        for (; it != network._icmpTargets.end(); ++it) {
+          os << ",\n" << it->second;
+        }
+        os << "\n    ]\n";
+      }
+      os << "  }\n";
+      return os;
+    }
+
+    //------------------------------------------------------------------------
+    std::ostream &                                                                
+    operator << (std::ostream & os, const Config::Interface & interface)
+    {
+      os << "interface {\n  name: " << interface._name << ";\n";
+      if (! interface._ip4Networks.empty()) {
+        for (const auto & network : interface._ip4Networks) {
+          os << network.second;
+        }
+      }
+      os << "}\n";
+      return os;
+    }
+    
     //------------------------------------------------------------------------
     bool Config::Parse(const std::string & fileName)
     {
@@ -93,7 +137,17 @@ namespace Dwm {
       mcpingcfg_lex_destroy(scanner);
       return rc;
     }
-        
+
+    //------------------------------------------------------------------------
+    std::ostream &
+    operator << (std::ostream & os, const Config & config)
+    {
+      for (const auto & intf : config._interfaces) {
+        os << intf.second << '\n';
+      }
+      return os;
+    }
+
   }  // namespace Mcping
 
 }  // namespace Dwm

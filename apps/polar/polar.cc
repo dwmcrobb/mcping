@@ -39,7 +39,12 @@
 //!  \brief NOT YET DOCUMENTED
 //---------------------------------------------------------------------------
 
+extern "C" {
+  #include <unistd.h>
+}
+
 #include <algorithm>
+#include <iomanip>
 #include <string>
 #include <utility>
 #include <vector>
@@ -47,6 +52,7 @@
 #include <QGuiApplication>
 #include <QTimer>
 
+#include "DwmMcpingArpScanner.hh"
 #include "DwmMcpingPolarWindow.hh"
 
 using namespace std;
@@ -115,13 +121,35 @@ static void UpdateNodes()
 //----------------------------------------------------------------------------
 int main(int argc, char *argv[])
 {
+  string      scanIntf;
+  extern int  optind;
+  int         optChar;
+  while ((optChar = getopt(argc, argv, "s:")) != -1) {
+    switch (optChar) {
+      case 's':
+        scanIntf = optarg;
+        break;
+      default:
+        break;
+    }
+  }
+
+  if (! scanIntf.empty()) {
+    Dwm::Mcping::ArpScanner  arpScanner;
+    Dwm::Mcping::Config      config;
+    if (arpScanner.Scan(scanIntf, config)) {
+      cout << config;
+    }
+    return 0;
+  }
+  
   Q_INIT_RESOURCE(libqnanopainterdata);
 
   QGuiApplication::setSetuidAllowed(true);
   QGuiApplication  app(argc, argv);
 
   vector<string>  hosts;
-  for (int arg = 1; arg < argc; ++arg) {
+  for (int arg = optind; arg < argc; ++arg) {
     hosts.push_back(argv[arg]);
   }
   Dwm::Mcping::HostPingers  hostPingers(hosts);

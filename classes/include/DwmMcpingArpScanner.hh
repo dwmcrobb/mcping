@@ -47,6 +47,7 @@
 
 #include "DwmIpv4Address.hh"
 #include "DwmMacAddress.hh"
+#include "DwmMcpingConfig.hh"
 
 namespace Dwm {
 
@@ -68,6 +69,7 @@ namespace Dwm {
     {
     public:
       bool Scan(std::string intf, std::vector<ArpResult> & results);
+      bool Scan(std::string intf, Config & config);
     };
     
   }  // namespace Mcping
