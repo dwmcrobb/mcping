@@ -39,6 +39,11 @@
 //!  \brief NOT YET DOCUMENTED
 //---------------------------------------------------------------------------
 
+extern "C" {
+  #include <unistd.h>
+}
+
+#include <fstream>
 #include <iostream>
 
 #include "DwmUnitAssert.hh"
@@ -56,7 +61,6 @@ int main(int argc, char *argv[])
   
   Dwm::Mcping::Config  config;
   if (UnitAssert(config.Parse("../../etc/mcping_example.cfg"))) {
-    cout << config;
     if (UnitAssert(config.Interfaces().size() == 2)) {
       auto it = config.Interfaces().find("en0");
       if (UnitAssert(it != config.Interfaces().end())) {
@@ -78,6 +82,17 @@ int main(int argc, char *argv[])
           }
         }
       }
+    }
+    string  tmpFile("./config_" + to_string(getpid()));
+    ofstream  os(tmpFile);
+    if (UnitAssert(os)) {
+      os << config;
+      os.close();
+      Dwm::Mcping::Config  tmp_config;
+      if (UnitAssert(tmp_config.Parse(tmpFile))) {
+        UnitAssert(tmp_config == config);
+      }
+      std::remove(tmpFile.c_str());
     }
   }
 
