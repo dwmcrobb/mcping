@@ -238,7 +238,7 @@ namespace Dwm {
       float  hourRad = (hourDeg * M_PI) / 180.0;
       p->setStrokeStyle("#606000");
       p->beginPath();
-      p->arc(center.x(), center.y(), toLogScale(1.0, size),
+      p->arc(center.x(), center.y(), toLogScale(3.0, size),
              hourRad - M_PI/180.0, hourRad + M_PI/180.0);
       p->arc(center.x(), center.y(), toLogScale(0.02, size),
              hourRad + M_PI_2, hourRad - M_PI_2, QNanoPainter::WINDING_CW);
