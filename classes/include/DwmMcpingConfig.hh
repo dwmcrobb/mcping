@@ -107,6 +107,8 @@ namespace Dwm {
 
         friend std::ostream &
         operator << (std::ostream & os, const Ipv4Network & network);
+
+        bool operator == (const Ipv4Network & network) const = default;
         
       private:
         Ipv4Prefix                    _ip4Prefix;
@@ -131,6 +133,8 @@ namespace Dwm {
 
         friend std::ostream &
         operator << (std::ostream & os, const Interface & interface);
+
+        bool operator == (const Interface & intf) const = default;
         
       private:
         std::string                       _name;
@@ -154,6 +158,9 @@ namespace Dwm {
       friend std::ostream &
       operator << (std::ostream & os, const Config & config);
 
+      bool operator == (const Config & config) const
+      { return (_interfaces == config._interfaces); }
+      
     private:
       std::string                      _fileName;
       std::map<std::string,Interface>  _interfaces;
