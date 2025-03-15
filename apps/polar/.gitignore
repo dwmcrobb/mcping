@@ -1,7 +1,10 @@
 *.o
 .qmake.stash
+Makefile
 qrc_libqnanopainterdata.cpp
 moc_predefs.h
 moc_qnanowidget.cpp
 moc_qnanowindow.cpp
+polar
 polar.app/**
+polar.pro
