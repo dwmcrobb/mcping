@@ -67,6 +67,7 @@ PKG_EXTINCS=`pkg-config --cflags-only-I ${PC_PKGS}`
 PKG_EXTLIBS=`pkg-config --libs ${PC_PKGS}`
 
 EXTINCS=`dwmgmk_uniqleft ${PKG_EXTINCS} ${EXTINCS}`
+EXTLIBS=`dwmgmk_uniqleft ${PKG_EXTLIBS} ${EXTLIBS}`
 
 AC_SUBST(EXTINCS)
 AC_SUBST(EXTLIBS)
@@ -85,5 +86,5 @@ DWM_GET_TAG([mcping])
 
 AC_SUBST(CXXFLAGS)
 
-AC_CONFIG_FILES([Makefile.vars packaging/debcontrol packaging/fbsd_manifest])
+AC_CONFIG_FILES([Makefile.vars apps/polar/polar.pro packaging/debcontrol packaging/fbsd_manifest])
 AC_OUTPUT
