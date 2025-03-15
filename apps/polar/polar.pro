@@ -17,9 +17,11 @@ contains(INCLUDEPATH,/usr/include) {
 }
 LIBS += ../../classes/lib/libDwmMcping.a
 LIBS += -Wl,-rpath /usr/local/lib -L/opt/local/lib -L/usr/local/lib -L/opt/local/libexec/boost/1.81/lib -lDwmDns -lDwm -lbz2 -lboost_iostreams -lboost_system -lz -ltermcap -lxxhash -lssl -lcrypto -lDwmCredence -lsodium -lpcap
+gcc {
+  LIBS += -lfmt
+}
 if(macx-*) {
   LIBS = $$replace(LIBS, boost_iostreams, boost_iostreams-mt)
   LIBS = $$replace(LIBS, boost_system, boost_system-mt)
 }
-LIBS += -L/opt/local/lib -lQCustomPlot
 include(libqnanopainter/include.pri)
