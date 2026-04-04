@@ -82,6 +82,7 @@ namespace Dwm {
         if (! newSamples.empty()) {
           _rttSamples.push_back(newSamples);
         }
+        UpdateCoreTemp();
       }
 
       void UpdateHistogram(const std::vector<RttDatum> & datum)
@@ -98,13 +99,15 @@ namespace Dwm {
     private:
       std::vector<PingStats>             _data;
       HistogramData                      _histogramData;
+      int                                _histoHeight;
       std::deque<std::vector<uint32_t>>  _rttSamples;
       double                             _rotationDegrees;
       QNanoFont                          _tableFont;
       BinaryClock                        _binaryClock;
       TimeValue64                        _currentTime;
       float                              _secHandRad;
-
+      float                              _coreTemp;
+      
       void DrawClockTickMarks(QNanoPainter *p, float size,
                               const QPointF & center);
       void DrawHourHand(QNanoPainter *p, float size, const QPointF & center,
@@ -125,6 +128,7 @@ namespace Dwm {
                              const PingStats & pingData);
       void DrawStatsTable(QNanoPainter *p);
       void DrawHistogram(QNanoPainter *p);
+      void UpdateCoreTemp();
     };
     
   }  // namespace Mcping

@@ -79,7 +79,7 @@ namespace Dwm {
     //------------------------------------------------------------------------
     PolarWindow::PolarWindow()
         : _rotationDegrees(0.0), _tableFont("/home/dwm/.fonts/Menlo.ttc"),
-          _currentTime(true)
+          _currentTime(true), _coreTemp(55.1)
     {
       setFillColor("#000000");
       // _tableFont.setPixelSize(16);
@@ -196,7 +196,6 @@ namespace Dwm {
       }
       TimeValue  handsecs(_currentTime.Secs() % 60, _currentTime.Usecs());
       float secDeg = ((double)(handsecs) * 6) - 90;
-      // float  secRad = (secDeg * M_PI) / 180.0;
       _secHandRad = (secDeg * M_PI) / 180.0;
       
       p->beginPath();
@@ -308,7 +307,13 @@ namespace Dwm {
       DrawHourHand(p, size, center, tm);
       DrawSecondHand(p, size, center, tm);
       _binaryClock.paint(p, size, tm);
-      
+
+#ifdef __linux__
+      font.setPixelSize(size / 25.0);
+      p->setFont(font);
+      p->fillText(FMT::format("core {:4.4g}C",_coreTemp).c_str(),
+                  size * .75, size - 20);
+#endif
       return;
     }
 
@@ -373,10 +378,13 @@ namespace Dwm {
       std::rotate(dataCopy.begin(), dataCopy.begin() + rotateIndex,
                   dataCopy.end());
       for (size_t i = 0; i < dataCopy.size(); ++i) {
+        if (y > (height() - _histoHeight)) {
+          break;
+        }
         DrawStatsTableRow(p, x, y, dataCopy[i]);
         y += 32;
       }
-      DrawStatsTableRow(p, x, y, dataCopy[0]);
+      // DrawStatsTableRow(p, x, y, dataCopy[0]);
       
       ++scrollOffset;
       if (scrollOffset > 32) {
@@ -406,12 +414,12 @@ namespace Dwm {
       int       histoWidth = (width() - (height() + 100));
       uint32_t  barWidth = histoWidth / histoData.size();
       QPointF   origin(height(), (height() * 7) / 10);
-      int       histoHeight = height() - (origin.y() + 38);
+      _histoHeight = height() - (origin.y() + 38);
       
       p->moveTo(origin);
       p->setFillStyle("#000000");
       p->fillRect(origin.x(), origin.y(), (width() - (height() + 20)),
-                  histoHeight);
+                  _histoHeight);
       QNanoColor  barStrokeColor(0,255,0,255);
       p->setStrokeStyle(barStrokeColor);
       QNanoColor  barFillColor(0,192,0,128);
@@ -427,31 +435,31 @@ namespace Dwm {
       auto  lastbin = histoData.cend();
       --lastbin;
       for ( ; binit != lastbin; ++binit) {
-        int  barHeight = (binit->second * histoHeight) / maxValue;
+        int  barHeight = (binit->second * _histoHeight) / maxValue;
         if (barHeight > 0) {
           p->setFillStyle(barFillColor);
           p->fillRect(origin.x() + binX,
-                      origin.y() + (histoHeight - barHeight),
+                      origin.y() + (_histoHeight - barHeight),
                       barWidth, barHeight);
           p->strokeRect(origin.x() + binX,
-                        origin.y() + (histoHeight - barHeight),
+                        origin.y() + (_histoHeight - barHeight),
                         barWidth, barHeight);
         }
         p->setFillStyle(barStrokeColor);
         p->fillText(FMT::format("{:g}", binit->first/1000.0).c_str(),
                     origin.x() + binX + barWidth / 2,
-                    origin.y() + histoHeight + 3);
+                    origin.y() + _histoHeight + 3);
         binX += barWidth;
       }
-      int  barHeight = (binit->second * histoHeight) / maxValue;
+      int  barHeight = (binit->second * _histoHeight) / maxValue;
       if (barHeight > 0) {
         p->setFillStyle(QNanoColor(255,0,0,160));
         p->setStrokeStyle("#FF0000");
         p->fillRect(origin.x() + binX,
-                    origin.y() + (histoHeight - barHeight),
+                    origin.y() + (_histoHeight - barHeight),
                     barWidth, barHeight);
         p->strokeRect(origin.x() + binX,
-                      origin.y() + (histoHeight - barHeight),
+                      origin.y() + (_histoHeight - barHeight),
                       barWidth, barHeight);
       }
       binX += barWidth;
@@ -464,8 +472,8 @@ namespace Dwm {
           break;
         }
         for (const auto & rttSample : *sit) {
-          float  sampleY = (origin.y() + histoHeight);
-          sampleY -= toLogScale(rttSample / 1000.0, histoHeight, .25);
+          float  sampleY = (origin.y() + _histoHeight);
+          sampleY -= toLogScale(rttSample / 1000.0, _histoHeight, .25);
           p->fillRect(sampleX - 4, sampleY, 56, 2);
         }
         sampleX -= 60;
@@ -487,8 +495,8 @@ namespace Dwm {
           break;
         }
         for (const auto & rttSample : *sit) {
-          float  sampleY = (origin.y() + histoHeight);
-          sampleY -= toLogScale(rttSample / 1000.0, histoHeight, .25);
+          float  sampleY = (origin.y() + _histoHeight);
+          sampleY -= toLogScale(rttSample / 1000.0, _histoHeight, .25);
           p->fillRect(sampleX - 4, sampleY, 16, 2);
         }
         // sampleX -= 12;
@@ -500,19 +508,19 @@ namespace Dwm {
       }
 #endif
       p->setFillStyle("#000000");
-      //      p->fillRect(origin.x() - 20, origin.y(), 20, histoHeight);
-      p->fillRect(origin.x() + histoWidth, origin.y(), 50, histoHeight);
+      //      p->fillRect(origin.x() - 20, origin.y(), 20, _histoHeight);
+      p->fillRect(origin.x() + histoWidth, origin.y(), 50, _histoHeight);
       p->setTextAlign(QNanoPainter::ALIGN_LEFT);
       p->setTextBaseline(QNanoPainter::BASELINE_MIDDLE);
       p->setFillStyle(QNanoColor(0,192,255,192));
       p->fillText(".1", origin.x() + histoWidth + 4,
-                  (origin.y() + histoHeight) - toLogScale(0.1,histoHeight,.25));
+                  (origin.y() + _histoHeight) - toLogScale(0.1,_histoHeight,.25));
       p->fillText("1", origin.x() + histoWidth + 4,
-                  (origin.y() + histoHeight) - toLogScale(1,histoHeight,.25));
+                  (origin.y() + _histoHeight) - toLogScale(1,_histoHeight,.25));
       p->fillText("10", origin.x() + histoWidth + 4,
-                  (origin.y() + histoHeight) - toLogScale(10,histoHeight,.25));
+                  (origin.y() + _histoHeight) - toLogScale(10,_histoHeight,.25));
       p->fillText("100", origin.x() + histoWidth + 4,
-                  (origin.y() + histoHeight) - toLogScale(100,histoHeight,.25));
+                  (origin.y() + _histoHeight) - toLogScale(100,_histoHeight,.25));
       return;
     }
 
@@ -527,8 +535,8 @@ namespace Dwm {
       if (angle > (2 * M_PI)) {
         angle -= (2 * M_PI);
       }
-      if (secHandNorm >= angle - width) {
-        if (secHandNorm <= angle + width) {
+      if (secHandNorm + (M_PI / 360.0) >= angle - width) {
+        if (secHandNorm - (M_PI / 360.0) <= angle + width) {
           rc = true;
         }
       }
@@ -546,8 +554,10 @@ namespace Dwm {
       float  percentile25 = toLogScale(pingData.rttStats[1] / 1000.0, size);
 
       if (pingData.pktLoss >= 0.1) {
-        p->setStrokeStyle("#FF0000");
-        p->setFillStyle("#800000");
+        /// p->setStrokeStyle("#FF0000");
+        // p->setFillStyle("#800000");
+        p->setStrokeStyle(QNanoColor(255,60,60,255));
+        p->setFillStyle(QNanoColor(255,0,0,128));
         p->beginPath();
         p->moveTo(0, 0);
         p->arc(0, 0, toLogScale(pingData.pktLoss, size),
@@ -669,6 +679,21 @@ namespace Dwm {
       return;
     }
 
+    //------------------------------------------------------------------------
+    void PolarWindow::UpdateCoreTemp()
+    {
+#ifdef __linux__
+      ifstream  is("/sys/class/thermal/thermal_zone0/temp");
+      if (is) {
+        uint32_t  millidegrees;
+        if (is >> millidegrees) {
+          _coreTemp = (float)millidegrees / 1000.0;
+        }
+      }
+#endif
+      return;
+    }
+  
     //------------------------------------------------------------------------
     //!  
     //------------------------------------------------------------------------
