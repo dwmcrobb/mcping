@@ -47,6 +47,7 @@
 
 #include <QKeyEvent>
 
+#include "DwmTimeValue64.hh"
 #include "DwmMcpingHostPingers.hh"
 #include "DwmMcpingHistogramData.hh"
 #include "DwmMcpingBinaryClock.hh"
@@ -101,7 +102,9 @@ namespace Dwm {
       double                             _rotationDegrees;
       QNanoFont                          _tableFont;
       BinaryClock                        _binaryClock;
-      
+      TimeValue64                        _currentTime;
+      float                              _secHandRad;
+
       void DrawClockTickMarks(QNanoPainter *p, float size,
                               const QPointF & center);
       void DrawHourHand(QNanoPainter *p, float size, const QPointF & center,
@@ -114,8 +117,9 @@ namespace Dwm {
       void PaintRttGrid(QNanoPainter *p, float size, const QPointF & center);
       void PaintPktLossGrid(QNanoPainter *p, float size,
                             const QPointF & center);
+      bool NodeInSecondHandPath(float angle, float width);
       void DrawOneNode(QNanoPainter *p, float size, float boxWidth,
-                       const PingStats & pingData);
+                       const PingStats & pingData, float angle);
       void DrawNodes(QNanoPainter *p);
       void DrawStatsTableRow(QNanoPainter *p, int x, int y,
                              const PingStats & pingData);
