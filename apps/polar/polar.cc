@@ -44,6 +44,7 @@ extern "C" {
 }
 
 #include <algorithm>
+#include <fstream>
 #include <iomanip>
 #include <string>
 #include <utility>
@@ -159,10 +160,15 @@ int main(int argc, char *argv[])
 
   g_polarWindow = new Dwm::Mcping::PolarWindow();
 
-  g_polarWindow->resize(1920, 1200);
+  // g_polarWindow->resize(1920, 1200);
+  g_polarWindow->resize(3840, 1600);
   g_polarWindow->setCursor(QCursor(Qt::BlankCursor));
   g_polarWindow->show();
-
+#if 0
+  ofstream  dbstream("debug.txt");
+  dbstream << g_polarWindow->width() << 'x' << g_polarWindow->height() << '\n';
+  dbstream.close();
+#endif
   QTimer  dataTimer;
   dataTimer.setInterval(50);
   QObject::connect(&dataTimer, &QTimer::timeout,
