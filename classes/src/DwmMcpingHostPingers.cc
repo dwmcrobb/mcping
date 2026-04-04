@@ -58,14 +58,14 @@ namespace Dwm {
     //!  
     //------------------------------------------------------------------------
     HostPingers::HostPingers(const std::vector<std::string> & hosts)
-        : _ioService(), _sock(_ioService, ip::icmp::v4()), _sendThread(),
+        : _ioContext(), _sock(_ioContext, ip::icmp::v4()), _sendThread(),
           _sendRunning(false), _recvThread(), _recvRunning(false),
           _shouldRun(false), _mtx(), _pingers()
     {
       _id = getpid() & 0xFFFF;
       SetSocketOptions();
 
-      ip::icmp::resolver  resolver(_ioService);
+      ip::icmp::resolver  resolver(_ioContext);
       for (const auto & host : hosts) {
         ip::icmp::endpoint  ep =
           *(resolver.resolve(ip::icmp::v4(), host, "").begin());

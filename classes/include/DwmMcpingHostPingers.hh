@@ -91,7 +91,7 @@ namespace Dwm {
       void GetAllDatum(std::vector<RttDatum> & datum) const;
       
     private:
-      boost::asio::io_service               _ioService;
+      boost::asio::io_context               _ioContext;
       uint16_t                              _id;
       boost::asio::ip::icmp::socket         _sock;
       std::thread                           _sendThread;

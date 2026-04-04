@@ -46,14 +46,8 @@
 #include "DwmPortability.hh"
 #include "DwmMcpingPolarWindow.hh"
 
-#ifdef DWM_HAVE_STD_FORMAT
-    #include <format>
-    namespace fmt = std;
-#elif defined(DWM_HAVE_LIBFMT)
-    #include <fmt/format.h>
-#else
-#error "Need std::format or fmt::format!"
-#endif
+#include <format>
+namespace fmt = std;
 
 namespace Dwm {
 
