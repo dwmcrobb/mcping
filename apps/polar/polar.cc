@@ -102,7 +102,7 @@ static void UpdateNodes()
       std::sort(pingStats.begin(), pingStats.end(),
                 [] (const auto & a, const auto & b)
                 { return (a.rttStats[2] < b.rttStats[2]); });
-      g_polarWindow->Update(pingStats);
+      g_polarWindow->Update(g_hostPingers->OutPPS(), pingStats);
       std::vector<Dwm::Mcping::RttDatum>  allDatum;
       g_hostPingers->GetAllDatum(allDatum);
       g_polarWindow->UpdateHistogram(allDatum);
@@ -122,6 +122,7 @@ static void UpdateNodes()
 //----------------------------------------------------------------------------
 int main(int argc, char *argv[])
 {
+#if 0
   string      scanIntf;
   extern int  optind;
   int         optChar;
@@ -143,14 +144,15 @@ int main(int argc, char *argv[])
     }
     return 0;
   }
-  
+#endif
+
   Q_INIT_RESOURCE(libqnanopainterdata);
 
   QGuiApplication::setSetuidAllowed(true);
   QGuiApplication  app(argc, argv);
-
+  
   vector<string>  hosts;
-  for (int arg = optind; arg < argc; ++arg) {
+  for (int arg = 1; arg < argc; ++arg) {
     hosts.push_back(argv[arg]);
   }
   Dwm::Mcping::HostPingers  hostPingers(hosts);
@@ -170,7 +172,7 @@ int main(int argc, char *argv[])
   dbstream.close();
 #endif
   QTimer  dataTimer;
-  dataTimer.setInterval(50);
+  dataTimer.setInterval(30);
   QObject::connect(&dataTimer, &QTimer::timeout,
                    [] () { UpdateNodes(); });
   dataTimer.start();

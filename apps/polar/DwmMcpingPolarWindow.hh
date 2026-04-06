@@ -47,6 +47,7 @@
 
 #include <QKeyEvent>
 
+#include "DwmRusage.hh"
 #include "DwmTimeValue64.hh"
 #include "DwmMcpingHostPingers.hh"
 #include "DwmMcpingHistogramData.hh"
@@ -70,7 +71,7 @@ namespace Dwm {
 
       void paint(QNanoPainter *p) override;
 
-      void Update(const std::vector<PingStats> & pingStats)
+      void Update(uint64_t outpps, const std::vector<PingStats> & pingStats)
       {
         _data = pingStats;
         std::vector<uint32_t>  newSamples;
@@ -83,6 +84,8 @@ namespace Dwm {
           _rttSamples.push_back(newSamples);
         }
         UpdateCoreTemp();
+        UpdateCPUUtil();
+        UpdateOutPPS(outpps);
       }
 
       void UpdateHistogram(const std::vector<RttDatum> & datum)
@@ -107,6 +110,10 @@ namespace Dwm {
       TimeValue64                        _currentTime;
       float                              _secHandRad;
       float                              _coreTemp;
+      Rusage                             _rusage;
+      TimeValue64                        _rusageTime;
+      float                              _cpuUtil;
+      uint64_t                           _outpps;
       
       void DrawClockTickMarks(QNanoPainter *p, float size,
                               const QPointF & center);
@@ -128,7 +135,11 @@ namespace Dwm {
                              const PingStats & pingData);
       void DrawStatsTable(QNanoPainter *p);
       void DrawHistogram(QNanoPainter *p);
+      void DrawCoreTemp(QNanoPainter *p, float clocksize);
+      void DrawCPUUtil(QNanoPainter *p, float clocksize, QNanoFont & font);
       void UpdateCoreTemp();
+      void UpdateCPUUtil();
+      void UpdateOutPPS(uint64_t outpps);
     };
     
   }  // namespace Mcping

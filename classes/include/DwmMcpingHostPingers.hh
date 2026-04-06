@@ -89,7 +89,10 @@ namespace Dwm {
       size_t NumHosts() const  { return _hosts.size(); }
 
       void GetAllDatum(std::vector<RttDatum> & datum) const;
-      
+
+      uint64_t OutPPS() const
+      { return _outpps; }
+        
     private:
       boost::asio::io_context               _ioContext;
       uint16_t                              _id;
@@ -102,6 +105,7 @@ namespace Dwm {
       std::atomic<bool>                     _shouldRun;
       std::map<std::string,ip::address_v4>  _hosts;
       std::map<ip::address_v4,HostPinger>   _pingers;
+      std::atomic<uint64_t>                 _outpps;
       
       void SetSocketOptions();
       bool SocketReadable();

@@ -1,7 +1,5 @@
 //===========================================================================
-// @(#) $DwmPath$
-//===========================================================================
-//  Copyright (c) Daniel W. McRobb 2024
+//  Copyright (c) Daniel W. McRobb 2024, 2026
 //  All rights reserved.
 //
 //  Redistribution and use in source and binary forms, with or without
@@ -60,7 +58,7 @@ namespace Dwm {
     HostPingers::HostPingers(const std::vector<std::string> & hosts)
         : _ioContext(), _sock(_ioContext, ip::icmp::v4()), _sendThread(),
           _sendRunning(false), _recvThread(), _recvRunning(false),
-          _shouldRun(false), _mtx(), _pingers()
+          _shouldRun(false), _mtx(), _pingers(), _outpps(0)
     {
       _id = getpid() & 0xFFFF;
       SetSocketOptions();
@@ -235,6 +233,7 @@ namespace Dwm {
       auto  nextSendTime = std::chrono::steady_clock::now();
       while (_shouldRun) {
         _sendRunning = true;
+        auto  roundStart = nextSendTime;
         for (auto & pinger : _pingers) {
           {
             lock_guard  lck(_mtx);
@@ -243,8 +242,11 @@ namespace Dwm {
           nextSendTime += std::chrono::milliseconds(1000/_pingers.size());
           std::this_thread::sleep_until(nextSendTime);
         }
+         _outpps = (_pingers.size() * 1000.0)
+           / chrono::duration_cast<chrono::milliseconds>(nextSendTime - roundStart).count();
       }
       _sendRunning = false;
+      _outpps = 0;
     }
 
     //------------------------------------------------------------------------
