@@ -63,8 +63,9 @@ namespace Dwm {
 
   namespace Mcping {
 
-    //------------------------------------------------------------------------
-    //!  
+    static const QNanoColor  g_greenColor(0,255,0);
+    static const QNanoColor  g_redColor(255,0,0);
+
     //------------------------------------------------------------------------
     static float toLogScale(float value, float size, float fraction = 0.12)
     {
@@ -76,10 +77,9 @@ namespace Dwm {
     }
 
     //------------------------------------------------------------------------
-    //!  
-    //------------------------------------------------------------------------
     PolarWindow::PolarWindow()
-        : _rotationDegrees(0.0), _tableFont("/home/dwm/.fonts/Menlo.ttc"),
+        : _rotationDegrees(0.0), _senseFont("/home/dwm/.fonts/Menlo.ttc"),
+          _tableFont("/home/dwm/.fonts/Menlo.ttc"),
           _currentTime(true), _coreTemp(0.0), _cpuUtil(0.0), _outpps(0)
     {
       setFillColor("#000000");
@@ -87,8 +87,6 @@ namespace Dwm {
       _tableFont.setPixelSize(32);
     }
 
-    //------------------------------------------------------------------------
-    //!  
     //------------------------------------------------------------------------
     void PolarWindow::paint(QNanoPainter *p)
     {
@@ -122,8 +120,6 @@ namespace Dwm {
       DrawNodes(p);
     }
     
-    //------------------------------------------------------------------------
-    //!  
     //------------------------------------------------------------------------
     void PolarWindow::PaintRttGrid(QNanoPainter *p, float size,
                                    const QPointF & center)
@@ -164,8 +160,6 @@ namespace Dwm {
     }
 
     //------------------------------------------------------------------------
-    //!  
-    //------------------------------------------------------------------------
     void PolarWindow::PaintPktLossGrid(QNanoPainter *p, float size,
                                        const QPointF & center)
     {
@@ -179,8 +173,6 @@ namespace Dwm {
       return;
     }
 
-    //------------------------------------------------------------------------
-    //!  
     //------------------------------------------------------------------------
     void PolarWindow::DrawSecondHand(QNanoPainter *p,
                                      float size, const QPointF & center,
@@ -210,8 +202,6 @@ namespace Dwm {
     }
     
     //------------------------------------------------------------------------
-    //!  
-    //------------------------------------------------------------------------
     void PolarWindow::DrawMinuteHand(QNanoPainter *p,
                                      float size, const QPointF & center,
                                      const struct tm & tms)
@@ -232,8 +222,6 @@ namespace Dwm {
       return;
     }
     
-    //------------------------------------------------------------------------
-    //!  
     //------------------------------------------------------------------------
     void PolarWindow::DrawHourHand(QNanoPainter *p,
                                    float size, const QPointF & center,
@@ -260,8 +248,6 @@ namespace Dwm {
     }
 
     //------------------------------------------------------------------------
-    //!  
-    //------------------------------------------------------------------------
     void PolarWindow::DrawClockTickMarks(QNanoPainter *p, float size,
                                          const QPointF & center)
     {
@@ -287,8 +273,6 @@ namespace Dwm {
     }
       
     //------------------------------------------------------------------------
-    //!  
-    //------------------------------------------------------------------------
     void PolarWindow::DrawClock(QNanoPainter *p, float size,
                                 const QPointF & center)
     {
@@ -296,7 +280,8 @@ namespace Dwm {
       struct tm  tm;
       localtime_r(&now, &tm);
       p->setFillStyle("#60FF60");
-      QNanoFont font(QNanoFont::DEFAULT_FONT_BOLD);
+      // QNanoFont font(QNanoFont::DEFAULT_FONT_BOLD);
+      QNanoFont font(_senseFont);
       font.setPixelSize(size / 12.5);
       p->setFont(font);
       p->fillText(FMT::format("{:2d}:{:02d}",tm.tm_hour,tm.tm_min).c_str(),
@@ -309,7 +294,11 @@ namespace Dwm {
       DrawSecondHand(p, size, center, tm);
       _binaryClock.paint(p, size, tm);
 
+      _senseFont.setPixelSize(size / 37.5);
+      p->setFont(_senseFont);
       DrawCPUUtil(p, size, font);
+      DrawOutputPPS(p, size);
+      DrawInterfaceStatus(p, size);
 #ifdef __linux__
       DrawCoreTemp(p, size);
 #endif
@@ -320,20 +309,8 @@ namespace Dwm {
     void PolarWindow::DrawCPUUtil(QNanoPainter *p, float size,
                                   QNanoFont & font)
     {
-      static const QNanoColor  greenColor(0,255,0), redColor(255,0,0);
-      float  fontSize = size / 37.5;
-      font.setPixelSize(fontSize);
-      p->setFont(font);
-#if 0
-      p->setFillStyle("#00B0FF");
-      p->fillText(FMT::format("{} pps", _outpps).c_str(),
-                  size * .75, size - ((size * 2) / 37.5));
-#endif 
-      p->fillText(FMT::format("CPU {:3.1f}%",_cpuUtil).c_str(),
-                  size * .75, size - (size / 37.5));
-
       QNanoLinearGradient  radtempgrad(size * .5, size, size, size / 2,
-                                       greenColor, redColor);
+                                       g_greenColor, g_redColor);
       p->setFillStyle(radtempgrad);
       p->setStrokeStyle(radtempgrad);
       p->beginPath();
@@ -346,6 +323,52 @@ namespace Dwm {
       p->closePath();
       p->stroke();
       p->fill();
+
+      QNanoColor  textColor = QNanoColor::fromMix(g_greenColor, g_redColor,
+                                                  _cpuUtil / 100.0);
+      p->save();
+      p->setFillStyle(textColor);
+      p->translate(size / 2, size / 2);
+      float  incr = (M_PI / 100);
+      p->rotate(-M_PI / 6);
+      std::string  s = FMT::format("cpu {:3.1f}%", _cpuUtil);
+      for (int i = 0; i < s.size(); ++i) {
+        p->fillText(QString(s[i]), 0, (size * .5) + (size / 37.5));
+        p->rotate(-incr);
+      }
+      p->restore();
+      
+      return;
+    }
+
+    //------------------------------------------------------------------------
+    void PolarWindow::DrawOutputPPS(QNanoPainter *p, float size)
+    {
+      static QNanoColor  outPpsColor(0,192,255,192);
+      p->setFillStyle(outPpsColor);
+      p->setFillStyle(outPpsColor);
+
+      p->setStrokeStyle(g_greenColor);
+      p->beginPath();
+      p->arc(size / 2, size / 2, size * .49, M_PI / 2,
+             (M_PI / 2) + ((_outpps * M_PI) / 180), QNanoPainter::WINDING_CW);
+      p->arc(size / 2, size / 2, size * .48,
+             (M_PI / 2) + ((_outpps * M_PI) / 180), M_PI / 2,
+             QNanoPainter::WINDING_CCW);
+      p->closePath();
+      p->stroke();
+      p->fill();
+
+      p->save();
+      p->translate(size / 2, size / 2);
+      float  incr = (M_PI / 100);
+      p->rotate(M_PI / 4);
+      std::string  s = FMT::format("{:3d} pps", _outpps);
+      for (int i = 0; i < s.size(); ++i) {
+        p->fillText(QString(s[i]), 0, (size * .5) + (size / 37.5));
+        p->rotate(-incr);
+      }
+      p->restore();
       
       return;
     }
@@ -353,18 +376,15 @@ namespace Dwm {
     //------------------------------------------------------------------------
     void PolarWindow::DrawCoreTemp(QNanoPainter *p, float size)
     {
-      QNanoColor  greenColor(0,255,0), redColor(255,0,0);
-      QNanoColor  textColor = QNanoColor::fromMix(greenColor, redColor,
+      QNanoColor  textColor = QNanoColor::fromMix(g_greenColor, g_redColor,
                                                   _coreTemp / 90.0);
       p->setFillStyle(textColor);
-      p->fillText(FMT::format("core {:3.1f}\xc2\xb0 C",_coreTemp).c_str(),
-                  size * .75, (size / 37.5) + 1);
       QNanoLinearGradient  radtempgrad(size * .5, 0, size, size / 2,
-                                       greenColor, redColor);
+                                       g_greenColor, g_redColor);
       p->setFillStyle(radtempgrad);
       p->setStrokeStyle(radtempgrad);
       p->beginPath();
-      p->arc(size / 2, size / 2, size / 2, -M_PI / 2,
+      p->arc(size / 2, size / 2, size * .49, -M_PI / 2,
              (-M_PI / 2) + (_coreTemp * M_PI) / 180, QNanoPainter::WINDING_CW);
       p->arc(size / 2, size / 2, size * .48,
              (-M_PI / 2) + (_coreTemp * M_PI) / 180, -M_PI / 2,
@@ -372,46 +392,90 @@ namespace Dwm {
       p->closePath();
       p->stroke();
       p->fill();
+
+      p->save();
+      p->setFillStyle(textColor);
+      p->translate(size / 2, size / 2);
+      float  incr = (M_PI / 100);
+      p->rotate((M_PI / 6));
+      static const QString  label[4] = {"c", "o", "r", "e"};
+      for (int i = 0; i < 4; ++i) {
+        p->fillText(label[i], 0, size * (-.5));
+        p->rotate(incr);
+      }
+      p->rotate(incr);
+      std::string  value = FMT::format("{:3.1f}",_coreTemp);
+      for (int i = 0; i < value.size(); ++i) {
+        p->fillText(QString(value[i]), 0, size * (-.5));
+        p->rotate(incr);
+      }
+      p->fillText("\xc2\xb0", 0, size * (-.5));
+      p->rotate(incr);
+      p->fillText("C", 0, size * (-.5));
+      p->restore();
+      return;
+    }
+
+    //------------------------------------------------------------------------
+    void PolarWindow::DrawInterfaceStatus(QNanoPainter *p, float size)
+    {
+      p->save();
+      p->translate(size / 2, size / 2);
+      p->rotate((-.4) * M_PI);
+      float  incr = (M_PI / 100);
+      for (const auto & intf : _intfs) {
+        if (intf.second.IsUp()
+            && (intf.second.Addr() != Ipv4Address("127.0.0.1"))) {
+          p->setFillStyle(intf.second.IsRunning() ? g_greenColor : g_redColor);
+          for (char c : intf.second.Name()) {
+            p->fillText(QString(c), 0, size * (-.49));
+            p->rotate(incr);
+          }
+          p->rotate(incr);
+        }
+      }
+      p->restore();
       return;
     }
     
     //------------------------------------------------------------------------
     void PolarWindow::DrawStatsTableRow(QNanoPainter *p, int x, int y,
+                                        float fontSize,
                                         const PingStats & pingData)
     {
       p->setFillStyle("#B0FFB0");
       p->fillText(FMT::format("{:16.16s}", pingData.host).c_str(), x, y);
-      x += 238;
+      x += 17 * fontSize * (2.0 / 3);
       if (pingData.pktLoss > 0) {
         p->setFillStyle("#FF0000");
         p->fillText(FMT::format("{:3d}", std::lround(pingData.pktLoss)).c_str(),
                     x, y);
       }
-      x += 82;
+      x += 4.0 * (2.0 / 3)  * fontSize;
       if (pingData.rttStats[0]) {
         p->setFillStyle("#006000");
         p->fillText(FMT::format("{:4.4g}", pingData.rttStats[0]/1000.0).c_str(),
                     x, y);
       }
-      x += 102;
+      x += 4 * fontSize;
       if (pingData.rttStats[1]) {
         p->setFillStyle("#00AF00");
         p->fillText(FMT::format("{:4.4g}", pingData.rttStats[1]/1000.0).c_str(),
                     x, y);
       }
-      x += 102;
+      x += 4 * fontSize;
       if (pingData.rttStats[2]) {
         p->setFillStyle("#00FF00");
         p->fillText(FMT::format("{:4.4g}", pingData.rttStats[2]/1000.0).c_str(),
                     x, y);
       }
-      x += 102;
+      x += 4 * fontSize;
       if (pingData.rttStats[3]) {
         p->setFillStyle("#00AF00");
         p->fillText(FMT::format("{:4.4g}", pingData.rttStats[3]/1000.0).c_str(),
                     x, y);
       }
-      x += 102;
+      x += 4 * fontSize;
       if (pingData.rttStats[4]) {
         p->setFillStyle("#006000");
         p->fillText(FMT::format("{:4.4g}", pingData.rttStats[4]/1000.0).c_str(),
@@ -427,6 +491,11 @@ namespace Dwm {
     {
       static int     scrollOffset = 0;
       static size_t  rotateIndex = 0;
+
+      QNanoFont  font(_tableFont);
+      float      fontSize(height() / 64);
+      font.setPixelSize(fontSize);
+      p->setFont(font);
       
       int  x = height() + 20;
       int  y = 40 - scrollOffset;
@@ -437,13 +506,13 @@ namespace Dwm {
         if (y > (height() - _histoHeight)) {
           break;
         }
-        DrawStatsTableRow(p, x, y, dataCopy[i]);
-        y += 32;
+        DrawStatsTableRow(p, x, y, fontSize, dataCopy[i]);
+        y += fontSize + 4;
       }
-      // DrawStatsTableRow(p, x, y, dataCopy[0]);
+      DrawStatsTableRow(p, x, y, fontSize, dataCopy[0]);
       
       ++scrollOffset;
-      if (scrollOffset > 32) {
+      if (scrollOffset > fontSize + 4) {
         scrollOffset = 0;
         ++rotateIndex;
       }
@@ -451,8 +520,9 @@ namespace Dwm {
         rotateIndex = 0;
       }
       p->setFillStyle("#000000");
-      p->fillRect(x, 0, width() - x, 20);
-      p->fillRect(x, dataCopy.size() * 32 + 20, width() - x, 60);
+      p->fillRect(x, 0, width() - x, fontSize);
+      p->fillRect(x, dataCopy.size() * (fontSize + 4) + 20,
+                  width() - x, fontSize + 4);
       
       return;
     }
@@ -483,7 +553,8 @@ namespace Dwm {
       p->setTextBaseline(QNanoPainter::BASELINE_TOP);
       p->setTextAlign(QNanoPainter::QNanoPainter::ALIGN_CENTER);
       QNanoFont barLabelFont(QNanoFont::DEFAULT_FONT_NORMAL);
-      barLabelFont.setPixelSize(barWidth / 1.75);
+      // barLabelFont.setPixelSize(barWidth / 1.75);
+      barLabelFont.setPixelSize(barWidth / 2.0);
       p->setFont(barLabelFont);
 
       float  binX = 0;
@@ -693,7 +764,8 @@ namespace Dwm {
         float  angleRad = (_rotationDegrees * M_PI) / 180.0;
         p->rotate(angleRad);
         
-        QNanoFont font3(QNanoFont::DEFAULT_FONT_NORMAL);
+        // QNanoFont font3(QNanoFont::DEFAULT_FONT_NORMAL);
+        QNanoFont font3(_senseFont);
         float  fontSize = size / (_data.size() * 1.5);
         if (fontSize > 24) {
           fontSize = 24;
@@ -748,7 +820,13 @@ namespace Dwm {
       if (is) {
         uint32_t  millidegrees;
         if (is >> millidegrees) {
-          _coreTemp = (float)millidegrees / 1000.0;
+          if (_coreTempFilter.Value() == 0) {
+            _coreTemp = _coreTempFilter.Value(millidegrees) / 1000.0;
+          }
+          else {
+            _coreTemp = (float)(_coreTempFilter.Filter(millidegrees) / 1000.0);
+          }
+          // _coreTemp = (float)millidegrees / 1000.0;
         }
       }
 #endif
@@ -768,7 +846,14 @@ namespace Dwm {
         procTime -= _rusage.SystemTime();
         TimeValue64  elapsedTime(now);
         elapsedTime -= _rusageTime;
+#if 1
+        if (_cpuUtilFilter.Value() == 0) {
+          _cpuUtilFilter.Value(procTime * 1000 / elapsedTime);
+        }
+        _cpuUtil = _cpuUtilFilter.Filter(procTime * 1000 / elapsedTime) / 10.0;
+#else
         _cpuUtil = ((double)procTime / (double)elapsedTime) * 100;
+#endif
       }
       _rusage = r;
       _rusageTime = now;
@@ -779,6 +864,13 @@ namespace Dwm {
     void PolarWindow::UpdateOutPPS(uint64_t outpps)
     {
       _outpps = outpps;
+      return;
+    }
+
+    //------------------------------------------------------------------------
+    void PolarWindow::UpdateInterfaces(const std::map<std::string,LocalInterface> & intfs)
+    {
+      _intfs = intfs;
       return;
     }
     

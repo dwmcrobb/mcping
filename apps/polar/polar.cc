@@ -1,8 +1,5 @@
 //===========================================================================
-// @(#) $Name:$
-// @(#) $Id:$
-//===========================================================================
-//  Copyright (c) Daniel W. McRobb 2024
+//  Copyright (c) Daniel W. McRobb 2024, 2026
 //  All rights reserved.
 //
 //  Redistribution and use in source and binary forms, with or without
@@ -53,6 +50,7 @@ extern "C" {
 #include <QGuiApplication>
 #include <QTimer>
 
+#include "DwmLocalInterfaces.hh"
 #include "DwmMcpingArpScanner.hh"
 #include "DwmMcpingPolarWindow.hh"
 
@@ -66,26 +64,8 @@ static Dwm::Mcping::HostPingers  *g_hostPingers = nullptr;
 //----------------------------------------------------------------------------
 static void RotateNodes()
 {
-#if 1
   g_polarWindow->IncrementRotation();
   g_polarWindow->update();
-#else
-  static int  rotateCount = 0;
-  static int  waitCount = 0;
-  int  numHosts = g_hostPingers->NumHosts();
-  if (rotateCount < (360 / numHosts)) {
-    g_polarWindow->IncrementRotation();
-    g_polarWindow->update();
-    waitCount = 20 + rotateCount;
-  }
-  else {
-    if (rotateCount > waitCount) {
-      rotateCount = 0;
-      waitCount = 0;
-    }
-  }
-  ++rotateCount;
-#endif
   return;
 }
 
@@ -108,6 +88,9 @@ static void UpdateNodes()
       g_polarWindow->UpdateHistogram(allDatum);
       g_polarWindow->update();
     }
+    std::map<std::string,Dwm::LocalInterface>  intfs;
+    Dwm::GetLocalInterfaces(intfs);
+    g_polarWindow->UpdateInterfaces(intfs);
     count = 0;
   }
   else {
@@ -172,7 +155,8 @@ int main(int argc, char *argv[])
   dbstream.close();
 #endif
   QTimer  dataTimer;
-  dataTimer.setInterval(30);
+  dataTimer.setTimerType(Qt::PreciseTimer);
+  dataTimer.setInterval(20);
   QObject::connect(&dataTimer, &QTimer::timeout,
                    [] () { UpdateNodes(); });
   dataTimer.start();
