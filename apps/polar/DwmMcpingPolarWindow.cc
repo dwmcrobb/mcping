@@ -253,6 +253,102 @@ namespace Dwm {
     }
 
     //------------------------------------------------------------------------
+    //  width = m_width + lineWidth + c_width + lineWidth + p_width
+    //          + lineWidth + i_width + lineWidth + n_width
+    //          + lineWidth + g_width
+    //  m_width = 5 * lineWidth
+    //  c_width = 4.125 * lineWidth
+    //  p_width = 4.125 * lineWidth
+    //  i_width = lineWidth
+    //  n_width = ???
+    //------------------------------------------------------------------------
+    void DrawMcping(QNanoPainter *p, float xpos, float ypos, float width)
+    {
+      float  lineWidth = width / 16.125;
+      float  pRadius = width / 10.32;
+      float  mRadius = lineWidth;
+      float  nRadius = (pRadius * 4.5) / 5;
+      float  pStemLen = 3.323 * pRadius;
+        
+      p->save();
+      p->translate(xpos + lineWidth / 2,
+                   ypos + (1.5 * lineWidth) - (lineWidth / 2) - (pStemLen - pRadius));
+      p->setLineWidth(lineWidth);
+      p->setStrokeStyle(QNanoColor(255,155,0,255));
+      p->setLineCap(QNanoPainter::CAP_ROUND);
+
+      p->beginPath();
+      //  draw 'm'
+      float  x = (2 * lineWidth);
+      p->moveTo(x, 0);
+      float  y = (-2 * pRadius) + mRadius;
+      p->lineTo(x, y);
+      x += lineWidth;
+      p->arc(x, y, lineWidth, M_PI, 0, QNanoPainter::WINDING_CW);
+      x += lineWidth;
+      p->lineTo(x, 0);
+      y = (-2 * pRadius) + mRadius;
+      p->moveTo(x, y);
+      x += lineWidth;
+      p->arc(x, y, lineWidth, M_PI, 0, QNanoPainter::WINDING_CW);
+      x += lineWidth;
+      p->lineTo(x, 0);
+
+      //  draw 'c'
+      x += (lineWidth * 2) + pRadius;
+      y = -pRadius;
+      float  incr = pRadius * sin(M_PI/4);
+      p->moveTo(x + incr, y + incr);
+      p->arc(x, y, pRadius, M_PI/4, -M_PI/4, QNanoPainter::WINDING_CW);
+
+      //  draw 'p'
+      x += (lineWidth * 3);
+      y = -pRadius;
+      p->moveTo(x, y);
+      p->arc(x + pRadius, y, pRadius, -M_PI, M_PI, QNanoPainter::WINDING_CCW);
+      p->lineTo(x, y + pStemLen);
+
+      //  draw 'i'
+      x += (pRadius * 2) + (2 * lineWidth);
+      y = -2 * pRadius;
+      p->moveTo(x, 0);
+      p->lineTo(x, y);
+      p->stroke();
+
+      p->setLineWidth(lineWidth - 2);
+      p->beginPath();
+      y -= 1.5 * lineWidth;
+      p->moveTo(x, y);
+      p->circle(x, y, 1);
+      p->stroke();
+      
+      p->setLineWidth(lineWidth);
+      p->beginPath();
+
+      //  draw 'n'
+      x += 2 * lineWidth;
+      y = (-2 * pRadius) + nRadius;
+      p->moveTo(x, 0);
+      p->lineTo(x, y);
+      p->arc(x + nRadius, y, nRadius, -M_PI, 0, QNanoPainter::WINDING_CW);
+      x += (2 * nRadius);
+      p->lineTo(x, 0);
+
+      //  draw 'g'
+      x += (2 * lineWidth) + (pRadius * 2);
+      y = -pRadius;
+      p->moveTo(x, y);
+      p->arc(x - pRadius, y, pRadius, 0, 2* M_PI, QNanoPainter::WINDING_CW);
+      y += (pStemLen * 2.0) / 3;
+      p->lineTo(x, y);
+      p->arc(x - nRadius, y, nRadius, 0, M_PI, QNanoPainter::WINDING_CW);
+      
+      p->stroke();
+      p->setLineCap(QNanoPainter::CAP_BUTT);
+      p->restore();
+    }
+    
+    //------------------------------------------------------------------------
     //       width = (dRadius * 2) + (13 * lineWidth)
     //  and:
     //       dRadius = 1.5625 * lineWidth
@@ -353,7 +449,8 @@ namespace Dwm {
       p->restore();
 
 #if 1
-      DrawDwm(p, 0, (size/12) * .516696481811, size/12);
+      // DrawDwm(p, 0, (size/12) * .516696481811, size/12);
+      DrawMcping(p, size * .8, (size / 10) * .516696481811, size/10);
 #endif 
       p->setLineWidth(4);
       DrawClockTickMarks(p, size, center);
