@@ -78,8 +78,8 @@ namespace Dwm {
 
     //------------------------------------------------------------------------
     PolarWindow::PolarWindow()
-        : _rotationDegrees(0.0), _senseFont("/home/dwm/.fonts/Menlo.ttc"),
-          _tableFont("/home/dwm/.fonts/Menlo.ttc"),
+        : _rotationDegrees(0.0), _senseFont(":fonts/FiraCode-Regular.ttf"),
+          _tableFont(":fonts/FiraCode-Regular.ttf"),
           _currentTime(true), _coreTemp(0.0), _cpuUtil(0.0), _outpps(0)
     {
       setFillColor("#000000");
@@ -262,10 +262,10 @@ namespace Dwm {
       p->setFillStyle("#60FF60");
       // QNanoFont font(QNanoFont::DEFAULT_FONT_BOLD);
       QNanoFont font(_senseFont);
-      font.setPixelSize(size / 12.5);
+      font.setPixelSize(size / 18);
       p->setFont(font);
       p->fillText(FMT::format("{:2d}:{:02d}",tm.tm_hour,tm.tm_min).c_str(),
-                  4, size / 12.5 + 4);
+                  4, size / 18 + 4);
       
       p->setLineWidth(4);
       DrawClockTickMarks(p, size, center);
@@ -403,7 +403,7 @@ namespace Dwm {
       p->save();
       p->translate(size / 2, size / 2);
       p->rotate((-.4) * M_PI);
-      float  incr = (M_PI / 100);
+      float  incr = (M_PI / 90);
       for (const auto & intf : _intfs) {
         if (intf.second.IsUp()
             && (intf.second.Addr() != Ipv4Address("127.0.0.1"))) {
@@ -477,7 +477,7 @@ namespace Dwm {
       float      fontSize(height() / 64);
       font.setPixelSize(fontSize);
       p->setFont(font);
-      
+
       int  x = height() + 20;
       int  y = 40 - scrollOffset;
       auto  dataCopy = _data;
@@ -533,7 +533,8 @@ namespace Dwm {
 
       p->setTextBaseline(QNanoPainter::BASELINE_TOP);
       p->setTextAlign(QNanoPainter::QNanoPainter::ALIGN_CENTER);
-      QNanoFont barLabelFont(QNanoFont::DEFAULT_FONT_NORMAL);
+      // QNanoFont barLabelFont(QNanoFont::DEFAULT_FONT_NORMAL);
+      QNanoFont barLabelFont(_tableFont);
       // barLabelFont.setPixelSize(barWidth / 1.75);
       barLabelFont.setPixelSize(barWidth / 2.0);
       p->setFont(barLabelFont);
@@ -554,15 +555,20 @@ namespace Dwm {
                         barWidth, barHeight);
         }
         p->setFillStyle(barStrokeColor);
-        p->fillText(FMT::format("{:g}", binit->first/1000.0).c_str(),
+        std::string  barLabel = FMT::format("{:g}", binit->first/1000.0);
+        if (binit->first/1000.0 < 1) {
+          barLabel = barLabel.substr(1);
+        }
+        p->fillText(barLabel.c_str(),
                     origin.x() + binX + barWidth, //  / 2,
                     origin.y() + _histoHeight + 3);
         binX += barWidth;
       }
       int  barHeight = (binit->second * _histoHeight) / maxValue;
       if (barHeight > 0) {
-        p->setFillStyle(QNanoColor(255,0,0,160));
-        p->setStrokeStyle("#FF0000");
+        // p->setFillStyle(QNanoColor(255,0,0,160));
+        // p->setStrokeStyle("#FF0000");
+        p->setFillStyle(barFillColor);
         p->fillRect(origin.x() + binX,
                     origin.y() + (_histoHeight - barHeight),
                     barWidth, barHeight);
