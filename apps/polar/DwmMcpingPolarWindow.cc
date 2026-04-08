@@ -78,8 +78,8 @@ namespace Dwm {
 
     //------------------------------------------------------------------------
     PolarWindow::PolarWindow()
-        : _rotationDegrees(0.0), _senseFont("/Users/dwm/.fonts/Menlo.ttc"),
-          _tableFont("/Users/dwm/.fonts/Menlo.ttc"),
+        : _rotationDegrees(0.0), _senseFont("/home/dwm/.fonts/Menlo.ttc"),
+          _tableFont("/home/dwm/.fonts/Menlo.ttc"),
           _currentTime(true), _coreTemp(0.0), _cpuUtil(0.0), _outpps(0)
     {
       setFillColor("#000000");
@@ -365,15 +365,14 @@ namespace Dwm {
                                        g_greenColor, g_redColor);
       p->setFillStyle(radtempgrad);
       p->setStrokeStyle(radtempgrad);
+      p->setLineWidth((size * .01) + 4);
+      p->setLineCap(QNanoPainter::CAP_ROUND);
       p->beginPath();
-      p->arc(size / 2, size / 2, size * .49, -M_PI / 2,
+      p->arc(size / 2, size / 2, (size * .485) + 2, -M_PI / 2,
              (-M_PI / 2) + (_coreTemp * M_PI) / 180, QNanoPainter::WINDING_CW);
-      p->arc(size / 2, size / 2, size * .48,
-             (-M_PI / 2) + (_coreTemp * M_PI) / 180, -M_PI / 2,
-             QNanoPainter::WINDING_CCW);
-      p->closePath();
       p->stroke();
-      p->fill();
+      p->setLineWidth(2);
+      p->setLineCap(QNanoPainter::CAP_BUTT);
 
       p->save();
       p->setFillStyle(textColor);
@@ -574,14 +573,14 @@ namespace Dwm {
       binX += barWidth;
 
       //  scatter
-      // p->setFillStyle(QNanoColor(0,192,255,128));
       QNanoLinearGradient scatterGrad(origin.x(), origin.y() - (_histoHeight * .2),
                                       origin.x(), origin.y() + _histoHeight,
                                       QNanoColor(128,128,255,160),
                                       QNanoColor(0,255,160,160));
       p->setFillStyle(scatterGrad);
-      int  sampleWidth = barWidth; // histoWidth / 32;
+      int  sampleWidth = barWidth;
       int  sampleX = (origin.x() + histoWidth - sampleWidth);
+      p->beginPath();
       auto  sit = _rttSamples.rbegin();
       for ( ; sit != _rttSamples.rend(); ++sit) {
         if (sampleX < origin.x()) {
@@ -590,14 +589,15 @@ namespace Dwm {
         for (const auto & rttSample : *sit) {
           float  sampleY = (origin.y() + _histoHeight);
           sampleY -= toLogScale(rttSample / 1000.0, _histoHeight, .25);
-          p->fillRect(sampleX - 4, sampleY, sampleWidth - 4, 2);
+          p->rect(sampleX - 4, sampleY, sampleWidth - 4, 2);
         }
         sampleX -= sampleWidth;
       }
+      p->fill();
       if (sit != _rttSamples.rend()) {
         _rttSamples.pop_front();
       }
-      
+
       p->setFillStyle("#000000");
       p->fillRect(origin.x() + histoWidth, origin.y(), 50, _histoHeight);
       p->setTextAlign(QNanoPainter::ALIGN_LEFT);

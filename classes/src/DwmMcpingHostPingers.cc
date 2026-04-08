@@ -242,7 +242,7 @@ namespace Dwm {
           nextSendTime += std::chrono::milliseconds(1000/_pingers.size());
           std::this_thread::sleep_until(nextSendTime);
         }
-         _outpps = (_pingers.size() * 1000.0)
+        _outpps = (_pingers.size() * 1000.0)
            / chrono::duration_cast<chrono::milliseconds>(nextSendTime - roundStart).count();
       }
       _sendRunning = false;
