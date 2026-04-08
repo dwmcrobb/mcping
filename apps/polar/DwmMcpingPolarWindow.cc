@@ -260,12 +260,21 @@ namespace Dwm {
       struct tm  tm;
       localtime_r(&now, &tm);
       p->setFillStyle("#60FF60");
-      // QNanoFont font(QNanoFont::DEFAULT_FONT_BOLD);
+      int  fontSize = size / 16;
       QNanoFont font(_senseFont);
-      font.setPixelSize(size / 18);
+      font.setPixelSize(fontSize);
       p->setFont(font);
-      p->fillText(FMT::format("{:2d}:{:02d}",tm.tm_hour,tm.tm_min).c_str(),
-                  4, size / 18 + 4);
+      std::string  timestr =
+        FMT::format("{:2d}:{:02d}", tm.tm_hour, tm.tm_min);
+      
+      p->save();
+      p->translate(size / 2, size / 2);
+      p->rotate(-0.31 * M_PI);
+      for (int i = 0; i < timestr.size(); ++i) {
+        p->fillText(QString(timestr[i]), 0, (-size / 2) - (fontSize / 2.0));
+        p->rotate(M_PI / 45);
+      }
+      p->restore();
       
       p->setLineWidth(4);
       DrawClockTickMarks(p, size, center);
