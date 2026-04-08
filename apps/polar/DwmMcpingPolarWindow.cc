@@ -78,8 +78,8 @@ namespace Dwm {
 
     //------------------------------------------------------------------------
     PolarWindow::PolarWindow()
-        : _rotationDegrees(0.0), _senseFont("/home/dwm/.fonts/Menlo.ttc"),
-          _tableFont("/home/dwm/.fonts/Menlo.ttc"),
+        : _rotationDegrees(0.0), _senseFont("/Users/dwm/.fonts/Menlo.ttc"),
+          _tableFont("/Users/dwm/.fonts/Menlo.ttc"),
           _currentTime(true), _coreTemp(0.0), _cpuUtil(0.0), _outpps(0)
     {
       setFillColor("#000000");
@@ -100,11 +100,7 @@ namespace Dwm {
       gradient1.setStartColor("#002040");
       gradient1.setEndColor("#000000");
       p->beginPath();
-#if 1
       p->circle(center, size*0.48);
-#else
-      p->circle(center, size*0.45);
-#endif
       p->setFillStyle(gradient1);
       p->fill();
       
@@ -128,34 +124,18 @@ namespace Dwm {
       p->setLineWidth(2);
       p->setStrokeStyle("#006000");
       p->setFillStyle("#006000");
-#if 1
       for (int i = 0; i < 4; ++i) {
-#else
-      for (int i = 0; i < 5; ++i) {
-#endif
         p->beginPath();
-#if 1
         p->circle(center, size * (i+1) * .12);
-#else
-        p->circle(center, size * (i+1) * .09);
-#endif
         p->stroke();
       }
       QNanoFont font(QNanoFont::DEFAULT_FONT_BOLD);
       font.setPixelSize(20);
       p->setFont(font);
-#if 1
       p->fillText("0.1", center.x(), center.y() + (size * .12 * -1) - 2);
       p->fillText("1",   center.x(), center.y() + (size * .24 * -1) - 2);
       p->fillText("10",  center.x(), center.y() + (size * .36 * -1) - 2);
       p->fillText("100", center.x(), center.y() + (size * .48 * -1) - 2);
-#else
-      p->fillText("0.1",  center.x(), center.y() + (size * .09 * -1) - 2);
-      p->fillText("1",    center.x(), center.y() + (size * .18 * -1) - 2);
-      p->fillText("10",   center.x(), center.y() + (size * .27 * -1) - 2);
-      p->fillText("100",  center.x(), center.y() + (size * .36 * -1) - 2);
-      p->fillText("1000", center.x(), center.y() + (size * .45 * -1) - 2);
-#endif
       return;
     }
 
@@ -309,20 +289,23 @@ namespace Dwm {
     void PolarWindow::DrawCPUUtil(QNanoPainter *p, float size,
                                   QNanoFont & font)
     {
+      if (0 == _cpuUtil)
+        return;
+      
       QNanoLinearGradient  radtempgrad(size * .5, size, size, size / 2,
                                        g_greenColor, g_redColor);
       p->setFillStyle(radtempgrad);
       p->setStrokeStyle(radtempgrad);
+      p->setLineWidth((size * .01) + 4);
+      p->setLineCap(QNanoPainter::CAP_ROUND);
+
       p->beginPath();
-      p->arc(size / 2, size / 2, size *.49, M_PI / 2,
+      p->arc(size / 2, size / 2, (size * .485) + 2,
              (M_PI / 2) - (_cpuUtil / 100.0) * (M_PI / 2),
-             QNanoPainter::WINDING_CCW);
-      p->arc(size / 2, size / 2, size * .48,
-             (M_PI / 2) - (_cpuUtil / 100.0) * (M_PI / 2), M_PI	/ 2,
+             (M_PI	/ 2) - (M_PI / 180.0),
              QNanoPainter::WINDING_CW);
-      p->closePath();
       p->stroke();
-      p->fill();
+      p->setLineWidth(2);
 
       QNanoColor  textColor = QNanoColor::fromMix(g_greenColor, g_redColor,
                                                   _cpuUtil / 100.0);
@@ -344,20 +327,19 @@ namespace Dwm {
     //------------------------------------------------------------------------
     void PolarWindow::DrawOutputPPS(QNanoPainter *p, float size)
     {
+      if (0 == _outpps) return;
+      
       static QNanoColor  outPpsColor(0,192,255,192);
       p->setFillStyle(outPpsColor);
-      p->setFillStyle(outPpsColor);
-
-      p->setStrokeStyle(g_greenColor);
+      p->setStrokeStyle(outPpsColor);
+      p->setLineWidth((size * .01) + 4);
+      p->setLineCap(QNanoPainter::CAP_ROUND);
       p->beginPath();
-      p->arc(size / 2, size / 2, size * .49, M_PI / 2,
+      p->arc(size / 2, size / 2, (size * .485) + 2,
+             (M_PI / 2) + (M_PI / 180),
              (M_PI / 2) + ((_outpps * M_PI) / 180), QNanoPainter::WINDING_CW);
-      p->arc(size / 2, size / 2, size * .48,
-             (M_PI / 2) + ((_outpps * M_PI) / 180), M_PI / 2,
-             QNanoPainter::WINDING_CCW);
-      p->closePath();
       p->stroke();
-      p->fill();
+      p->setLineWidth(2);
 
       p->save();
       p->translate(size / 2, size / 2);
@@ -616,33 +598,7 @@ namespace Dwm {
         _rttSamples.pop_front();
       }
       
-#if 0
-      static int offset = 0;
-      ++offset;
-      if (offset >= 20) {
-        offset = 0;
-      }
-      int  sampleX = (origin.x() + histoWidth + 20) - offset;
-      auto  sit = _rttSamples.rbegin();
-      for ( ; sit != _rttSamples.rend(); ++sit) {
-        if (sampleX <= (origin.x() - 20)) {
-          break;
-        }
-        for (const auto & rttSample : *sit) {
-          float  sampleY = (origin.y() + _histoHeight);
-          sampleY -= toLogScale(rttSample / 1000.0, _histoHeight, .25);
-          p->fillRect(sampleX - 4, sampleY, 16, 2);
-        }
-        // sampleX -= 12;
-        sampleX -= 20;
-      }
-      if (sit != _rttSamples.rend()
-          && (_rttSamples.size() * 20) > (histoWidth + 20)) {
-        _rttSamples.pop_front();
-      }
-#endif
       p->setFillStyle("#000000");
-      //      p->fillRect(origin.x() - 20, origin.y(), 20, _histoHeight);
       p->fillRect(origin.x() + histoWidth, origin.y(), 50, _histoHeight);
       p->setTextAlign(QNanoPainter::ALIGN_LEFT);
       p->setTextBaseline(QNanoPainter::BASELINE_MIDDLE);
@@ -846,14 +802,10 @@ namespace Dwm {
         procTime -= _rusage.SystemTime();
         TimeValue64  elapsedTime(now);
         elapsedTime -= _rusageTime;
-#if 1
         if (_cpuUtilFilter.Value() == 0) {
           _cpuUtilFilter.Value(procTime * 1000 / elapsedTime);
         }
         _cpuUtil = _cpuUtilFilter.Filter(procTime * 1000 / elapsedTime) / 10.0;
-#else
-        _cpuUtil = ((double)procTime / (double)elapsedTime) * 100;
-#endif
       }
       _rusage = r;
       _rusageTime = now;
