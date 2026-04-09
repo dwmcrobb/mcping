@@ -1,7 +1,5 @@
 //===========================================================================
-// @(#) $DwmPath$
-//===========================================================================
-//  Copyright (c) Daniel W. McRobb 2024
+//  Copyright (c) Daniel W. McRobb 2024, 2026
 //  All rights reserved.
 //
 //  Redistribution and use in source and binary forms, with or without
@@ -47,9 +45,13 @@
 
 #include <QKeyEvent>
 
+#include "DwmLocalInterfaces.hh"
+#include "DwmRusage.hh"
+#include "DwmTimeValue64.hh"
 #include "DwmMcpingHostPingers.hh"
 #include "DwmMcpingHistogramData.hh"
 #include "DwmMcpingBinaryClock.hh"
+#include "DwmMcpingLowPassFilter.hh"
 
 #include "qnanowindow.h"
 #include "qnanopainter.h"
@@ -69,7 +71,7 @@ namespace Dwm {
 
       void paint(QNanoPainter *p) override;
 
-      void Update(const std::vector<PingStats> & pingStats)
+      void Update(uint64_t outpps, const std::vector<PingStats> & pingStats)
       {
         _data = pingStats;
         std::vector<uint32_t>  newSamples;
@@ -81,12 +83,17 @@ namespace Dwm {
         if (! newSamples.empty()) {
           _rttSamples.push_back(newSamples);
         }
+        UpdateCoreTemp();
+        UpdateCPUUtil();
+        UpdateOutPPS(outpps);
       }
 
       void UpdateHistogram(const std::vector<RttDatum> & datum)
       {
         _histogramData.Populate(datum);
       }
+
+      void UpdateInterfaces(const std::map<std::string,LocalInterface> & intfs);
       
       void RotateToNextNode();
       void IncrementRotation();
@@ -95,12 +102,24 @@ namespace Dwm {
       void keyPressEvent(QKeyEvent *ev) override;
       
     private:
-      std::vector<PingStats>             _data;
-      HistogramData                      _histogramData;
-      std::deque<std::vector<uint32_t>>  _rttSamples;
-      double                             _rotationDegrees;
-      QNanoFont                          _tableFont;
-      BinaryClock                        _binaryClock;
+      std::vector<PingStats>                _data;
+      HistogramData                         _histogramData;
+      int                                   _histoHeight;
+      std::deque<std::vector<uint32_t>>     _rttSamples;
+      double                                _rotationDegrees;
+      QNanoFont                             _tableFont;
+      QNanoFont                             _senseFont;
+      BinaryClock                           _binaryClock;
+      TimeValue64                           _currentTime;
+      float                                 _secHandRad;
+      LowPassFilter<uint32_t,15,LowPassFilterDivisor16>  _coreTempFilter;
+      float                                 _coreTemp;
+      Rusage                                _rusage;
+      TimeValue64                           _rusageTime;
+      LowPassFilter<uint32_t,3,LowPassFilterDivisor4>    _cpuUtilFilter;
+      float                                 _cpuUtil;
+      uint64_t                              _outpps;
+      std::map<std::string,LocalInterface>  _intfs;
       
       void DrawClockTickMarks(QNanoPainter *p, float size,
                               const QPointF & center);
@@ -114,13 +133,21 @@ namespace Dwm {
       void PaintRttGrid(QNanoPainter *p, float size, const QPointF & center);
       void PaintPktLossGrid(QNanoPainter *p, float size,
                             const QPointF & center);
+      bool NodeInSecondHandPath(float angle, float width);
       void DrawOneNode(QNanoPainter *p, float size, float boxWidth,
-                       const PingStats & pingData);
+                       const PingStats & pingData, float angle);
       void DrawNodes(QNanoPainter *p);
-      void DrawStatsTableRow(QNanoPainter *p, int x, int y,
+      void DrawStatsTableRow(QNanoPainter *p, int x, int y, float fontSize,
                              const PingStats & pingData);
       void DrawStatsTable(QNanoPainter *p);
       void DrawHistogram(QNanoPainter *p);
+      void DrawCoreTemp(QNanoPainter *p, float clocksize);
+      void DrawCPUUtil(QNanoPainter *p, float clocksize, QNanoFont & font);
+      void DrawOutputPPS(QNanoPainter *p, float clocksize);
+      void DrawInterfaceStatus(QNanoPainter *p, float clocksize);
+      void UpdateCoreTemp();
+      void UpdateCPUUtil();
+      void UpdateOutPPS(uint64_t outpps);
     };
     
   }  // namespace Mcping

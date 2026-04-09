@@ -1,8 +1,5 @@
 //===========================================================================
-// @(#) $Name:$
-// @(#) $Id:$
-//===========================================================================
-//  Copyright (c) Daniel W. McRobb 2024
+//  Copyright (c) Daniel W. McRobb 2024, 2026
 //  All rights reserved.
 //
 //  Redistribution and use in source and binary forms, with or without
@@ -44,6 +41,7 @@ extern "C" {
 }
 
 #include <algorithm>
+#include <fstream>
 #include <iomanip>
 #include <string>
 #include <utility>
@@ -52,6 +50,7 @@ extern "C" {
 #include <QGuiApplication>
 #include <QTimer>
 
+#include "DwmLocalInterfaces.hh"
 #include "DwmMcpingArpScanner.hh"
 #include "DwmMcpingPolarWindow.hh"
 
@@ -65,26 +64,8 @@ static Dwm::Mcping::HostPingers  *g_hostPingers = nullptr;
 //----------------------------------------------------------------------------
 static void RotateNodes()
 {
-#if 1
   g_polarWindow->IncrementRotation();
   g_polarWindow->update();
-#else
-  static int  rotateCount = 0;
-  static int  waitCount = 0;
-  int  numHosts = g_hostPingers->NumHosts();
-  if (rotateCount < (360 / numHosts)) {
-    g_polarWindow->IncrementRotation();
-    g_polarWindow->update();
-    waitCount = 20 + rotateCount;
-  }
-  else {
-    if (rotateCount > waitCount) {
-      rotateCount = 0;
-      waitCount = 0;
-    }
-  }
-  ++rotateCount;
-#endif
   return;
 }
 
@@ -101,12 +82,15 @@ static void UpdateNodes()
       std::sort(pingStats.begin(), pingStats.end(),
                 [] (const auto & a, const auto & b)
                 { return (a.rttStats[2] < b.rttStats[2]); });
-      g_polarWindow->Update(pingStats);
+      g_polarWindow->Update(g_hostPingers->OutPPS(), pingStats);
       std::vector<Dwm::Mcping::RttDatum>  allDatum;
       g_hostPingers->GetAllDatum(allDatum);
       g_polarWindow->UpdateHistogram(allDatum);
       g_polarWindow->update();
     }
+    std::map<std::string,Dwm::LocalInterface>  intfs;
+    Dwm::GetLocalInterfaces(intfs);
+    g_polarWindow->UpdateInterfaces(intfs);
     count = 0;
   }
   else {
@@ -121,6 +105,7 @@ static void UpdateNodes()
 //----------------------------------------------------------------------------
 int main(int argc, char *argv[])
 {
+#if 0
   string      scanIntf;
   extern int  optind;
   int         optChar;
@@ -142,14 +127,15 @@ int main(int argc, char *argv[])
     }
     return 0;
   }
-  
+#endif
+
   Q_INIT_RESOURCE(libqnanopainterdata);
 
   QGuiApplication::setSetuidAllowed(true);
   QGuiApplication  app(argc, argv);
-
+  
   vector<string>  hosts;
-  for (int arg = optind; arg < argc; ++arg) {
+  for (int arg = 1; arg < argc; ++arg) {
     hosts.push_back(argv[arg]);
   }
   Dwm::Mcping::HostPingers  hostPingers(hosts);
@@ -159,11 +145,17 @@ int main(int argc, char *argv[])
 
   g_polarWindow = new Dwm::Mcping::PolarWindow();
 
-  g_polarWindow->resize(1920, 1200);
+  // g_polarWindow->resize(1920, 1080);
+  g_polarWindow->resize(3840, 1600);
   g_polarWindow->setCursor(QCursor(Qt::BlankCursor));
   g_polarWindow->show();
-
+#if 0
+  ofstream  dbstream("debug.txt");
+  dbstream << g_polarWindow->width() << 'x' << g_polarWindow->height() << '\n';
+  dbstream.close();
+#endif
   QTimer  dataTimer;
+  dataTimer.setTimerType(Qt::PreciseTimer);
   dataTimer.setInterval(50);
   QObject::connect(&dataTimer, &QTimer::timeout,
                    [] () { UpdateNodes(); });
