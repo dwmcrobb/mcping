@@ -268,7 +268,6 @@ namespace Dwm {
       float  pRadius = width / 10.32;
       float  mRadius = lineWidth;
       float  nRadius = (pRadius * 4.5) / 5;
-      // float  pStemLen = 3.323 * pRadius;
       float  pStemLen = 3.0 * pRadius;
       float  gStemLen = pStemLen - nRadius;
       
@@ -277,10 +276,9 @@ namespace Dwm {
                    ypos + (1.5 * lineWidth) - (lineWidth / 2) - (pStemLen - pRadius));
       p->setLineWidth(lineWidth);
 
-      // p->setStrokeStyle(QNanoColor(255,155,0,255));
       static float  gx = 0;
-      static float  gy = -pRadius;
-      QNanoRadialGradient  gradient(gx, gy, pRadius * 1.5);
+      float  gy = -pRadius;
+      QNanoRadialGradient  gradient(gx, gy, pRadius + (lineWidth / 2));
       gradient.setStartColor(QNanoColor(224,255,224,255));
       gradient.setEndColor(QNanoColor(0,128,0,255));
       gx += width / 40;
@@ -390,7 +388,17 @@ namespace Dwm {
       p->translate(xpos + lineWidth / 2, ypos - lineWidth / 2);
       
       p->setLineWidth(lineWidth);
-      p->setStrokeStyle(QNanoColor(255,155,0,255));
+      static float  gx = width + dRadius;
+      float  gy = -dRadius;
+      QNanoRadialGradient  gradient(gx, gy, dRadius + (lineWidth / 2));
+      gradient.setStartColor(QNanoColor(255,255,255,255));
+      gradient.setEndColor(QNanoColor(170,103,0,255));
+      gx -= width / 40;
+      if (gx < (-dRadius - (lineWidth / 2))) {
+        gx = width + dRadius;
+      }
+      p->setStrokeStyle(gradient);
+      // p->setStrokeStyle(QNanoColor(255,155,0,255));
       p->setLineCap(QNanoPainter::CAP_ROUND);
       p->beginPath();
       //  draw 'd'
@@ -462,7 +470,7 @@ namespace Dwm {
       p->restore();
 
 #if 1
-      // DrawDwm(p, 0, (size/12) * .516696481811, size/12);
+      DrawDwm(p, size * .85, size, size/12);
       DrawMcping(p, size * .8, (size / 12) * .516696481811, size/12);
 #endif 
       p->setLineWidth(4);
