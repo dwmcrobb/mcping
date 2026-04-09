@@ -81,7 +81,9 @@ namespace Dwm {
     PolarWindow::PolarWindow()
         : _rotationDegrees(0.0), _senseFont(":fonts/FiraCode-Regular.ttf"),
           _tableFont(":fonts/FiraCode-Regular.ttf"),
-          _currentTime(true), _coreTemp(0.0), _cpuUtil(0.0), _outpps(0)
+          _currentTime(true), _coreTemp(0.0), _cpuUtil(0.0), _outpps(0),
+          _showQrcode(false),
+          _qrcode(qrcodegen::QrCode::encodeText("", qrcodegen::QrCode::Ecc::LOW))
     {
       setFillColor("#000000");
       // _tableFont.setPixelSize(16);
@@ -447,27 +449,34 @@ namespace Dwm {
     }
 
     //------------------------------------------------------------------------
-    static void DrawQRCode(QNanoPainter *p, float size)
+    //!  
+    //------------------------------------------------------------------------
+    void PolarWindow::SetQRCode(const std::string & s)
     {
       using qrcodegen::QrCode;
-      
-      const QrCode qr = QrCode::encodeText("https://www.mcplex.net",
-                                           QrCode::Ecc::LOW);
-      float  qrSize = size / 10;
-      float  cellSize = qrSize / (qr.getSize() + 2);
-      p->save();
-      p->translate(0, size - qrSize);
-      p->beginPath();
-      for (int y = -1; y < qr.getSize() + 1; ++y) {
-        for (int x = -1; x < qr.getSize() + 1; ++x) {
-          if (! qr.getModule(x, y)) {
-            p->rect((x+1) * cellSize, (y+1) * cellSize, cellSize, cellSize);
+      _qrcode = QrCode::encodeText(s.c_str(), QrCode::Ecc::LOW);
+    }
+    
+    //------------------------------------------------------------------------
+    void PolarWindow::DrawQRCode(QNanoPainter *p, float size)
+    {
+      if (_showQrcode && (_qrcode.getSize() > 0)) {
+        float  qrSize = size / 8;
+        float  cellSize = qrSize / (_qrcode.getSize() + 2);
+        p->save();
+        p->translate(0, size - qrSize);
+        p->beginPath();
+        for (int y = -1; y < _qrcode.getSize() + 1; ++y) {
+          for (int x = -1; x < _qrcode.getSize() + 1; ++x) {
+            if (! _qrcode.getModule(x, y)) {
+              p->rect((x+1) * cellSize, (y+1) * cellSize, cellSize, cellSize);
+            }
           }
         }
+        p->setFillStyle("#FFFFFF");
+        p->fill();
+        p->restore();
       }
-      p->setFillStyle("#FFFFFF");
-      p->fill();
-      p->restore();
       return;
     }
 
@@ -1062,7 +1071,15 @@ namespace Dwm {
     //------------------------------------------------------------------------
     void PolarWindow::UpdateInterfaces(const std::map<std::string,LocalInterface> & intfs)
     {
+      using qrcodegen::QrCode;
       _intfs = intfs;
+      for (const auto & intf : _intfs) {
+        if (intf.second.IsRunning()) {
+          std::string  qrUrl = "https://" + (std::string)intf.second.Addr();
+          _qrcode = QrCode::encodeText(qrUrl.c_str(), QrCode::Ecc::LOW);
+          break;
+        }
+      }
       return;
     }
     
@@ -1071,6 +1088,9 @@ namespace Dwm {
     {
       if (Qt::Key_Q == ev->key()) {
         exit(0);
+      }
+      else if (Qt::Key_I == ev->key()) {
+        _showQrcode = (! _showQrcode);
       }
       return;
     }

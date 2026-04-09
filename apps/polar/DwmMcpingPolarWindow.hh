@@ -55,6 +55,7 @@
 
 #include "qnanowindow.h"
 #include "qnanopainter.h"
+#include "qrcodegen.hh"
 
 namespace Dwm {
 
@@ -120,6 +121,8 @@ namespace Dwm {
       float                                 _cpuUtil;
       uint64_t                              _outpps;
       std::map<std::string,LocalInterface>  _intfs;
+      bool                                  _showQrcode;
+      qrcodegen::QrCode                     _qrcode;
       
       void DrawClockTickMarks(QNanoPainter *p, float size,
                               const QPointF & center);
@@ -148,6 +151,8 @@ namespace Dwm {
       void UpdateCoreTemp();
       void UpdateCPUUtil();
       void UpdateOutPPS(uint64_t outpps);
+      void SetQRCode(const std::string & s);
+      void DrawQRCode(QNanoPainter *p, float size);
     };
     
   }  // namespace Mcping
