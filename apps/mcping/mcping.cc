@@ -1,7 +1,5 @@
 //===========================================================================
-// @(#) $DwmPath$
-//===========================================================================
-//  Copyright (c) Daniel W. McRobb 2024
+//  Copyright (c) Daniel W. McRobb 2024, 2026
 //  All rights reserved.
 //
 //  Redistribution and use in source and binary forms, with or without
@@ -53,6 +51,7 @@ extern "C" {
 }
 
 #include "DwmSignal.hh"
+#include "DwmMcpingArpScanner.hh"
 #include "DwmMcpingHostPingers.hh"
 #include "DwmMcpingHostsWindow.hh"
 
@@ -105,6 +104,28 @@ static bool UserInput()
 //----------------------------------------------------------------------------
 int main(int argc, char *argv[])
 {
+  std::string  scanIntf;
+  extern int   optind;
+  int          optChar;
+  while ((optChar = getopt(argc, argv, "s:")) != -1) {
+    switch (optChar) {
+      case 's':
+        scanIntf = optarg;
+        break;
+      default:
+        break;
+    }
+  }
+  
+  if (! scanIntf.empty()) {
+    Dwm::Mcping::ArpScanner  arpScanner;
+    Dwm::Mcping::Config      config;
+    if (arpScanner.Scan(scanIntf, config)) {
+      std::cout << config;
+    }
+    return 0;
+  }
+
   std::vector<std::string>  hosts;
   for (int arg = 1; arg < argc; ++arg) {
     hosts.push_back(argv[arg]);
