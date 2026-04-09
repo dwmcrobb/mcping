@@ -44,6 +44,7 @@
 
 #include "DwmPortability.hh"
 #include "DwmMcpingPolarWindow.hh"
+#include "qrcodegen.hh"
 
 #if __has_include(<format>)
 #  include <format>
@@ -444,7 +445,32 @@ namespace Dwm {
       p->setLineCap(QNanoPainter::CAP_BUTT);
       p->restore();
     }
-    
+
+    //------------------------------------------------------------------------
+    static void DrawQRCode(QNanoPainter *p, float size)
+    {
+      using qrcodegen::QrCode;
+      
+      const QrCode qr = QrCode::encodeText("https://www.mcplex.net",
+                                           QrCode::Ecc::LOW);
+      float  qrSize = size / 10;
+      float  cellSize = qrSize / (qr.getSize() + 2);
+      p->save();
+      p->translate(0, size - qrSize);
+      p->beginPath();
+      for (int y = -1; y < qr.getSize() + 1; ++y) {
+        for (int x = -1; x < qr.getSize() + 1; ++x) {
+          if (! qr.getModule(x, y)) {
+            p->rect((x+1) * cellSize, (y+1) * cellSize, cellSize, cellSize);
+          }
+        }
+      }
+      p->setFillStyle("#FFFFFF");
+      p->fill();
+      p->restore();
+      return;
+    }
+
     //------------------------------------------------------------------------
     void PolarWindow::DrawClock(QNanoPainter *p, float size,
                                 const QPointF & center)
@@ -478,7 +504,7 @@ namespace Dwm {
       DrawMinuteHand(p, size, center, tm);
       DrawHourHand(p, size, center, tm);
       DrawSecondHand(p, size, center, tm);
-      _binaryClock.paint(p, size, tm);
+      // _binaryClock.paint(p, size, tm);
 
       _senseFont.setPixelSize(size / 37.5);
       p->setFont(_senseFont);
@@ -488,6 +514,8 @@ namespace Dwm {
 #ifdef __linux__
       DrawCoreTemp(p, size);
 #endif
+      DrawQRCode(p, size);
+      
       return;
     }
 
