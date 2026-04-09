@@ -268,13 +268,26 @@ namespace Dwm {
       float  pRadius = width / 10.32;
       float  mRadius = lineWidth;
       float  nRadius = (pRadius * 4.5) / 5;
-      float  pStemLen = 3.323 * pRadius;
-        
+      // float  pStemLen = 3.323 * pRadius;
+      float  pStemLen = 3.0 * pRadius;
+      float  gStemLen = pStemLen - nRadius;
+      
       p->save();
       p->translate(xpos + lineWidth / 2,
                    ypos + (1.5 * lineWidth) - (lineWidth / 2) - (pStemLen - pRadius));
       p->setLineWidth(lineWidth);
-      p->setStrokeStyle(QNanoColor(255,155,0,255));
+
+      // p->setStrokeStyle(QNanoColor(255,155,0,255));
+      static float  gx = 0;
+      static float  gy = -pRadius;
+      QNanoRadialGradient  gradient(gx, gy, pRadius * 1.5);
+      gradient.setStartColor(QNanoColor(224,255,224,255));
+      gradient.setEndColor(QNanoColor(0,128,0,255));
+      gx += width / 40;
+      if (gx > (width * 2)) {
+        gx = 0;
+      }
+      p->setStrokeStyle(gradient);
       p->setLineCap(QNanoPainter::CAP_ROUND);
 
       p->beginPath();
@@ -339,7 +352,7 @@ namespace Dwm {
       y = -pRadius;
       p->moveTo(x, y);
       p->arc(x - pRadius, y, pRadius, 0, 2* M_PI, QNanoPainter::WINDING_CW);
-      y += (pStemLen * 2.0) / 3;
+      y += gStemLen;
       p->lineTo(x, y);
       p->arc(x - nRadius, y, nRadius, 0, M_PI, QNanoPainter::WINDING_CW);
       
@@ -450,7 +463,7 @@ namespace Dwm {
 
 #if 1
       // DrawDwm(p, 0, (size/12) * .516696481811, size/12);
-      DrawMcping(p, size * .8, (size / 10) * .516696481811, size/10);
+      DrawMcping(p, size * .8, (size / 12) * .516696481811, size/12);
 #endif 
       p->setLineWidth(4);
       DrawClockTickMarks(p, size, center);
