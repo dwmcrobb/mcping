@@ -83,7 +83,9 @@ namespace Dwm {
           _tableFont(":fonts/FiraCode-Regular.ttf"),
           _currentTime(true), _coreTemp(0.0), _cpuUtil(0.0), _outpps(0),
           _showQrcode(false),
-          _qrcode(qrcodegen::QrCode::encodeText("", qrcodegen::QrCode::Ecc::LOW))
+          _qrcode(qrcodegen::QrCode::encodeText("", qrcodegen::QrCode::Ecc::LOW)),
+          _sampleWidth(0), _scatterOffset(0), _scatterIncr(1),
+          _lastPingStatsTime(true)
     {
       setFillColor("#000000");
       // _tableFont.setPixelSize(16);
@@ -449,8 +451,6 @@ namespace Dwm {
     }
 
     //------------------------------------------------------------------------
-    //!  
-    //------------------------------------------------------------------------
     void PolarWindow::SetQRCode(const std::string & s)
     {
       using qrcodegen::QrCode;
@@ -462,14 +462,14 @@ namespace Dwm {
     {
       if (_showQrcode && (_qrcode.getSize() > 0)) {
         float  qrSize = size / 8;
-        float  cellSize = qrSize / (_qrcode.getSize() + 2);
+        int    cellSize = (qrSize / (_qrcode.getSize() + 4));
         p->save();
         p->translate(0, size - qrSize);
         p->beginPath();
-        for (int y = -1; y < _qrcode.getSize() + 1; ++y) {
-          for (int x = -1; x < _qrcode.getSize() + 1; ++x) {
+        for (int y = -2; y < _qrcode.getSize() + 2; ++y) {
+          for (int x = -2; x < _qrcode.getSize() + 2; ++x) {
             if (! _qrcode.getModule(x, y)) {
-              p->rect((x+1) * cellSize, (y+1) * cellSize, cellSize, cellSize);
+              p->rect((x+2) * cellSize, (y+2) * cellSize, cellSize, cellSize);
             }
           }
         }
@@ -827,21 +827,31 @@ namespace Dwm {
                                       QNanoColor(128,128,255,160),
                                       QNanoColor(0,255,160,160));
       p->setFillStyle(scatterGrad);
-      int  sampleWidth = barWidth;
-      int  sampleX = (origin.x() + histoWidth - sampleWidth);
+      _sampleWidth = barWidth;
+      // _sampleWidth = 20;
+      static int  offsetCounter = 0;
+      int         sampleX = (origin.x() + histoWidth - _sampleWidth);
       p->beginPath();
       auto  sit = _rttSamples.rbegin();
       for ( ; sit != _rttSamples.rend(); ++sit) {
-        if (sampleX < origin.x()) {
+        float  drawWidth = _sampleWidth - 4;
+        if (((sampleX - 4) - _scatterOffset) < (origin.x() - _sampleWidth)) {
           break;
+        }
+        float  sampleOffset = 0;
+        if (((sampleX - 4) - _scatterOffset) < origin.x()) {
+          drawWidth -= (origin.x() - (sampleX - _scatterOffset)) + 8;
+          sampleOffset = (_sampleWidth - drawWidth) - 4;
         }
         for (const auto & rttSample : *sit) {
           float  sampleY = (origin.y() + _histoHeight);
           sampleY -= toLogScale(rttSample / 1000.0, _histoHeight, .25);
-          p->rect(sampleX - 4, sampleY, sampleWidth - 4, 2);
+          p->rect(((sampleX - 4) - _scatterOffset) + sampleOffset,
+                  sampleY, drawWidth, 2);
         }
-        sampleX -= sampleWidth;
+        sampleX -= _sampleWidth;
       }
+      _scatterOffset += _scatterIncr;
       p->fill();
       if (sit != _rttSamples.rend()) {
         _rttSamples.pop_front();
@@ -860,6 +870,9 @@ namespace Dwm {
                   (origin.y() + _histoHeight) - toLogScale(10,_histoHeight,.25));
       p->fillText("100", origin.x() + histoWidth + 4,
                   (origin.y() + _histoHeight) - toLogScale(100,_histoHeight,.25));
+      p->fillText(FMT::format("incr {:5.5g}", _scatterIncr).c_str(),
+                  origin.x() + histoWidth / 2, origin.y() + 20);
+                                
       return;
     }
 

@@ -72,8 +72,14 @@ namespace Dwm {
 
       void paint(QNanoPainter *p) override;
 
+      //----------------------------------------------------------------------
+      //!  
+      //----------------------------------------------------------------------
       void Update(uint64_t outpps, const std::vector<PingStats> & pingStats)
       {
+        static  bool gotData = false;
+        static  float  prevOffset = _scatterOffset;
+        
         _data = pingStats;
         std::vector<uint32_t>  newSamples;
         for (const auto & pingStat : _data) {
@@ -83,7 +89,19 @@ namespace Dwm {
         }
         if (! newSamples.empty()) {
           _rttSamples.push_back(newSamples);
+          if (gotData) {
+            if (_sampleWidth > 0) {
+              float  moved = _scatterOffset - prevOffset;
+              _scatterIncr *= _sampleWidth / moved;
+            }
+            _scatterOffset -= _sampleWidth;
+            if (_scatterOffset > 0) {
+              _scatterOffset -= 1.0;
+            }
+            prevOffset = _scatterOffset;
+          }
         }
+        gotData = true;
         UpdateCoreTemp();
         UpdateCPUUtil();
         UpdateOutPPS(outpps);
@@ -123,6 +141,10 @@ namespace Dwm {
       std::map<std::string,LocalInterface>  _intfs;
       bool                                  _showQrcode;
       qrcodegen::QrCode                     _qrcode;
+      float                                 _sampleWidth;
+      TimeValue64                           _lastPingStatsTime;
+      float                                 _scatterOffset;
+      float                                 _scatterIncr;
       
       void DrawClockTickMarks(QNanoPainter *p, float size,
                               const QPointF & center);
