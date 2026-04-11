@@ -231,6 +231,11 @@ namespace Dwm {
     void HostPingers::RunSend()
     {
       auto  nextSendTime = std::chrono::steady_clock::now();
+
+#if (defined(__FreeBSD__) || defined(__linux__))
+      pthread_setname_np(_sendThread.native_handle(), "IcmpSend");
+#endif
+
       while (_shouldRun) {
         _sendRunning = true;
         auto  roundStart = nextSendTime;
@@ -257,7 +262,11 @@ namespace Dwm {
       IcmpTimestamp       ts;
       size_t              len;
       ip::icmp::endpoint  sender;
-      
+
+#if (defined(__FreeBSD__) || defined(__linux__))
+      pthread_setname_np(_recvThread.native_handle(), "IcmpRecv");
+#endif
+
       while (_shouldRun) {
         _recvRunning = true;
         while (_shouldRun && SocketReadable()) {

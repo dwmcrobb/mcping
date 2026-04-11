@@ -849,8 +849,8 @@ namespace Dwm {
           if (rttSample != 0xFFFFFFFF) {
             float  sampleY = (origin.y() + _histoHeight);
             sampleY -= toLogScale(rttSample / 1000.0, _histoHeight, .25);
-            p->rect(((sampleX - 4) - _scatterOffset) + sampleOffset,
-                    sampleY, drawWidth, 2);
+            float  x = ((sampleX - 4) - _scatterOffset) + sampleOffset;
+            p->rect(x, sampleY, drawWidth, 2);
           }
           else {
             ++droppedPackets;
