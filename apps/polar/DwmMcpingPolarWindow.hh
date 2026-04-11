@@ -83,9 +83,9 @@ namespace Dwm {
         _data = pingStats;
         std::vector<uint32_t>  newSamples;
         for (const auto & pingStat : _data) {
-          if (pingStat.last.RttUsecs() != 0xFFFFFFFF) {
+          // if (pingStat.last.RttUsecs() != 0xFFFFFFFF) {
             newSamples.push_back(pingStat.last.RttUsecs());
-          }
+          // }
         }
         if (! newSamples.empty()) {
           _rttSamples.push_back(newSamples);

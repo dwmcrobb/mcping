@@ -822,13 +822,14 @@ namespace Dwm {
       binX += barWidth;
 
       //  scatter
+      std::vector<std::pair<float,float>>   samplePktLoss;
+      
       QNanoLinearGradient scatterGrad(origin.x(), origin.y() - (_histoHeight * .2),
                                       origin.x(), origin.y() + _histoHeight,
                                       QNanoColor(128,128,255,160),
                                       QNanoColor(0,255,160,160));
       p->setFillStyle(scatterGrad);
       _sampleWidth = barWidth;
-      // _sampleWidth = 20;
       static int  offsetCounter = 0;
       int         sampleX = (origin.x() + histoWidth - _sampleWidth);
       p->beginPath();
@@ -843,18 +844,41 @@ namespace Dwm {
           drawWidth -= (origin.x() - (sampleX - _scatterOffset)) + 8;
           sampleOffset = (_sampleWidth - drawWidth) - 4;
         }
+        uint32_t  droppedPackets = 0;
         for (const auto & rttSample : *sit) {
-          float  sampleY = (origin.y() + _histoHeight);
-          sampleY -= toLogScale(rttSample / 1000.0, _histoHeight, .25);
-          p->rect(((sampleX - 4) - _scatterOffset) + sampleOffset,
-                  sampleY, drawWidth, 2);
+          if (rttSample != 0xFFFFFFFF) {
+            float  sampleY = (origin.y() + _histoHeight);
+            sampleY -= toLogScale(rttSample / 1000.0, _histoHeight, .25);
+            p->rect(((sampleX - 4) - _scatterOffset) + sampleOffset,
+                    sampleY, drawWidth, 2);
+          }
+          else {
+            ++droppedPackets;
+          }
         }
+        samplePktLoss.push_back({((sampleX - 4) -_scatterOffset) + sampleOffset,
+                                 ((float)droppedPackets * 100.0) / sit->size()});
         sampleX -= _sampleWidth;
       }
       _scatterOffset += _scatterIncr;
       p->fill();
+
+      p->setFillStyle("#FF0000");
+      p->beginPath();
+      for (const auto & pktLoss : samplePktLoss) {
+        float  sampleY = (origin.y() + _histoHeight);
+        sampleY -= toLogScale(pktLoss.second, _histoHeight, .25);
+        if (pktLoss.first <= origin.x()) {
+          p->rect(origin.x(), sampleY, _sampleWidth - (origin.x() - pktLoss.first) - 4, 2);
+        }
+        else {
+          p->rect(pktLoss.first, sampleY, _sampleWidth - 4, 2);
+        }
+      }
+      p->fill();
       if (sit != _rttSamples.rend()) {
         _rttSamples.pop_front();
+        samplePktLoss.clear();
       }
 
       p->setFillStyle("#000000");

@@ -48,6 +48,7 @@ extern "C" {
 #include <vector>
 
 #include <QGuiApplication>
+#include <QScreen>
 #include <QTimer>
 
 #include "DwmLocalInterfaces.hh"
@@ -149,9 +150,10 @@ int main(int argc, char *argv[])
   g_polarWindow->resize(3840, 1600);
   g_polarWindow->setCursor(QCursor(Qt::BlankCursor));
   g_polarWindow->show();
-#if 0
+#if 1
   ofstream  dbstream("debug.txt");
-  dbstream << g_polarWindow->width() << 'x' << g_polarWindow->height() << '\n';
+  dbstream << g_polarWindow->width() << 'x' << g_polarWindow->height()
+           << ' ' << app.primaryScreen()->refreshRate() << '\n';
   dbstream.close();
 #endif
   QTimer  dataTimer;
