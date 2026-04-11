@@ -41,6 +41,7 @@
 #define _DWMMCPINGPOLARWINDOW_HH_
 
 #include <ctime>
+#include <fstream>
 #include <vector>
 
 #include <QKeyEvent>
@@ -57,6 +58,8 @@
 #include "qnanopainter.h"
 #include "qrcodegen.hh"
 
+extern std::ofstream  g_debugstream;
+    
 namespace Dwm {
 
   namespace Mcping {
@@ -89,14 +92,24 @@ namespace Dwm {
         }
         if (! newSamples.empty()) {
           _rttSamples.push_back(newSamples);
+          if (_rttSamples.size() > 31) {
+            _rttSamples.pop_front();
+          }
+          g_debugstream << "_rttSamples.size(): " << _rttSamples.size()
+                        << '\n' << std::flush;
           if (gotData) {
             if (_sampleWidth > 0) {
               float  moved = _scatterOffset - prevOffset;
-              _scatterIncr *= _sampleWidth / moved;
+              if (moved != 0) {
+                _scatterIncr *= _sampleWidth / moved;
+              }
             }
             _scatterOffset -= _sampleWidth;
-            if (_scatterOffset > 0) {
-              _scatterOffset -= 1.0;
+            if (_scatterOffset > _sampleWidth) {
+              _scatterOffset -= _sampleWidth;
+            }
+            else if (_scatterOffset < -_sampleWidth) {
+              _scatterOffset += _sampleWidth;
             }
             prevOffset = _scatterOffset;
           }

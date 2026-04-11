@@ -57,6 +57,8 @@ extern "C" {
 
 using namespace std;
 
+std::ofstream  g_debugstream;
+
 static Dwm::Mcping::PolarWindow  *g_polarWindow = nullptr;
 static Dwm::Mcping::HostPingers  *g_hostPingers = nullptr;
 
@@ -143,7 +145,8 @@ int main(int argc, char *argv[])
   g_hostPingers = &hostPingers;
 
   hostPingers.Start();
-
+  setreuid(getuid(), getuid());
+  
   g_polarWindow = new Dwm::Mcping::PolarWindow();
 
   // g_polarWindow->resize(1920, 1080);
@@ -151,10 +154,10 @@ int main(int argc, char *argv[])
   g_polarWindow->setCursor(QCursor(Qt::BlankCursor));
   g_polarWindow->show();
 #if 1
-  ofstream  dbstream("debug.txt");
-  dbstream << g_polarWindow->width() << 'x' << g_polarWindow->height()
-           << ' ' << app.primaryScreen()->refreshRate() << '\n';
-  dbstream.close();
+  g_debugstream.open("debug.txt");
+  g_debugstream << g_polarWindow->width() << 'x' << g_polarWindow->height()
+                << ' ' << app.primaryScreen()->refreshRate() << '\n'
+                << std::flush;
 #endif
   QTimer  dataTimer;
   dataTimer.setTimerType(Qt::PreciseTimer);

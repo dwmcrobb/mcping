@@ -60,6 +60,8 @@ namespace FMT = fmt;
 #  endif
 #endif
 
+extern std::ofstream  g_debugstream;
+
 namespace Dwm {
 
   namespace Mcping {
@@ -95,6 +97,12 @@ namespace Dwm {
     //------------------------------------------------------------------------
     void PolarWindow::paint(QNanoPainter *p)
     {
+      static  float prevWidth = 0;
+      if (prevWidth != width()) {
+        g_debugstream << "prevWidth: " << prevWidth;
+        prevWidth = width();
+        g_debugstream << " width(): " << prevWidth << '\n' << std::flush;
+      }
       float  size = std::min(width(), height());
       QPointF  center(height() / 2, height() / 2);
 
@@ -542,11 +550,14 @@ namespace Dwm {
       p->setLineWidth((size * .01) + 4);
       p->setLineCap(QNanoPainter::CAP_ROUND);
 
-      p->beginPath();
-      p->arc(size / 2, size / 2, (size * .485) + 2,
-             (M_PI / 2) - (_cpuUtil / 100.0) * (M_PI / 2),
-             (M_PI	/ 2) - (M_PI / 180.0),
-             QNanoPainter::WINDING_CW);
+      float  cpuAngle = (_cpuUtil / 100.0) * (M_PI / 2);
+      if (cpuAngle > (M_PI / 180.0)) {
+        p->beginPath();
+        p->arc(size / 2, size / 2, (size * .485) + 2,
+               (M_PI / 2) - cpuAngle, 
+               (M_PI	/ 2) - (M_PI / 180.0),
+               QNanoPainter::WINDING_CW);
+      }
       p->stroke();
       p->setLineWidth(2);
 
@@ -869,7 +880,8 @@ namespace Dwm {
         float  sampleY = (origin.y() + _histoHeight);
         sampleY -= toLogScale(pktLoss.second, _histoHeight, .25);
         if (pktLoss.first <= origin.x()) {
-          p->rect(origin.x(), sampleY, _sampleWidth - (origin.x() - pktLoss.first) - 4, 2);
+          float w = _sampleWidth - ((origin.x() - (sampleX - _scatterOffset)) + 8);
+          p->rect(origin.x(), sampleY, w, 2);
         }
         else {
           p->rect(pktLoss.first, sampleY, _sampleWidth - 4, 2);
@@ -894,7 +906,8 @@ namespace Dwm {
                   (origin.y() + _histoHeight) - toLogScale(10,_histoHeight,.25));
       p->fillText("100", origin.x() + histoWidth + 4,
                   (origin.y() + _histoHeight) - toLogScale(100,_histoHeight,.25));
-      p->fillText(FMT::format("incr {:5.5g}", _scatterIncr).c_str(),
+      p->fillText(FMT::format("incr {:5.5g} scatterOffset {:5.5g}",
+                              _scatterIncr, _scatterOffset).c_str(),
                   origin.x() + histoWidth / 2, origin.y() + 20);
                                 
       return;
@@ -1016,6 +1029,9 @@ namespace Dwm {
         
         p->setFont(font3);
         float  boxWidth = M_PI / (1.25 * _data.size());
+        if (boxWidth > M_PI / 12) {
+          boxWidth = M_PI / 12;
+        }
         p->setTextBaseline(QNanoPainter::BASELINE_BOTTOM);
         p->setTextAlign(QNanoPainter::ALIGN_LEFT);
         for (const auto & node : _data) {
