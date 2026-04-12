@@ -58,7 +58,7 @@ namespace Dwm {
     {
     public:
       ScatterPlot()
-          : _setsToKeep(32), _data()
+          : _setsToKeep(64), _data()
       {}
       
       void draw(QNanoPainter * p, float origX, float origY,
