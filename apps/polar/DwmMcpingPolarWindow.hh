@@ -53,6 +53,7 @@
 #include "DwmMcpingHistogramData.hh"
 #include "DwmMcpingBinaryClock.hh"
 #include "DwmMcpingLowPassFilter.hh"
+#include "DwmMcpingScatterPlot.hh"
 
 #include "qnanowindow.h"
 #include "qnanopainter.h"
@@ -91,6 +92,8 @@ namespace Dwm {
           // }
         }
         if (! newSamples.empty()) {
+          _scatterPlot.AddData(newSamples);
+          
           _rttSamples.push_back(newSamples);
           if (_rttSamples.size() > 31) {
             _rttSamples.pop_front();
@@ -158,6 +161,7 @@ namespace Dwm {
       TimeValue64                           _lastPingStatsTime;
       float                                 _scatterOffset;
       float                                 _scatterIncr;
+      ScatterPlot                           _scatterPlot;
       
       void DrawClockTickMarks(QNanoPainter *p, float size,
                               const QPointF & center);

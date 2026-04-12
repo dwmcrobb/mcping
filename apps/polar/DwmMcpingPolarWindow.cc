@@ -87,7 +87,7 @@ namespace Dwm {
           _showQrcode(false),
           _qrcode(qrcodegen::QrCode::encodeText("", qrcodegen::QrCode::Ecc::LOW)),
           _sampleWidth(0), _scatterOffset(0), _scatterIncr(1),
-          _lastPingStatsTime(true)
+          _lastPingStatsTime(true), _scatterPlot()
     {
       setFillColor("#000000");
       // _tableFont.setPixelSize(16);
@@ -832,6 +832,7 @@ namespace Dwm {
       }
       binX += barWidth;
 
+#if 0
       //  scatter
       std::vector<std::pair<float,float>>   samplePktLoss;
       
@@ -892,9 +893,11 @@ namespace Dwm {
         _rttSamples.pop_front();
         samplePktLoss.clear();
       }
+#endif
+      _scatterPlot.draw(p, origin.x(), origin.y(), _histoHeight, histoWidth);
 
       p->setFillStyle("#000000");
-      p->fillRect(origin.x() + histoWidth, origin.y(), 50, _histoHeight);
+      p->fillRect(origin.x() + histoWidth, origin.y(), 100, _histoHeight);
       p->setTextAlign(QNanoPainter::ALIGN_LEFT);
       p->setTextBaseline(QNanoPainter::BASELINE_MIDDLE);
       p->setFillStyle(QNanoColor(0,192,255,192));
@@ -906,10 +909,11 @@ namespace Dwm {
                   (origin.y() + _histoHeight) - toLogScale(10,_histoHeight,.25));
       p->fillText("100", origin.x() + histoWidth + 4,
                   (origin.y() + _histoHeight) - toLogScale(100,_histoHeight,.25));
+#if 0
       p->fillText(FMT::format("incr {:5.5g} scatterOffset {:5.5g}",
                               _scatterIncr, _scatterOffset).c_str(),
                   origin.x() + histoWidth / 2, origin.y() + 20);
-                                
+#endif                           
       return;
     }
 
