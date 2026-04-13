@@ -144,7 +144,7 @@ namespace Dwm {
     {
       IcmpTimestamp  now(true);
       for (auto it = _sent.begin(); it != _sent.end(); ) {
-        if ((now - it->SendTime()).Secs() >= 5) {
+        if ((now - it->SendTime()).Secs() >= 3) {
           RttDatum  datum(it->SendTime(), 0xFFFFFFFF);
           _rttData.AddDatum(datum);
           it = _sent.erase(it);
