@@ -86,8 +86,7 @@ namespace Dwm {
           _currentTime(true), _coreTemp(0.0), _cpuUtil(0.0), _outpps(0),
           _showQrcode(false),
           _qrcode(qrcodegen::QrCode::encodeText("", qrcodegen::QrCode::Ecc::LOW)),
-          _sampleWidth(0), _scatterOffset(0), _scatterIncr(1),
-          _lastPingStatsTime(true), _scatterPlot()
+          _scatterPlot()
     {
       setFillColor("#000000");
       // _tableFont.setPixelSize(16);
@@ -776,11 +775,13 @@ namespace Dwm {
       uint32_t  barWidth = histoWidth / histoData.size();
       QPointF   origin(height(), (height() * 7) / 10);
       _histoHeight = height() - (origin.y() + 38);
-      
+
       p->moveTo(origin);
       p->setFillStyle("#000000");
       p->fillRect(origin.x(), origin.y(), (width() - (height() + 20)),
                   _histoHeight);
+      _scatterPlot.draw(p, origin.x(), origin.y(), _histoHeight, histoWidth);
+      
       QNanoColor  barStrokeColor(0,255,0,255);
       p->setStrokeStyle(barStrokeColor);
       QNanoColor  barFillColor(0,192,0,128);
@@ -832,70 +833,8 @@ namespace Dwm {
       }
       binX += barWidth;
 
-#if 0
-      //  scatter
-      std::vector<std::pair<float,float>>   samplePktLoss;
-      
-      QNanoLinearGradient scatterGrad(origin.x(), origin.y() - (_histoHeight * .2),
-                                      origin.x(), origin.y() + _histoHeight,
-                                      QNanoColor(128,128,255,160),
-                                      QNanoColor(0,255,160,160));
-      p->setFillStyle(scatterGrad);
-      _sampleWidth = barWidth;
-      static int  offsetCounter = 0;
-      int         sampleX = (origin.x() + histoWidth - _sampleWidth);
-      p->beginPath();
-      auto  sit = _rttSamples.rbegin();
-      for ( ; sit != _rttSamples.rend(); ++sit) {
-        float  drawWidth = _sampleWidth - 4;
-        if (((sampleX - 4) - _scatterOffset) < (origin.x() - _sampleWidth)) {
-          break;
-        }
-        float  sampleOffset = 0;
-        if (((sampleX - 4) - _scatterOffset) < origin.x()) {
-          drawWidth -= (origin.x() - (sampleX - _scatterOffset)) + 8;
-          sampleOffset = (_sampleWidth - drawWidth) - 4;
-        }
-        uint32_t  droppedPackets = 0;
-        for (const auto & rttSample : *sit) {
-          if (rttSample != 0xFFFFFFFF) {
-            float  sampleY = (origin.y() + _histoHeight);
-            sampleY -= toLogScale(rttSample / 1000.0, _histoHeight, .25);
-            float  x = ((sampleX - 4) - _scatterOffset) + sampleOffset;
-            p->rect(x, sampleY, drawWidth, 2);
-          }
-          else {
-            ++droppedPackets;
-          }
-        }
-        samplePktLoss.push_back({((sampleX - 4) -_scatterOffset) + sampleOffset,
-                                 ((float)droppedPackets * 100.0) / sit->size()});
-        sampleX -= _sampleWidth;
-      }
-      _scatterOffset += _scatterIncr;
-      p->fill();
-
-      p->setFillStyle("#FF0000");
-      p->beginPath();
-      for (const auto & pktLoss : samplePktLoss) {
-        float  sampleY = (origin.y() + _histoHeight);
-        sampleY -= toLogScale(pktLoss.second, _histoHeight, .25);
-        if (pktLoss.first <= origin.x()) {
-          float w = _sampleWidth - ((origin.x() - (sampleX - _scatterOffset)) + 8);
-          p->rect(origin.x(), sampleY, w, 2);
-        }
-        else {
-          p->rect(pktLoss.first, sampleY, _sampleWidth - 4, 2);
-        }
-      }
-      p->fill();
-      if (sit != _rttSamples.rend()) {
-        _rttSamples.pop_front();
-        samplePktLoss.clear();
-      }
-#endif
-      _scatterPlot.draw(p, origin.x(), origin.y(), _histoHeight, histoWidth);
-
+      // _scatterPlot.draw(p, origin.x(), origin.y(), _histoHeight, histoWidth);
+            
       p->setFillStyle("#000000");
       p->fillRect(origin.x() + histoWidth, origin.y(), 100, _histoHeight);
       p->setTextAlign(QNanoPainter::ALIGN_LEFT);

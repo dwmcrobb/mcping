@@ -81,43 +81,16 @@ namespace Dwm {
       //----------------------------------------------------------------------
       void Update(uint64_t outpps, const std::vector<PingStats> & pingStats)
       {
-        static  bool gotData = false;
-        static  float  prevOffset = _scatterOffset;
-        
         _data = pingStats;
+        double  pktLoss = 0;
         std::vector<uint32_t>  newSamples;
         for (const auto & pingStat : _data) {
-          // if (pingStat.last.RttUsecs() != 0xFFFFFFFF) {
-            newSamples.push_back(pingStat.last.RttUsecs());
-          // }
+          pktLoss += pingStat.pktLoss;
+          newSamples.push_back(pingStat.last.RttUsecs());
         }
         if (! newSamples.empty()) {
-          _scatterPlot.AddData(newSamples);
-          
-          _rttSamples.push_back(newSamples);
-          if (_rttSamples.size() > 31) {
-            _rttSamples.pop_front();
-          }
-          g_debugstream << "_rttSamples.size(): " << _rttSamples.size()
-                        << '\n' << std::flush;
-          if (gotData) {
-            if (_sampleWidth > 0) {
-              float  moved = _scatterOffset - prevOffset;
-              if (moved != 0) {
-                _scatterIncr *= _sampleWidth / moved;
-              }
-            }
-            _scatterOffset -= _sampleWidth;
-            if (_scatterOffset > _sampleWidth) {
-              _scatterOffset -= _sampleWidth;
-            }
-            else if (_scatterOffset < -_sampleWidth) {
-              _scatterOffset += _sampleWidth;
-            }
-            prevOffset = _scatterOffset;
-          }
+          _scatterPlot.AddData(pktLoss / _data.size(), newSamples);
         }
-        gotData = true;
         UpdateCoreTemp();
         UpdateCPUUtil();
         UpdateOutPPS(outpps);
@@ -157,10 +130,6 @@ namespace Dwm {
       std::map<std::string,LocalInterface>  _intfs;
       bool                                  _showQrcode;
       qrcodegen::QrCode                     _qrcode;
-      float                                 _sampleWidth;
-      TimeValue64                           _lastPingStatsTime;
-      float                                 _scatterOffset;
-      float                                 _scatterIncr;
       ScatterPlot                           _scatterPlot;
       
       void DrawClockTickMarks(QNanoPainter *p, float size,

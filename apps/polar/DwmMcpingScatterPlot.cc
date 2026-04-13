@@ -63,19 +63,30 @@ namespace Dwm {
   namespace Mcping {
 
     //------------------------------------------------------------------------
-    void ScatterPlot::AddData(std::vector<uint32_t> & rttData)
+    void ScatterPlot::AddData(double pktLoss, std::vector<uint32_t> & rttData)
     {
-      std::pair<float,std::vector<float>>  newData;
-      uint32_t  dropped = 0;
+      std::pair<float,std::array<float,5>>  newData{0,{0,0,0,0,0}};
+      std::vector<uint32_t>  replies;
       for (const auto & rtt : rttData) {
-        if (rtt == 0xFFFFFFFF) {
-          ++dropped;
-        }
-        else {
-          newData.second.push_back(rtt / 1000.0);
+        if (rtt != 0xFFFFFFFF) {
+          replies.push_back(rtt);
         }
       }
-      newData.first = (dropped * 100.0) / rttData.size();
+      
+      newData.first = pktLoss;
+
+      auto  rttPercentile = [&] (auto & r, int percentile)
+      { auto pos = r.begin() + ((percentile * r.size()) / 100);
+        std::nth_element(r.begin(), pos, r.end());
+        return *pos;
+      };
+      if (replies.size() > 1) {
+        newData.second[4] = rttPercentile(replies, 95) / 1000.0;
+        newData.second[3] = rttPercentile(replies, 75) / 1000.0;
+        newData.second[2] = rttPercentile(replies, 50) / 1000.0;
+        newData.second[1] = rttPercentile(replies, 25) / 1000.0;
+        newData.second[0] = *(std::min_element(replies.begin(), replies.end())) / 1000.0;
+      }
       _data.emplace_back(std::move(newData));
       if (_data.size() > _setsToKeep) {
         _data.pop_front();
@@ -103,72 +114,70 @@ namespace Dwm {
       g_debugstream << "ScatterPlot::draw() origX: " << origX
                     << " origY: " << origY << " height: " << height
                     << " width: " << width << '\n' << std::flush;
-#endif 
+#endif
       p->save();
-#if 0
-      QNanoLinearGradient scatterGrad(origX, origY - (height * .2),
-                                      origX, origY + height,
-                                      QNanoColor(128,128,255,160),
-                                      QNanoColor(0,255,160,160));
-#else
       p->translate(origX, origY);
       QNanoLinearGradient scatterGrad(0, (height * .8),
                                       0, 0,
                                       QNanoColor(128,128,255,160),
                                       QNanoColor(0,255,160,160));
-#endif
-      // p->setFillStyle(scatterGrad);
       p->setFillStyle(QNanoColor(0,128,255,192));
       p->setStrokeStyle(QNanoColor(0,128,255,255));
       p->beginPath();
-      float  x = width;
       float  columnIncr = width / _setsToKeep;
-      float  boxWidth = (columnIncr * 2) / 3;
+      if (columnIncr < 16) {
+        columnIncr = 16;
+        _setsToKeep = width / 16;
+      }
+      else {
+        _setsToKeep = 96;
+        columnIncr = width / _setsToKeep;
+      }
+      
+      float  boxWidth = columnIncr / 2;
+      float  x = width - columnIncr;
+
       for (auto rtts = _data.rbegin(); rtts != _data.rend(); ++rtts) {
-#if 0
-        for (const auto & rtt : rtts->second) {
-          float  y = ToLogScale(rtt, height) * .25;
-          p->rect(x, height - y, boxWidth, 2);
-        }
-#else
-        auto  rttPercentile = [&] (int percentile)
-        { auto pos = rtts->second.begin() + ((percentile * rtts->second.size()) / 100);
-          std::nth_element(rtts->second.begin(), pos, rtts->second.end());
-          return ToLogScale(*pos, height) * .25;
-        };
-          
-        float  wickTop = rttPercentile(95);
-        float  boxTop = rttPercentile(75);
-        float  boxBottom = rttPercentile(25);
-        float  wickBottom = *(std::min_element(rtts->second.begin(), rtts->second.end()));
-        wickBottom = ToLogScale(wickBottom, height) * .25;
-#if 0
-        if (_data.rbegin() == rtts) {
-          p->fillText(FMT::format("wickBottom: {:5.5g}", wickBottom).c_str(), width / 2, height * .1);
-        }
-#endif
+        float  wickTop = ToLogScale(rtts->second[4], height) * .25;
+        float  boxTop = ToLogScale(rtts->second[3], height) * .25;
+        float  boxBottom = ToLogScale(rtts->second[1], height) * .25;
+        float  wickBottom = ToLogScale(rtts->second[0], height) * .25;
         p->rect(x, height - boxTop, boxWidth, boxTop - boxBottom);
         p->moveTo(x + boxWidth / 2, height - boxTop);
         p->lineTo(x + boxWidth / 2, height - wickTop);
         p->moveTo(x + boxWidth / 2, height - boxBottom);
         p->lineTo(x + boxWidth / 2, height - wickBottom);
-#endif
         x -= columnIncr;
       }
       p->fill();
       p->stroke();
       
       p->beginPath();
+      p->setStrokeStyle("#00FF00");
+      p->setLineWidth(2);
+      x = width - columnIncr;
+      for (auto rtts = _data.rbegin(); rtts != _data.rend(); ++rtts) {
+        float  y = ToLogScale(rtts->second[2], height) * .25;
+        p->moveTo(x, height - y);
+        p->lineTo(x + boxWidth, height - y);
+        x -= columnIncr;
+      }
+      p->stroke();
+
+      p->beginPath();
       p->setFillStyle("#FF0000");
-      x = width;
-      for (auto rtts = _data.crbegin(); rtts != _data.crend(); ++rtts) {
+      p->setStrokeStyle("#FF0000");
+      p->setLineWidth(2);
+      x = width - columnIncr;
+      for (auto rtts = _data.rbegin(); rtts != _data.rend(); ++rtts) {
         if (rtts->first > 0.01) {
           float  y = ToLogScale(rtts->first, height) * .25;
-          p->rect(x, height - y, boxWidth, 2);
+          p->circle(x + boxWidth / 2, height - y, boxWidth / 2);
         }
         x -= columnIncr;
       }
       p->fill();
+      p->stroke();
       
       p->restore();
       return;

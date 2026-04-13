@@ -40,6 +40,7 @@
 #ifndef _DWMMCPINGSCATTERPLOT_HH_
 #define _DWMMCPINGSCATTERPLOT_HH_
 
+#include <array>
 #include <cstdint>
 #include <deque>
 #include <utility>
@@ -58,16 +59,16 @@ namespace Dwm {
     {
     public:
       ScatterPlot()
-          : _setsToKeep(64), _data()
+          : _setsToKeep(96), _data()
       {}
       
       void draw(QNanoPainter * p, float origX, float origY,
                 float height, float width);
-      void AddData(std::vector<uint32_t> & rttData);
+      void AddData(double pktLoss, std::vector<uint32_t> & rttData);
       
     private:
-      uint32_t                                         _setsToKeep;
-      std::deque<std::pair<float,std::vector<float>>>  _data;
+      uint32_t                                          _setsToKeep;
+      std::deque<std::pair<float,std::array<float,5>>>  _data;
     };
     
   }  // namespace Mcping
