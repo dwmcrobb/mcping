@@ -8,3 +8,4 @@ moc_qnanowindow.cpp
 polar
 polar.app/**
 polar.pro
+qrc_polar.cpp
