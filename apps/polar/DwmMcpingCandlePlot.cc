@@ -32,7 +32,7 @@
 //===========================================================================
 
 //---------------------------------------------------------------------------
-//!  @file DwmMcpingScatterPlot.cc
+//!  @file DwmMcpingCandlePlot.cc
 //!  @author Daniel W. McRobb
 //!  @brief NOT YET DOCUMENTED
 //---------------------------------------------------------------------------
@@ -40,7 +40,7 @@
 #include <cmath>
 #include <fstream>
 
-#include "DwmMcpingScatterPlot.hh"
+#include "DwmMcpingCandlePlot.hh"
 
 #if __has_include(<format>)
 #  include <format>
@@ -63,7 +63,7 @@ namespace Dwm {
   namespace Mcping {
 
     //------------------------------------------------------------------------
-    void ScatterPlot::AddData(double pktLoss, std::vector<uint32_t> & rttData)
+    void CandlePlot::AddData(double pktLoss, std::vector<uint32_t> & rttData)
     {
       std::pair<float,std::array<float,5>>  newData{0,{0,0,0,0,0}};
       std::vector<uint32_t>  replies;
@@ -107,20 +107,16 @@ namespace Dwm {
     }
     
     //------------------------------------------------------------------------
-    void ScatterPlot::draw(QNanoPainter * p, float origX, float origY,
-                           float height, float width)
+    void CandlePlot::drawCandles(QNanoPainter * p, float origX, float origY,
+                                 float height, float width)
     {
 #if 0
-      g_debugstream << "ScatterPlot::draw() origX: " << origX
+      g_debugstream << "CandlePlot::draw() origX: " << origX
                     << " origY: " << origY << " height: " << height
                     << " width: " << width << '\n' << std::flush;
 #endif
       p->save();
       p->translate(origX, origY);
-      QNanoLinearGradient scatterGrad(0, (height * .8),
-                                      0, 0,
-                                      QNanoColor(128,128,255,160),
-                                      QNanoColor(0,255,160,160));
       p->setFillStyle(QNanoColor(0,128,255,192));
       p->setStrokeStyle(QNanoColor(0,128,255,255));
       p->beginPath();
@@ -163,7 +159,23 @@ namespace Dwm {
         x -= columnIncr;
       }
       p->stroke();
+      p->restore();
+      return;
+    }
 
+    //------------------------------------------------------------------------
+    void CandlePlot::drawPktLoss(QNanoPainter * p, float origX, float origY,
+                          float height, float width)
+    {
+      float  columnIncr = width / _setsToKeep;
+      if (columnIncr < 12) {
+         columnIncr = 12;
+      }
+      float  boxWidth = columnIncr / 2;
+      float  x = width - columnIncr;
+
+      p->save();
+      p->translate(origX, origY);
       p->beginPath();
       p->setFillStyle("#FF0000");
       p->setStrokeStyle("#FF0000");

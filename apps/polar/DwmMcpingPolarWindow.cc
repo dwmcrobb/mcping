@@ -88,7 +88,7 @@ namespace Dwm {
           _currentTime(true), _coreTemp(0.0), _cpuUtil(0.0), _outpps(0),
           _showQrcode(false),
           _qrcode(qrcodegen::QrCode::encodeText("", qrcodegen::QrCode::Ecc::LOW)),
-          _scatterPlot()
+          _candlePlot()
     {
       setFillColor("#000000");
       // _tableFont.setPixelSize(16);
@@ -787,7 +787,7 @@ namespace Dwm {
       p->setFillStyle("#000000");
       p->fillRect(origin.x(), origin.y(), (width() - (height() + 20)),
                   _histoHeight);
-      _scatterPlot.draw(p, origin.x(), origin.y(), _histoHeight, histoWidth);
+      _candlePlot.drawCandles(p, origin.x(), origin.y(), _histoHeight, histoWidth);
       
       QNanoColor  barStrokeColor(0,255,0,255);
       p->setStrokeStyle(barStrokeColor);
@@ -840,6 +840,8 @@ namespace Dwm {
       }
       binX += barWidth;
 
+      _candlePlot.drawPktLoss(p, origin.x(), origin.y(), _histoHeight, histoWidth);
+      
       p->setFillStyle("#000000");
       p->fillRect(origin.x() + histoWidth, origin.y(), 100, _histoHeight);
       p->setTextAlign(QNanoPainter::ALIGN_LEFT);
@@ -853,11 +855,6 @@ namespace Dwm {
                   (origin.y() + _histoHeight) - toLogScale(10,_histoHeight,.25));
       p->fillText("100", origin.x() + histoWidth + 4,
                   (origin.y() + _histoHeight) - toLogScale(100,_histoHeight,.25));
-#if 0
-      p->fillText(FMT::format("incr {:5.5g} scatterOffset {:5.5g}",
-                              _scatterIncr, _scatterOffset).c_str(),
-                  origin.x() + histoWidth / 2, origin.y() + 20);
-#endif                           
       return;
     }
 

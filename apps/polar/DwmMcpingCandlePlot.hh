@@ -32,13 +32,13 @@
 //===========================================================================
 
 //---------------------------------------------------------------------------
-//!  @file DwmMcpingScatterPlot.hh
+//!  @file DwmMcpingCandlePlot.hh
 //!  @author Daniel W. McRobb
 //!  @brief NOT YET DOCUMENTED
 //---------------------------------------------------------------------------
 
-#ifndef _DWMMCPINGSCATTERPLOT_HH_
-#define _DWMMCPINGSCATTERPLOT_HH_
+#ifndef _DWMMCPINGCANDLEPLOT_HH_
+#define _DWMMCPINGCANDLEPLOT_HH_
 
 #include <array>
 #include <cstdint>
@@ -55,15 +55,17 @@ namespace Dwm {
     //------------------------------------------------------------------------
     //!  
     //------------------------------------------------------------------------
-    class ScatterPlot
+    class CandlePlot
     {
     public:
-      ScatterPlot()
+      CandlePlot()
           : _setsToKeep(96), _data()
       {}
       
-      void draw(QNanoPainter * p, float origX, float origY,
-                float height, float width);
+      void drawCandles(QNanoPainter * p, float origX, float origY,
+                       float height, float width);
+      void drawPktLoss(QNanoPainter * p, float origX, float origY,
+                       float height, float width);
       void AddData(double pktLoss, std::vector<uint32_t> & rttData);
       
     private:
@@ -75,4 +77,4 @@ namespace Dwm {
 
 }  // namespace Dwm
 
-#endif  // _DWMMCPINGSCATTERPLOT_HH_
+#endif  // _DWMMCPINGCANDLEPLOT_HH_

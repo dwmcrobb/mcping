@@ -53,7 +53,7 @@
 #include "DwmMcpingHistogramData.hh"
 #include "DwmMcpingBinaryClock.hh"
 #include "DwmMcpingLowPassFilter.hh"
-#include "DwmMcpingScatterPlot.hh"
+#include "DwmMcpingCandlePlot.hh"
 
 #include "qnanowindow.h"
 #include "qnanopainter.h"
@@ -89,7 +89,7 @@ namespace Dwm {
           newSamples.push_back(pingStat.last.RttUsecs());
         }
         if (! newSamples.empty()) {
-          _scatterPlot.AddData(pktLoss / _data.size(), newSamples);
+          _candlePlot.AddData(pktLoss / _data.size(), newSamples);
         }
         UpdateCoreTemp();
         UpdateCPUUtil();
@@ -130,7 +130,7 @@ namespace Dwm {
       std::map<std::string,LocalInterface>  _intfs;
       bool                                  _showQrcode;
       qrcodegen::QrCode                     _qrcode;
-      ScatterPlot                           _scatterPlot;
+      CandlePlot                            _candlePlot;
       
       void DrawClockTickMarks(QNanoPainter *p, float size,
                               const QPointF & center);
