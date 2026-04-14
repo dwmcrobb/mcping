@@ -149,8 +149,8 @@ int main(int argc, char *argv[])
   
   g_polarWindow = new Dwm::Mcping::PolarWindow();
 
-  // g_polarWindow->resize(1920, 1080);
-  g_polarWindow->resize(3840, 1600);
+  g_polarWindow->resize(1920, 1080);
+  // g_polarWindow->resize(3840, 1600);
   g_polarWindow->setCursor(QCursor(Qt::BlankCursor));
   g_polarWindow->show();
 #if 1

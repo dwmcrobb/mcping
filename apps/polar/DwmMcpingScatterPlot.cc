@@ -125,19 +125,16 @@ namespace Dwm {
       p->setStrokeStyle(QNanoColor(0,128,255,255));
       p->beginPath();
       float  columnIncr = width / _setsToKeep;
-      if (columnIncr < 16) {
-        columnIncr = 16;
-        _setsToKeep = width / 16;
+      if (columnIncr < 12) {
+         columnIncr = 12;
       }
-      else {
-        _setsToKeep = 96;
-        columnIncr = width / _setsToKeep;
-      }
-      
       float  boxWidth = columnIncr / 2;
       float  x = width - columnIncr;
 
       for (auto rtts = _data.rbegin(); rtts != _data.rend(); ++rtts) {
+        if (x < -columnIncr) {
+          break;
+        }
         float  wickTop = ToLogScale(rtts->second[4], height) * .25;
         float  boxTop = ToLogScale(rtts->second[3], height) * .25;
         float  boxBottom = ToLogScale(rtts->second[1], height) * .25;
@@ -157,6 +154,9 @@ namespace Dwm {
       p->setLineWidth(2);
       x = width - columnIncr;
       for (auto rtts = _data.rbegin(); rtts != _data.rend(); ++rtts) {
+        if (x < -columnIncr) {
+          break;
+        }
         float  y = ToLogScale(rtts->second[2], height) * .25;
         p->moveTo(x, height - y);
         p->lineTo(x + boxWidth, height - y);
@@ -170,6 +170,9 @@ namespace Dwm {
       p->setLineWidth(2);
       x = width - columnIncr;
       for (auto rtts = _data.rbegin(); rtts != _data.rend(); ++rtts) {
+        if (x < -columnIncr) {
+          break;
+        }
         if (rtts->first > 0.01) {
           float  y = ToLogScale(rtts->first, height) * .25;
           p->circle(x + boxWidth / 2, height - y, boxWidth / 2);
