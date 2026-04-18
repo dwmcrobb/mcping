@@ -73,6 +73,10 @@ namespace Dwm {
     static const std::string  sg_dayOfWeek[7] = {
       "Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"
     };
+    static const std::string  sg_month[12] = {
+      "Jan", "Feb", "Mar", "Apr", "May", "Jun",
+      "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"
+    };
     
     //------------------------------------------------------------------------
     static float toLogScale(float value, float size, float fraction = 0.12)
@@ -512,6 +516,7 @@ namespace Dwm {
       int    fontSize = size / 20;
       float  offset = fontSize / 2.0;
       QNanoFont font(_senseFont);
+      // QNanoFont font(QNanoFont::DEFAULT_FONT_NORMAL);
       font.setPixelSize(fontSize);
       p->setFont(font);
       std::string  timestr =
@@ -529,7 +534,7 @@ namespace Dwm {
       font.setPixelSize(fontSize * .75);
       p->setFont(font);
       std::string  datestr =
-        FMT::format("{:2d}/{:02d}", tm.tm_mon + 1, tm.tm_mday);
+        FMT::format("{} {:02d}", sg_month[tm.tm_mon % 12], tm.tm_mday);
       p->save();
       p->translate(size / 2, size / 2);
       p->rotate(-0.29 * M_PI);
