@@ -564,56 +564,10 @@ namespace Dwm {
       struct tm  tm;
       localtime_r(&now, &tm);
       p->setFillStyle("#60FF60");
-#if 0
-      int  fontSize = size / 20;
-      QNanoFont font(_senseFont);
-      font.setPixelSize(fontSize);
-      p->setFont(font);
-      std::string  timestr =
-        FMT::format("{:2d}:{:02d}:{:02d}", tm.tm_hour, tm.tm_min, tm.tm_sec);
-      
-      p->save();
-      p->translate(size / 2, size / 2);
-      p->rotate(-0.31 * M_PI);
-      for (int i = 0; i < timestr.size(); ++i) {
-        p->fillText(QString(timestr[i]), 0, (-size / 2) - (fontSize / 2.0));
-        p->rotate(M_PI / 60);
-      }
-      p->restore();
-
-      font.setPixelSize(fontSize * .75);
-      p->setFont(font);
-      std::string  datestr =
-        FMT::format("{:2d}/{:02d}", tm.tm_mon + 1, tm.tm_mday);
-      p->save();
-      p->translate(size / 2, size / 2);
-      p->rotate(-0.29 * M_PI);
-      for (int i = 0; i < datestr.size(); ++i) {
-        p->fillText(QString(datestr[i]), 0, (-size / 2) - (fontSize * 1.5));
-        p->rotate(M_PI / 60);
-      }
-      p->restore();
-
-      fontSize *= .75;
-      font.setPixelSize(fontSize * .75);
-      p->setFont(font);
-      std::string  daystr = sg_dayOfWeek[tm.tm_wday % 7];
-      p->save();
-      p->translate(size / 2, size / 2);
-      p->rotate(-0.29 * M_PI);
-      for (int i = 0; i < daystr.size(); ++i) {
-        p->fillText(QString(daystr[i]), 0, (-size / 2) - (fontSize * 2.5));
-        p->rotate(M_PI / 60);
-      }
-      p->restore();
-#else
       DrawDateTimeText(p, size, center, tm);
-#endif
       
-#if 1
       DrawDwm(p, size * .85, size, size/12);
       DrawMcping(p, size * .8, (size / 12) * .516696481811, size/12);
-#endif 
       p->setLineWidth(4);
       DrawClockTickMarks(p, size, center);
       DrawMinuteHand(p, size, center, tm);
@@ -1043,7 +997,23 @@ namespace Dwm {
       else {
         p->setFillStyle("#B0FFB0");
       }
-      p->fillText(pingData.host.c_str(), labelX, -2);
+
+      float textAngle = angleRad;
+      if (textAngle > (2 * M_PI)) {
+        textAngle -= (2 * M_PI);
+      }
+      
+      if ((textAngle > M_PI_2) && (textAngle < (M_PI + M_PI_2))) {
+        p->save();
+        p->translate(labelX, -2);
+        p->rotate(M_PI);
+        p->setTextAlign(QNanoPainter::QNanoPainter::ALIGN_RIGHT);
+        p->fillText(pingData.host.c_str(), 0, 0);
+        p->restore();
+      }
+      else {
+        p->fillText(pingData.host.c_str(), labelX, -2);
+      }
 
       return;
     }
