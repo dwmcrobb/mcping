@@ -935,6 +935,15 @@ namespace Dwm {
                                   float boxWidth, const PingStats & pingData,
                                   float angleRad)
     {
+      float normalizedAngle = angleRad;
+      if (normalizedAngle > (2 * M_PI)) {
+        normalizedAngle -= (2 * M_PI);
+      }
+      bool  flipped = false;
+      if ((normalizedAngle > M_PI_2) && (normalizedAngle < (M_PI + M_PI_2))) {
+        flipped = true;
+      }
+
       float  percentile75 = toLogScale(pingData.rttStats[3] / 1000.0, size);
       float  percentile25 = toLogScale(pingData.rttStats[1] / 1000.0, size);
 
@@ -962,12 +971,24 @@ namespace Dwm {
           p->setFillStyle("#008020");
         }
         p->beginPath();
-        p->arc(0, 0, toLogScale(pingData.rttStats[0] / 1000.0, size),
-               -boxWidth / 1.9, 0, QNanoPainter::WINDING_CW);
+        if (flipped) {
+          p->arc(0, 0, toLogScale(pingData.rttStats[0] / 1000.0, size),
+                 boxWidth / 1.9, 0, QNanoPainter::WINDING_CCW);
+        }
+        else {
+          p->arc(0, 0, toLogScale(pingData.rttStats[0] / 1000.0, size),
+                 -boxWidth / 1.9, 0, QNanoPainter::WINDING_CW);
+        }
         p->moveTo(toLogScale(pingData.rttStats[0] / 1000.0, size), 0);
         p->lineTo(toLogScale(pingData.rttStats[4] / 1000.0, size), 0);
-        p->arc(0, 0, toLogScale(pingData.rttStats[4] / 1000.0, size),
-               0, boxWidth / 1.9, QNanoPainter::WINDING_CW);
+        if (flipped) {
+          p->arc(0, 0, toLogScale(pingData.rttStats[4] / 1000.0, size),
+                 0, -boxWidth / 1.9, QNanoPainter::WINDING_CCW);
+        }
+        else {
+          p->arc(0, 0, toLogScale(pingData.rttStats[4] / 1000.0, size),
+                 0, boxWidth / 1.9, QNanoPainter::WINDING_CW);
+        }
         p->stroke();
         
         p->beginPath();
@@ -998,14 +1019,9 @@ namespace Dwm {
         p->setFillStyle("#B0FFB0");
       }
 
-      float textAngle = angleRad;
-      if (textAngle > (2 * M_PI)) {
-        textAngle -= (2 * M_PI);
-      }
-      
-      if ((textAngle > M_PI_2) && (textAngle < (M_PI + M_PI_2))) {
+      if (flipped) {
         p->save();
-        p->translate(labelX, -2);
+        p->translate(labelX, 2);
         p->rotate(M_PI);
         p->setTextAlign(QNanoPainter::QNanoPainter::ALIGN_RIGHT);
         p->fillText(pingData.host.c_str(), 0, 0);
