@@ -208,14 +208,19 @@ namespace Dwm {
       p->setLineWidth(1);
       float  minDeg = (tms.tm_min * 6) + (tms.tm_sec * 0.1) - 90;
       float  minRad = (minDeg * M_PI) / 180.0;
+
+      p->save();
+      p->translate(center.x(), center.y());
+      p->rotate(minRad);
       p->beginPath();
-      p->arc(center.x(), center.y(), size * .48,
-             minRad - M_PI/180, minRad + M_PI/180);
-      p->arc(center.x(), center.y(), toLogScale(0.02, size),
-             minRad + M_PI_2, minRad - M_PI_2, QNanoPainter::WINDING_CW);
+      p->arc((size * .47) - 2, 0, size * .01, -M_PI_2, M_PI_2);
+      p->arc(0, 0, toLogScale(0.02, size),
+             M_PI_2, -M_PI_2, QNanoPainter::WINDING_CW);
       p->closePath();
       p->fill();
       p->stroke();
+      p->restore();
+      
       return;
     }
     
@@ -238,7 +243,7 @@ namespace Dwm {
       p->translate(center.x(), center.y());
       p->rotate(hourRad);
       p->beginPath();
-      p->arc(toLogScale(3.0, size), 0, size / 100, - M_PI_2, M_PI_2);
+      p->arc(toLogScale(2.0, size), 0, size / 100, - M_PI_2, M_PI_2);
       p->arc(0, 0, toLogScale(0.02, size), M_PI_2, -M_PI_2);
       p->closePath();
       p->fill();
