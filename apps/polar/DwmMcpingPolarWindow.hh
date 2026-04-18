@@ -134,6 +134,9 @@ namespace Dwm {
       
       void DrawClockTickMarks(QNanoPainter *p, float size,
                               const QPointF & center);
+      void DrawDateTimeText(QNanoPainter *p, float size,
+                            const QPointF & center,
+                            const struct tm & tm);
       void DrawHourHand(QNanoPainter *p, float size, const QPointF & center,
                         const struct tm & tms);
       void DrawMinuteHand(QNanoPainter *p, float size, const QPointF & center,

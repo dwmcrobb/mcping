@@ -70,7 +70,10 @@ namespace Dwm {
     static const QNanoColor  g_green160(0,255,0,160);
     static const QNanoColor  g_redColor(255,0,0);
     static const QNanoColor  g_red160(255,0,0,160);
-
+    static const std::string  sg_dayOfWeek[7] = {
+      "Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"
+    };
+    
     //------------------------------------------------------------------------
     static float toLogScale(float value, float size, float fraction = 0.12)
     {
@@ -502,6 +505,58 @@ namespace Dwm {
     }
 
     //------------------------------------------------------------------------
+    void PolarWindow::DrawDateTimeText(QNanoPainter *p, float size,
+                                       const QPointF & center,
+                                       const struct tm & tm)
+    {
+      int    fontSize = size / 20;
+      float  offset = fontSize / 2.0;
+      QNanoFont font(_senseFont);
+      font.setPixelSize(fontSize);
+      p->setFont(font);
+      std::string  timestr =
+        FMT::format("{:2d}:{:02d}:{:02d}", tm.tm_hour, tm.tm_min, tm.tm_sec);
+      p->save();
+      p->translate(size / 2, size / 2);
+      p->rotate(-0.31 * M_PI);
+      for (int i = 0; i < timestr.size(); ++i) {
+        p->fillText(QString(timestr[i]), 0, (-size / 2) - offset);
+        p->rotate(M_PI / 60);
+      }
+      offset += fontSize * 1.1;
+      p->restore();
+      
+      font.setPixelSize(fontSize * .75);
+      p->setFont(font);
+      std::string  datestr =
+        FMT::format("{:2d}/{:02d}", tm.tm_mon + 1, tm.tm_mday);
+      p->save();
+      p->translate(size / 2, size / 2);
+      p->rotate(-0.29 * M_PI);
+      for (int i = 0; i < datestr.size(); ++i) {
+        p->fillText(QString(datestr[i]), 0, (-size / 2) - offset);
+        p->rotate(M_PI / 64);
+      }
+      p->restore();
+      
+      offset += fontSize;
+      fontSize *= .75;
+      font.setPixelSize(fontSize * .75);
+      p->setFont(font);
+      std::string  daystr = sg_dayOfWeek[tm.tm_wday % 7];
+      p->save();
+      p->translate(size / 2, size / 2);
+      p->rotate(-0.27 * M_PI);
+      for (int i = 0; i < daystr.size(); ++i) {
+        p->fillText(QString(daystr[i]), 0, (-size / 2) - offset);
+        p->rotate(M_PI / 74);
+      }
+      p->restore();
+
+      return;
+    }
+    
+    //------------------------------------------------------------------------
     void PolarWindow::DrawClock(QNanoPainter *p, float size,
                                 const QPointF & center)
     {
@@ -509,6 +564,7 @@ namespace Dwm {
       struct tm  tm;
       localtime_r(&now, &tm);
       p->setFillStyle("#60FF60");
+#if 0
       int  fontSize = size / 20;
       QNanoFont font(_senseFont);
       font.setPixelSize(fontSize);
@@ -525,6 +581,35 @@ namespace Dwm {
       }
       p->restore();
 
+      font.setPixelSize(fontSize * .75);
+      p->setFont(font);
+      std::string  datestr =
+        FMT::format("{:2d}/{:02d}", tm.tm_mon + 1, tm.tm_mday);
+      p->save();
+      p->translate(size / 2, size / 2);
+      p->rotate(-0.29 * M_PI);
+      for (int i = 0; i < datestr.size(); ++i) {
+        p->fillText(QString(datestr[i]), 0, (-size / 2) - (fontSize * 1.5));
+        p->rotate(M_PI / 60);
+      }
+      p->restore();
+
+      fontSize *= .75;
+      font.setPixelSize(fontSize * .75);
+      p->setFont(font);
+      std::string  daystr = sg_dayOfWeek[tm.tm_wday % 7];
+      p->save();
+      p->translate(size / 2, size / 2);
+      p->rotate(-0.29 * M_PI);
+      for (int i = 0; i < daystr.size(); ++i) {
+        p->fillText(QString(daystr[i]), 0, (-size / 2) - (fontSize * 2.5));
+        p->rotate(M_PI / 60);
+      }
+      p->restore();
+#else
+      DrawDateTimeText(p, size, center, tm);
+#endif
+      
 #if 1
       DrawDwm(p, size * .85, size, size/12);
       DrawMcping(p, size * .8, (size / 12) * .516696481811, size/12);
@@ -538,7 +623,7 @@ namespace Dwm {
 
       _senseFont.setPixelSize(size / 37.5);
       p->setFont(_senseFont);
-      DrawCPUUtil(p, size, font);
+      DrawCPUUtil(p, size, _senseFont);
       DrawOutputPPS(p, size);
       DrawInterfaceStatus(p, size);
 #ifdef __linux__
