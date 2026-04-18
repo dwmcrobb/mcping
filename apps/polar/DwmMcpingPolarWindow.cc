@@ -523,9 +523,9 @@ namespace Dwm {
         p->fillText(QString(timestr[i]), 0, (-size / 2) - offset);
         p->rotate(M_PI / 60);
       }
-      offset += fontSize * 1.1;
       p->restore();
       
+      offset += fontSize;
       font.setPixelSize(fontSize * .75);
       p->setFont(font);
       std::string  datestr =
@@ -535,21 +535,21 @@ namespace Dwm {
       p->rotate(-0.29 * M_PI);
       for (int i = 0; i < datestr.size(); ++i) {
         p->fillText(QString(datestr[i]), 0, (-size / 2) - offset);
-        p->rotate(M_PI / 64);
+        p->rotate(M_PI / 75);
       }
       p->restore();
       
-      offset += fontSize;
+      offset += fontSize * .8;
       fontSize *= .75;
       font.setPixelSize(fontSize * .75);
       p->setFont(font);
       std::string  daystr = sg_dayOfWeek[tm.tm_wday % 7];
       p->save();
       p->translate(size / 2, size / 2);
-      p->rotate(-0.27 * M_PI);
+      p->rotate(-0.265 * M_PI);
       for (int i = 0; i < daystr.size(); ++i) {
         p->fillText(QString(daystr[i]), 0, (-size / 2) - offset);
-        p->rotate(M_PI / 74);
+        p->rotate(M_PI / 90);
       }
       p->restore();
 
