@@ -1018,7 +1018,7 @@ namespace Dwm {
       
       //  label
       if (highlight) {
-        p->setFillStyle("#80FFFF");
+        p->setFillStyle("#FFFFFF");
       }
       else {
         p->setFillStyle("#B0FFB0");
