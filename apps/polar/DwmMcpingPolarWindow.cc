@@ -126,7 +126,7 @@ namespace Dwm {
       p->beginPath();
       p->circle(center, size*0.48);
       p->setFillStyle(gradient1);
-      p->fill();
+      // p->fill();
       
       PaintRttGrid(p, size, center);
       // PaintPktLossGrid(p, size, center);
@@ -246,7 +246,7 @@ namespace Dwm {
       float  hourDeg = ((tms.tm_hour % 12) * 30.0) + (tms.tm_min * 0.5);
       hourDeg -= 90;
       float  hourRad = (hourDeg * M_PI) / 180.0;
-      p->setStrokeStyle("#00FFFF");
+      p->setStrokeStyle("#0090FF");
       p->setLineWidth(1);
 
       p->save();
@@ -754,31 +754,31 @@ namespace Dwm {
       }
       x += 4.0 * (2.0 / 3)  * fontSize;
       if (pingData.rttStats[0]) {
-        p->setFillStyle("#006000");
+        p->setFillStyle("#00A000");
         p->fillText(FMT::format("{:4.4g}", pingData.rttStats[0]/1000.0).c_str(),
                     x, y);
       }
       x += 4 * fontSize;
       if (pingData.rttStats[1]) {
-        p->setFillStyle("#00AF00");
+        p->setFillStyle("#00DF00");
         p->fillText(FMT::format("{:4.4g}", pingData.rttStats[1]/1000.0).c_str(),
                     x, y);
       }
       x += 4 * fontSize;
       if (pingData.rttStats[2]) {
-        p->setFillStyle("#00FF00");
+        p->setFillStyle("#B0FFB0");
         p->fillText(FMT::format("{:4.4g}", pingData.rttStats[2]/1000.0).c_str(),
                     x, y);
       }
       x += 4 * fontSize;
       if (pingData.rttStats[3]) {
-        p->setFillStyle("#00AF00");
+        p->setFillStyle("#00DF00");
         p->fillText(FMT::format("{:4.4g}", pingData.rttStats[3]/1000.0).c_str(),
                     x, y);
       }
       x += 4 * fontSize;
       if (pingData.rttStats[4]) {
-        p->setFillStyle("#006000");
+        p->setFillStyle("#00A000");
         p->fillText(FMT::format("{:4.4g}", pingData.rttStats[4]/1000.0).c_str(),
                     x, y);
       }
@@ -790,9 +790,15 @@ namespace Dwm {
     //------------------------------------------------------------------------
     void PolarWindow::DrawStatsTable(QNanoPainter *p)
     {
+      static const QNanoColor  bgColors[2] = {
+        QNanoColor(0,0,0,255),
+        QNanoColor(0,30,30,255)
+      };
+      
       static int     scrollOffset = 0;
       static size_t  rotateIndex = 0;
-
+      static uint8_t  bgIndex = 0;
+      
       QNanoFont  font(_tableFont);
       float      fontSize(height() / 64);
       font.setPixelSize(fontSize);
@@ -804,19 +810,27 @@ namespace Dwm {
       auto  dataCopy = _data;
       std::rotate(dataCopy.begin(), dataCopy.begin() + rotateIndex,
                   dataCopy.end());
-      for (size_t i = 0; i < dataCopy.size(); ++i) {
+      p->setTextBaseline(QNanoPainter::BASELINE_TOP);
+      p->setTextAlign(QNanoPainter::QNanoPainter::ALIGN_LEFT);
+      size_t  di = 0;
+      for ( ; di < dataCopy.size(); ++di) {
         if (y > (height() - _histoHeight)) {
           break;
         }
-        DrawStatsTableRow(p, x, y, fontSize, dataCopy[i]);
+        p->setFillStyle(bgColors[(bgIndex + di) & 0x01]);
+        p->fillRect(x, y-2, (50 * fontSize * 2.0) / 3, fontSize + 2);
+        DrawStatsTableRow(p, x, y, fontSize, dataCopy[di]);
         y += fontSize + 4;
       }
+      p->setFillStyle(bgColors[(bgIndex + di) & 0x01]);
+      p->fillRect(x, y-2, (50 * fontSize * 2.0) / 3, fontSize + 2);
       DrawStatsTableRow(p, x, y, fontSize, dataCopy[0]);
       
       ++scrollOffset;
       if (scrollOffset > fontSize + 4) {
         scrollOffset = 0;
         ++rotateIndex;
+        bgIndex = rotateIndex & 0xFF;
       }
       if (rotateIndex >= _data.size()) {
         rotateIndex = 0;
