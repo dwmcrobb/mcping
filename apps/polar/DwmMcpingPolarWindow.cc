@@ -792,7 +792,7 @@ namespace Dwm {
     {
       static const QNanoColor  bgColors[2] = {
         QNanoColor(0,0,0,255),
-        QNanoColor(0,30,30,255)
+        QNanoColor(0,60,60,192)
       };
       
       static int     scrollOffset = 0;
