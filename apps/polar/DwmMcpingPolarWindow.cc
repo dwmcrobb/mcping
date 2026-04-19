@@ -1022,7 +1022,7 @@ namespace Dwm {
       if (pingData.last.RttUsecs() < 0xFFFFFFFF) {
         float  lastX = toLogScale(pingData.last.RttUsecs() / 1000.0, size);
         p->beginPath();
-        p->circle(lastX, 0, 6);
+        p->circle(lastX, 0, size / 180.0);
         p->setFillStyle("#0080FF");
         p->fill();
       }
