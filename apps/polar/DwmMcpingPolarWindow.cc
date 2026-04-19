@@ -527,6 +527,7 @@ namespace Dwm {
       p->save();
       p->translate(size / 2, size / 2);
       p->rotate(-0.31 * M_PI);
+      p->setFillStyle("#A0FFA0");
       for (int i = 0; i < timestr.size(); ++i) {
         p->fillText(QString(timestr[i]), 0, (-size / 2) - offset);
         p->rotate(M_PI / 60);
@@ -541,6 +542,7 @@ namespace Dwm {
       p->save();
       p->translate(size / 2, size / 2);
       p->rotate(-0.29 * M_PI);
+      p->setFillStyle("#30FF30");
       for (int i = 0; i < datestr.size(); ++i) {
         p->fillText(QString(datestr[i]), 0, (-size / 2) - offset);
         p->rotate(M_PI / 75);
@@ -555,6 +557,7 @@ namespace Dwm {
       p->save();
       p->translate(size / 2, size / 2);
       p->rotate(-0.265 * M_PI);
+      p->setFillStyle("#30FF30");
       for (int i = 0; i < daystr.size(); ++i) {
         p->fillText(QString(daystr[i]), 0, (-size / 2) - offset);
         p->rotate(M_PI / 90);
