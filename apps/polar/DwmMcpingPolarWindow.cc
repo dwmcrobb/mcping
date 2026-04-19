@@ -1018,6 +1018,14 @@ namespace Dwm {
       else {
         labelX = toLogScale(10, size) + 4;
       }
+
+      if (pingData.last.RttUsecs() < 0xFFFFFFFF) {
+        float  lastX = toLogScale(pingData.last.RttUsecs() / 1000.0, size);
+        p->beginPath();
+        p->circle(lastX, 0, 6);
+        p->setFillStyle("#0080FF");
+        p->fill();
+      }
       
       //  label
       if (highlight) {
