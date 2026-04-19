@@ -77,6 +77,9 @@ namespace Dwm {
       "Jan", "Feb", "Mar", "Apr", "May", "Jun",
       "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"
     };
+
+    static QNanoFont  sg_fontFiraBold(":fonts/FiraCode-Bold.ttf");
+    static QNanoFont  sg_fontFiraRegular(":fonts/FiraCode-Regular.ttf");
     
     //------------------------------------------------------------------------
     static float toLogScale(float value, float size, float fraction = 0.12)
@@ -1018,9 +1021,11 @@ namespace Dwm {
       
       //  label
       if (highlight) {
+        p->setFont(sg_fontFiraBold);
         p->setFillStyle("#FFFFFF");
       }
       else {
+        p->setFont(sg_fontFiraRegular);
         p->setFillStyle("#B0FFB0");
       }
 
