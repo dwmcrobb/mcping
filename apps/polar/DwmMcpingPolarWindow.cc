@@ -246,11 +246,11 @@ namespace Dwm {
       p->setLineWidth(2);
       p->setStrokeStyle("#006000");
       p->setFillStyle("#006000");
+      p->beginPath();
       for (int i = 0; i < 4; ++i) {
-        p->beginPath();
         p->circle(center, size * (i+1) * .12);
-        p->stroke();
       }
+      p->stroke();
       QNanoFont font(QNanoFont::DEFAULT_FONT_BOLD);
       font.setPixelSize(20);
       p->setFont(font);
@@ -366,22 +366,27 @@ namespace Dwm {
                                          const QPointF & center)
     {
       p->save();
-      p->setStrokeStyle("#006060");
+      p->setStrokeStyle("#006000");
       p->translate(center.x(), center.y());
-      for (int i = 0; i < 360; i += 6) {
-        p->beginPath();
-        if ((i % 30) == 0) {
-          p->setLineWidth(8);
-          p->moveTo(toLogScale(70, size), 0);
-        }
-        else {
-          p->setLineWidth(2);
-          p->moveTo(toLogScale(80, size), 0);
-        }
+      p->setLineWidth(8);
+      p->beginPath();
+      for (int i = 0; i < 360; i += 30) {
+        p->moveTo(toLogScale(70, size), 0);
         p->lineTo(toLogScale(100, size), 0);
-        p->stroke();
+        p->rotate(M_PI / 6.0);
+      }
+      p->stroke();
+
+      p->setLineWidth(2);
+      p->beginPath();
+      for (int i = 0; i < 360; i += 6) {
+        if (i % 30) {
+          p->moveTo(toLogScale(80, size), 0);
+          p->lineTo(toLogScale(100, size), 0);
+        }
         p->rotate(M_PI / 30.0);
       }
+      p->stroke();
       p->restore();
       return;
     }
