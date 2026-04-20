@@ -172,6 +172,8 @@ namespace Dwm {
     {
       boost::asio::socket_base::receive_buffer_size rcvBufOption(65536);
       _sock.set_option(rcvBufOption);
+      boost::asio::socket_base::send_buffer_size sndBufOption(65536);
+      _sock.set_option(sndBufOption);
 
       boost::asio::socket_base::receive_low_watermark lowWaterOption(72);
       _sock.set_option(lowWaterOption);
