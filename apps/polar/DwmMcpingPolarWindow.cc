@@ -210,15 +210,15 @@ namespace Dwm {
 
       p->setFillStyle("#000000");
       p->fillRect(0, 0, width(), height());
-
+#if 0
       QNanoRadialGradient gradient1(center.x(), center.y(), size*0.5);
       gradient1.setStartColor("#002040");
       gradient1.setEndColor("#000000");
       p->beginPath();
       p->circle(center, size*0.48);
       p->setFillStyle(gradient1);
-      // p->fill();
-      
+      p->fill();
+#endif
       PaintRttGrid(p, size, center);
       // PaintPktLossGrid(p, size, center);
       if (! _data.empty()) {
@@ -232,7 +232,9 @@ namespace Dwm {
       Dilbert1  dilbert1;
       dilbert1.Draw(p, width() * 3 / 4, 0, width() / 4);
 #endif
+#if 0
       DrawDwm(p, width() * 3 / 4, (width() / 4) * .516696481811, width() / 4);
+#endif
       DrawNodes(p);
     }
     
@@ -754,41 +756,47 @@ namespace Dwm {
                                         float fontSize,
                                         const PingStats & pingData)
     {
-      p->setFillStyle("#B0FFB0");
+      static const QNanoColor  fillStyles[3] = {
+        QNanoColor(0xB0, 0xFF, 0xB0, 0xFF),
+        QNanoColor(0x00, 0xA0, 0x00, 0xFF),
+        QNanoColor(0x00, 0xDF, 0x00, 0xFF)
+      };
+      
+      p->setFillStyle(fillStyles[0]);
       p->fillText(FMT::format("{:16.16s}", pingData.host).c_str(), x, y);
       x += 17 * fontSize * (2.0 / 3);
       if (pingData.pktLoss > 0) {
-        p->setFillStyle("#FF0000");
+        p->setFillStyle(g_redColor);
         p->fillText(FMT::format("{:3d}", std::lround(pingData.pktLoss)).c_str(),
                     x, y);
       }
       x += 4.0 * (2.0 / 3)  * fontSize;
       if (pingData.rttStats[0]) {
-        p->setFillStyle("#00A000");
+        p->setFillStyle(fillStyles[1]);
         p->fillText(FMT::format("{:4.4g}", pingData.rttStats[0]/1000.0).c_str(),
                     x, y);
       }
       x += 4 * fontSize;
       if (pingData.rttStats[1]) {
-        p->setFillStyle("#00DF00");
+        p->setFillStyle(fillStyles[2]);
         p->fillText(FMT::format("{:4.4g}", pingData.rttStats[1]/1000.0).c_str(),
                     x, y);
       }
       x += 4 * fontSize;
       if (pingData.rttStats[2]) {
-        p->setFillStyle("#B0FFB0");
+        p->setFillStyle(fillStyles[0]);
         p->fillText(FMT::format("{:4.4g}", pingData.rttStats[2]/1000.0).c_str(),
                     x, y);
       }
       x += 4 * fontSize;
       if (pingData.rttStats[3]) {
-        p->setFillStyle("#00DF00");
+        p->setFillStyle(fillStyles[2]);
         p->fillText(FMT::format("{:4.4g}", pingData.rttStats[3]/1000.0).c_str(),
                     x, y);
       }
       x += 4 * fontSize;
       if (pingData.rttStats[4]) {
-        p->setFillStyle("#00A000");
+        p->setFillStyle(fillStyles[1]);
         p->fillText(FMT::format("{:4.4g}", pingData.rttStats[4]/1000.0).c_str(),
                     x, y);
       }
@@ -827,15 +835,19 @@ namespace Dwm {
         if (y > (height() - _histoHeight)) {
           break;
         }
+#if 0
         if ((bgIndex + di) & 0x01) {
           p->setFillStyle(bgColors[1]);
           p->fillRect(x, y-2, 57 * fontSize * .58, fontSize + 2);
         }
+#endif
         DrawStatsTableRow(p, x, y, fontSize, dataCopy[di]);
         y += fontSize + 4;
       }
+#if 0
       p->setFillStyle(bgColors[(bgIndex + di) & 0x01]);
       p->fillRect(x, y-2, 57 * fontSize * .58, fontSize + 2);
+#endif
       DrawStatsTableRow(p, x, y, fontSize, dataCopy[0]);
       
       ++scrollOffset;
@@ -889,45 +901,50 @@ namespace Dwm {
       p->setFont(barLabelFont);
 
       float  binX = 0;
-      auto  binit = histoData.cbegin();
-      auto  lastbin = histoData.cend();
-      --lastbin;
-      for ( ; binit != lastbin; ++binit) {
+      p->beginPath();
+      for (auto binit = histoData.cbegin(); binit != histoData.cend(); ++binit) {
         int  barHeight = (binit->second * _histoHeight) / maxValue;
         if (barHeight > 0) {
-          p->setFillStyle(barFillColor);
-          p->fillRect(origin.x() + binX,
-                      origin.y() + (_histoHeight - barHeight),
-                      barWidth, barHeight);
-          p->strokeRect(origin.x() + binX,
-                        origin.y() + (_histoHeight - barHeight),
-                        barWidth, barHeight);
+          p->rect(origin.x() + binX,
+                  origin.y() + (_histoHeight - barHeight),
+                  barWidth, barHeight);
         }
-        p->setFillStyle(barStrokeColor);
-        std::string  barLabel = FMT::format("{:g}", binit->first/1000.0);
-        if (binit->first/1000.0 < 1) {
-          barLabel = barLabel.substr(1);
-        }
+        binX += barWidth;
+      }
+      p->setFillStyle(barFillColor);
+      p->fill();
+      p->stroke();
+
+      p->setFillStyle(barStrokeColor);
+      binX = 0;
+      for (auto binit = histoData.cbegin(); binit != histoData.cend(); ++binit) {
         if ((binit->first == 100) || (binit->first == 1000) || (binit->first == 10000)
             || (binit->first == 100000)) {
+          std::string  barLabel = FMT::format("{:g}", binit->first/1000.0);
+          if (binit->first/1000.0 < 1) {
+            barLabel = barLabel.substr(1);
+          }
           p->fillText(barLabel.c_str(),
                       origin.x() + binX + barWidth,
                       origin.y() + _histoHeight + 3);
         }
         binX += barWidth;
       }
-      int  barHeight = (binit->second * _histoHeight) / maxValue;
-      if (barHeight > 0) {
-        p->setFillStyle(barFillColor);
-        p->fillRect(origin.x() + binX,
-                    origin.y() + (_histoHeight - barHeight),
-                    barWidth, barHeight);
-        p->strokeRect(origin.x() + binX,
-                      origin.y() + (_histoHeight - barHeight),
-                      barWidth, barHeight);
+      binX = 0;
+      p->setTextBaseline(QNanoPainter::BASELINE_BOTTOM);
+      // barLabelFont.setPixelSize(_histoHeight / 16);
+      barLabelFont.setPixelSize((barWidth / 4) / .58);
+      p->setFont(barLabelFont);
+      for (auto binit = histoData.cbegin(); binit != histoData.cend(); ++binit) {
+        int  barHeight = (binit->second * _histoHeight) / maxValue;
+        if (barHeight > 0) {
+          std::string  count = FMT::format("{:d}", binit->second);
+          p->fillText(count.c_str(), origin.x() + binX + barWidth/2,
+                      origin.y() + (_histoHeight - barHeight));
+        }
+        binX += barWidth;
       }
-      binX += barWidth;
-
+      
       _candlePlot.drawPktLoss(p, origin.x(), origin.y(), _histoHeight, histoWidth);
       
       p->setFillStyle("#000000");
