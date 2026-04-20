@@ -59,7 +59,7 @@ namespace Dwm {
     {
     public:
       CandlePlot()
-          : _setsToKeep(96), _data()
+          : _setsToKeep(100), _data()
       {}
       
       void drawCandles(QNanoPainter * p, float origX, float origY,
