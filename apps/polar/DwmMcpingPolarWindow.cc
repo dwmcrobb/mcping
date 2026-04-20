@@ -44,6 +44,7 @@
 
 #include "DwmPortability.hh"
 #include "DwmMcpingPolarWindow.hh"
+#include "DwmMcpingDilbert1.hh"
 #include "qrcodegen.hh"
 
 #if __has_include(<format>)
@@ -137,6 +138,9 @@ namespace Dwm {
         DrawStatsTable(p);
         DrawHistogram(p);
       }
+      Dilbert1  dilbert1;
+      dilbert1.Draw(p, width() * 3 / 4, 0, width() / 4);
+
       DrawNodes(p);
     }
     
@@ -817,13 +821,15 @@ namespace Dwm {
         if (y > (height() - _histoHeight)) {
           break;
         }
-        p->setFillStyle(bgColors[(bgIndex + di) & 0x01]);
-        p->fillRect(x, y-2, (50 * fontSize * 2.0) / 3, fontSize + 2);
+        if ((bgIndex + di) & 0x01) {
+          p->setFillStyle(bgColors[1]);
+          p->fillRect(x, y-2, 57 * fontSize * .58, fontSize + 2);
+        }
         DrawStatsTableRow(p, x, y, fontSize, dataCopy[di]);
         y += fontSize + 4;
       }
       p->setFillStyle(bgColors[(bgIndex + di) & 0x01]);
-      p->fillRect(x, y-2, (50 * fontSize * 2.0) / 3, fontSize + 2);
+      p->fillRect(x, y-2, 57 * fontSize * .58, fontSize + 2);
       DrawStatsTableRow(p, x, y, fontSize, dataCopy[0]);
       
       ++scrollOffset;
@@ -837,7 +843,7 @@ namespace Dwm {
       }
       p->setFillStyle("#000000");
       p->fillRect(x, 0, width() - x, fontSize);
-      p->fillRect(x, dataCopy.size() * (fontSize + 4) + 20,
+      p->fillRect(x, dataCopy.size() * (fontSize + 4),
                   width() - x, fontSize + 4);
       
       return;
