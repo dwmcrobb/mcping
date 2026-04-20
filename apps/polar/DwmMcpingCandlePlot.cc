@@ -186,8 +186,12 @@ namespace Dwm {
           break;
         }
         if (rtts->first > 0.01) {
+          float  radius = boxWidth / 2;
+          if (rtts->first < 0.5) {
+            radius /= 2;
+          }
           float  y = ToLogScale(rtts->first, height) * .25;
-          p->circle(x + boxWidth / 2, height - y, boxWidth / 2);
+          p->circle(x + boxWidth / 2, height - y, radius);
         }
         x -= columnIncr;
       }
