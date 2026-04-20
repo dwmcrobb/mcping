@@ -58,6 +58,8 @@ namespace FMT = fmt;
 
 extern std::ofstream  g_debugstream;
 
+static float  offset = 0.0;
+
 namespace Dwm {
 
   namespace Mcping {
@@ -91,6 +93,8 @@ namespace Dwm {
       if (_data.size() > _setsToKeep) {
         _data.pop_front();
       }
+      offset = 0.0;
+      
       return;
     }
 
@@ -125,8 +129,13 @@ namespace Dwm {
          columnIncr = 12;
       }
       float  boxWidth = columnIncr / 2;
-      float  x = width - columnIncr;
-
+      float  x = width - columnIncr - offset;
+      offset += columnIncr / 20;
+#if 0
+      if (offset > columnIncr) {
+        offset = 0.0;
+      }
+#endif 
       for (auto rtts = _data.rbegin(); rtts != _data.rend(); ++rtts) {
         if (x < -columnIncr) {
           break;
@@ -148,7 +157,7 @@ namespace Dwm {
       p->beginPath();
       p->setStrokeStyle("#00FF00");
       p->setLineWidth(2);
-      x = width - columnIncr;
+      x = width - columnIncr - offset;
       for (auto rtts = _data.rbegin(); rtts != _data.rend(); ++rtts) {
         if (x < -columnIncr) {
           break;
@@ -172,7 +181,7 @@ namespace Dwm {
          columnIncr = 12;
       }
       float  boxWidth = columnIncr / 2;
-      float  x = width - columnIncr;
+      float  x = width - columnIncr - offset;
 
       p->save();
       p->translate(origX, origY);
@@ -180,7 +189,7 @@ namespace Dwm {
       p->setFillStyle("#FF0000");
       p->setStrokeStyle("#FF0000");
       p->setLineWidth(2);
-      x = width - columnIncr;
+      // x = width - columnIncr - offset;
       for (auto rtts = _data.rbegin(); rtts != _data.rend(); ++rtts) {
         if (x < -columnIncr) {
           break;
