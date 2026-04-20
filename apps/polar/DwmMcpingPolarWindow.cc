@@ -107,6 +107,96 @@ namespace Dwm {
     }
 
     //------------------------------------------------------------------------
+    //       width = (dRadius * 2) + (13 * lineWidth)
+    //  and:
+    //       dRadius = 1.5625 * lineWidth
+    //  hence:
+    //       width = (1.5625 * lineWidth * 2) + (13 * lineWidth)
+    //       width = 16.125 * lineWidth
+    //
+    //       lineWidth = width / 16.125
+    //       dRadius = 1.5625 * (width / 16.125)
+    //       dRadius = width / 10.32
+    //
+    //  Also note that the height is:
+    //   height = dRadius + lineWidth + (dRadius * 3.692307692307)
+    //          = (width / 10.32) + (width / 16.125) + ((width / 10.32) * 3.692307692307)
+    //          = (width / 10.32) + (width / 16.125) + (width / 2.795)
+    //          = width * .516696481811
+    //------------------------------------------------------------------------
+    void DrawDwm(QNanoPainter *p, float xpos, float ypos, float width)
+    {
+      float  lineWidth = width / 16.125;
+      float  dRadius = width / 10.32;
+      float  wRadius = lineWidth;
+      float  dStemLen = 3.692307692307 * dRadius;
+        
+      p->save();
+      p->translate(xpos + lineWidth / 2, ypos - lineWidth / 2);
+      
+      p->setLineWidth(lineWidth);
+#if 0
+      static float  gx = width + dRadius;
+      float  gy = -dRadius;
+      QNanoRadialGradient  gradient(gx, gy, dRadius + (lineWidth / 2));
+      gradient.setStartColor(QNanoColor(255,255,255,255));
+      gradient.setEndColor(QNanoColor(170,103,0,255));
+      gx -= width / 40;
+      if (gx < (-dRadius - (lineWidth / 2))) {
+        gx = width + dRadius;
+      }
+      p->setStrokeStyle(gradient);
+#else
+      p->setStrokeStyle(QNanoColor(170,103,0,255));
+#endif
+      // p->setStrokeStyle(QNanoColor(255,155,0,255));
+      p->setLineCap(QNanoPainter::CAP_ROUND);
+      p->beginPath();
+      //  draw 'd'
+      float  x = dRadius;
+      float  y = (-dRadius);
+      p->arc(x, y, dRadius, 0, 2 * M_PI, QNanoPainter::WINDING_CCW);
+      x += dRadius;
+      p->lineTo(x, y - dStemLen);
+      //  draw 'w'
+      x += (lineWidth * 2);
+      y = (-dRadius * 2);
+      p->moveTo(x, y);
+      p->lineTo(x, -wRadius);
+      y = -wRadius;
+      x += lineWidth;  // horiz center of first arch
+      p->arc(x, y, lineWidth, M_PI, 2 * M_PI, QNanoPainter::WINDING_CCW);
+      x += lineWidth;
+      p->lineTo(x, -dRadius * 2);
+      x += lineWidth;  // horiz center of second carch
+      y = -wRadius;
+      p->moveTo(x - lineWidth, -wRadius);
+      p->arc(x, y, lineWidth, M_PI, 2 * M_PI, QNanoPainter::WINDING_CCW);
+      x += lineWidth;
+      p->lineTo(x, -dRadius * 2);
+
+      //  draw 'm'
+      x += (2 * lineWidth);
+      p->moveTo(x, 0);
+      y = (-2 * dRadius) + wRadius;
+      p->lineTo(x, y);
+      x += lineWidth;
+      p->arc(x, y, lineWidth, M_PI, 0, QNanoPainter::WINDING_CW);
+      x += lineWidth;
+      p->lineTo(x, 0);
+      y = (-2 * dRadius) + wRadius;
+      p->moveTo(x, y);
+      x += lineWidth;
+      p->arc(x, y, lineWidth, M_PI, 0, QNanoPainter::WINDING_CW);
+      x += lineWidth;
+      p->lineTo(x, 0);
+
+      p->stroke();
+      p->setLineCap(QNanoPainter::CAP_BUTT);
+      p->restore();
+    }
+    
+    //------------------------------------------------------------------------
     void PolarWindow::paint(QNanoPainter *p)
     {
       static  float prevWidth = 0;
@@ -138,9 +228,11 @@ namespace Dwm {
         DrawStatsTable(p);
         DrawHistogram(p);
       }
+#if 0
       Dilbert1  dilbert1;
       dilbert1.Draw(p, width() * 3 / 4, 0, width() / 4);
-
+#endif
+      DrawDwm(p, width() * 3 / 4, (width() / 4) * .516696481811, width() / 4);
       DrawNodes(p);
     }
     
@@ -399,92 +491,6 @@ namespace Dwm {
       p->restore();
     }
     
-    //------------------------------------------------------------------------
-    //       width = (dRadius * 2) + (13 * lineWidth)
-    //  and:
-    //       dRadius = 1.5625 * lineWidth
-    //  hence:
-    //       width = (1.5625 * lineWidth * 2) + (13 * lineWidth)
-    //       width = 16.125 * lineWidth
-    //
-    //       lineWidth = width / 16.125
-    //       dRadius = 1.5625 * (width / 16.125)
-    //       dRadius = width / 10.32
-    //
-    //  Also note that the height is:
-    //   height = dRadius + lineWidth + (dRadius * 3.692307692307)
-    //          = (width / 10.32) + (width / 16.125) + ((width / 10.32) * 3.692307692307)
-    //          = (width / 10.32) + (width / 16.125) + (width / 2.795)
-    //          = width * .516696481811
-    //------------------------------------------------------------------------
-    void DrawDwm(QNanoPainter *p, float xpos, float ypos, float width)
-    {
-      float  lineWidth = width / 16.125;
-      float  dRadius = width / 10.32;
-      float  wRadius = lineWidth;
-      float  dStemLen = 3.692307692307 * dRadius;
-        
-      p->save();
-      p->translate(xpos + lineWidth / 2, ypos - lineWidth / 2);
-      
-      p->setLineWidth(lineWidth);
-      static float  gx = width + dRadius;
-      float  gy = -dRadius;
-      QNanoRadialGradient  gradient(gx, gy, dRadius + (lineWidth / 2));
-      gradient.setStartColor(QNanoColor(255,255,255,255));
-      gradient.setEndColor(QNanoColor(170,103,0,255));
-      gx -= width / 40;
-      if (gx < (-dRadius - (lineWidth / 2))) {
-        gx = width + dRadius;
-      }
-      p->setStrokeStyle(gradient);
-      // p->setStrokeStyle(QNanoColor(255,155,0,255));
-      p->setLineCap(QNanoPainter::CAP_ROUND);
-      p->beginPath();
-      //  draw 'd'
-      float  x = dRadius;
-      float  y = (-dRadius);
-      p->arc(x, y, dRadius, 0, 2 * M_PI, QNanoPainter::WINDING_CCW);
-      x += dRadius;
-      p->lineTo(x, y - dStemLen);
-      //  draw 'w'
-      x += (lineWidth * 2);
-      y = (-dRadius * 2);
-      p->moveTo(x, y);
-      p->lineTo(x, -wRadius);
-      y = -wRadius;
-      x += lineWidth;  // horiz center of first arch
-      p->arc(x, y, lineWidth, M_PI, 2 * M_PI, QNanoPainter::WINDING_CCW);
-      x += lineWidth;
-      p->lineTo(x, -dRadius * 2);
-      x += lineWidth;  // horiz center of second carch
-      y = -wRadius;
-      p->moveTo(x - lineWidth, -wRadius);
-      p->arc(x, y, lineWidth, M_PI, 2 * M_PI, QNanoPainter::WINDING_CCW);
-      x += lineWidth;
-      p->lineTo(x, -dRadius * 2);
-
-      //  draw 'm'
-      x += (2 * lineWidth);
-      p->moveTo(x, 0);
-      y = (-2 * dRadius) + wRadius;
-      p->lineTo(x, y);
-      x += lineWidth;
-      p->arc(x, y, lineWidth, M_PI, 0, QNanoPainter::WINDING_CW);
-      x += lineWidth;
-      p->lineTo(x, 0);
-      y = (-2 * dRadius) + wRadius;
-      p->moveTo(x, y);
-      x += lineWidth;
-      p->arc(x, y, lineWidth, M_PI, 0, QNanoPainter::WINDING_CW);
-      x += lineWidth;
-      p->lineTo(x, 0);
-
-      p->stroke();
-      p->setLineCap(QNanoPainter::CAP_BUTT);
-      p->restore();
-    }
-
     //------------------------------------------------------------------------
     void PolarWindow::SetQRCode(const std::string & s)
     {
