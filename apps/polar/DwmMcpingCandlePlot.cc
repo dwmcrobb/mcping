@@ -129,7 +129,6 @@ namespace Dwm {
          columnIncr = 12;
       }
       float  boxWidth = columnIncr / 2;
-      // float  x = width - columnIncr - offset;
       float  x = width - offset;
       offset += columnIncr / 20;
       for (auto rtts = _data.rbegin(); rtts != _data.rend(); ++rtts) {
@@ -153,7 +152,6 @@ namespace Dwm {
       p->beginPath();
       p->setStrokeStyle("#00FF00");
       p->setLineWidth(2);
-      // x = width - columnIncr - offset;
       x = width - offset;
       for (auto rtts = _data.rbegin(); rtts != _data.rend(); ++rtts) {
         if (x < -columnIncr) {

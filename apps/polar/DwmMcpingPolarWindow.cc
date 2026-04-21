@@ -43,6 +43,7 @@
 #include <thread>
 
 #include "DwmPortability.hh"
+#include "DwmMcpingCartesianPlotArea.hh"
 #include "DwmMcpingPolarWindow.hh"
 #include "DwmMcpingDilbert1.hh"
 #include "qrcodegen.hh"
@@ -81,6 +82,8 @@ namespace Dwm {
 
     static QNanoFont  sg_fontFiraBold(":fonts/FiraCode-Bold.ttf");
     static QNanoFont  sg_fontFiraRegular(":fonts/FiraCode-Regular.ttf");
+    //  FiraCode font width/height ratio.
+    #define FIRA_FONT_RATIO  (0.58)
     
     //------------------------------------------------------------------------
     static float toLogScale(float value, float size, float fraction = 0.12)
@@ -843,7 +846,7 @@ namespace Dwm {
 #if 0
         if ((bgIndex + di) & 0x01) {
           p->setFillStyle(bgColors[1]);
-          p->fillRect(x, y-2, 57 * fontSize * .58, fontSize + 2);
+          p->fillRect(x, y-2, 57 * fontSize * FIRA_FONT_RATIO, fontSize + 2);
         }
 #endif
         DrawStatsTableRow(p, x, y, fontSize, dataCopy[di]);
@@ -851,7 +854,7 @@ namespace Dwm {
       }
 #if 0
       p->setFillStyle(bgColors[(bgIndex + di) & 0x01]);
-      p->fillRect(x, y-2, 57 * fontSize * .58, fontSize + 2);
+      p->fillRect(x, y-2, 57 * fontSize * FIRA_FONT_RATIO, fontSize + 2);
 #endif
       DrawStatsTableRow(p, x, y, fontSize, dataCopy[0]);
       
@@ -882,36 +885,37 @@ namespace Dwm {
                                       [] (const auto & a, const auto & b)
                                       { return a.second < b.second; });
       uint32_t  maxValue = maxBin->second;
-      // int       histoWidth = (width() - (height() + 100));
-      int       histoWidth = (width() - (height() * 1.1));
-      uint32_t  barWidth = histoWidth / histoData.size();
-      QPointF   origin(height(), (height() * 7) / 10);
-      _histoHeight = height() - (origin.y() + 38);
+      CartesianPlotArea  cpArea(height(), (height() * 7) / 10,
+                                width() - height(), (height() * 3) / 10);
+      QRectF    plotArea = cpArea.plotArea();
+      uint32_t  barWidth = plotArea.width() / histoData.size();
+      QPointF   origin(cpArea.area().x(), cpArea.area().y());
 
       p->moveTo(origin);
-      p->setFillStyle("#000000");
-      p->fillRect(origin.x(), origin.y(), (width() - (height() + 20)),
-                  _histoHeight);
-      _candlePlot.drawCandles(p, origin.x(), origin.y(), _histoHeight, histoWidth);
+#if 0
+      p->setFillStyle(QNanoColor(255,255,0,128));
+      p->fillRect(cpArea.area());
+      p->setFillStyle(QNanoColor(255,0,255,128));
+      p->fillRect(plotArea);
+      p->setFillStyle(QNanoColor(0,255,255,128));
+      p->fillRect(cpArea.yaxis2LabelArea());
+      p->setFillStyle(QNanoColor(0,60,255,128));
+      p->fillRect(cpArea.xaxisLabelArea());
+#endif 
+      _candlePlot.drawCandles(p, plotArea.x(), plotArea.y(),
+                              plotArea.height(), plotArea.width());
       
       QNanoColor  barStrokeColor(0,255,0,255);
       p->setStrokeStyle(barStrokeColor);
       QNanoColor  barFillColor(0,192,0,128);
 
-      p->setTextBaseline(QNanoPainter::BASELINE_TOP);
-      p->setTextAlign(QNanoPainter::QNanoPainter::ALIGN_CENTER);
-      QNanoFont barLabelFont(_tableFont);
-      // barLabelFont.setPixelSize(barWidth / 2.0);
-      barLabelFont.setPixelSize(_histoHeight / 12);
-      p->setFont(barLabelFont);
-
       float  binX = 0;
       p->beginPath();
       for (auto binit = histoData.cbegin(); binit != histoData.cend(); ++binit) {
-        int  barHeight = (binit->second * _histoHeight) / maxValue;
+        int  barHeight = (binit->second * plotArea.height()) / maxValue;
         if (barHeight > 0) {
-          p->rect(origin.x() + binX,
-                  origin.y() + (_histoHeight - barHeight),
+          p->rect(plotArea.x() + binX,
+                  plotArea.y() + (plotArea.height() - barHeight),
                   barWidth, barHeight);
         }
         binX += barWidth;
@@ -920,8 +924,14 @@ namespace Dwm {
       p->fill();
       p->stroke();
 
+      QNanoFont labelFont(_tableFont);
+      labelFont.setPixelSize(cpArea.xaxisLabelFontSize());
+      p->setFont(labelFont);
       p->setFillStyle(barStrokeColor);
+      p->setTextBaseline(QNanoPainter::BASELINE_TOP);
+      p->setTextAlign(QNanoPainter::QNanoPainter::ALIGN_CENTER);
       binX = 0;
+      p->setTextBaseline(QNanoPainter::BASELINE_TOP);
       for (auto binit = histoData.cbegin(); binit != histoData.cend(); ++binit) {
         if ((binit->first == 100) || (binit->first == 1000) || (binit->first == 10000)
             || (binit->first == 100000)) {
@@ -930,41 +940,51 @@ namespace Dwm {
             barLabel = barLabel.substr(1);
           }
           p->fillText(barLabel.c_str(),
-                      origin.x() + binX + barWidth,
-                      origin.y() + _histoHeight + 3);
+                      cpArea.xaxisLabelArea().x() + binX + barWidth,
+                      cpArea.xaxisLabelArea().y() + 2);
         }
         binX += barWidth;
       }
       binX = 0;
       p->setTextBaseline(QNanoPainter::BASELINE_BOTTOM);
-      // barLabelFont.setPixelSize(_histoHeight / 16);
-      barLabelFont.setPixelSize((barWidth / 4) / .58);
-      p->setFont(barLabelFont);
+      labelFont.setPixelSize((barWidth / 4) / FIRA_FONT_RATIO);
+      p->setFont(labelFont);
       for (auto binit = histoData.cbegin(); binit != histoData.cend(); ++binit) {
-        int  barHeight = (binit->second * _histoHeight) / maxValue;
+        int  barHeight = (binit->second * plotArea.height()) / maxValue;
         if (barHeight > 0) {
           std::string  count = FMT::format("{:d}", binit->second);
-          p->fillText(count.c_str(), origin.x() + binX + barWidth/2,
-                      origin.y() + (_histoHeight - barHeight));
+          p->fillText(count.c_str(), plotArea.x() + binX + barWidth/2,
+                      plotArea.y() + (plotArea.height() - barHeight));
         }
         binX += barWidth;
       }
-      
-      _candlePlot.drawPktLoss(p, origin.x(), origin.y(), _histoHeight, histoWidth);
+
+      //  xxxxx
+      _candlePlot.drawPktLoss(p, plotArea.x(), plotArea.y(),
+                              plotArea.height(), plotArea.width());
       
       p->setFillStyle("#000000");
-      p->fillRect(origin.x() + histoWidth, origin.y(), 100, _histoHeight);
+      auto  yaxisLabelArea = cpArea.yaxisLabelArea();
+      p->fillRect(yaxisLabelArea);
+      p->fillRect(cpArea.yaxis2LabelArea());
+      
+      labelFont.setPixelSize(cpArea.yaxisLabelFontSize());
+      p->setFont(labelFont);
       p->setTextAlign(QNanoPainter::ALIGN_LEFT);
       p->setTextBaseline(QNanoPainter::BASELINE_MIDDLE);
-      p->setFillStyle(QNanoColor(0,192,255,192));
-      p->fillText(".1", origin.x() + histoWidth + 4,
-                  (origin.y() + _histoHeight) - toLogScale(0.1,_histoHeight,.25));
-      p->fillText("1", origin.x() + histoWidth + 4,
-                  (origin.y() + _histoHeight) - toLogScale(1,_histoHeight,.25));
-      p->fillText("10", origin.x() + histoWidth + 4,
-                  (origin.y() + _histoHeight) - toLogScale(10,_histoHeight,.25));
-      p->fillText("100", origin.x() + histoWidth + 4,
-                  (origin.y() + _histoHeight) - toLogScale(100,_histoHeight,.25));
+      p->setFillStyle(QNanoColor(0,192,255,255));
+      p->fillText(".1", yaxisLabelArea.x() + 4,
+                  (yaxisLabelArea.y() + yaxisLabelArea.height())
+                  - toLogScale(0.1, yaxisLabelArea.height(), .25));
+      p->fillText("1", yaxisLabelArea.x() + 4,
+                  (yaxisLabelArea.y() + yaxisLabelArea.height())
+                  - toLogScale(1, yaxisLabelArea.height(), .25));
+      p->fillText("10", yaxisLabelArea.x() + 4,
+                  (yaxisLabelArea.y() + yaxisLabelArea.height())
+                  - toLogScale(10, yaxisLabelArea.height(), .25));
+      p->fillText("100", yaxisLabelArea.x() + 4,
+                  (yaxisLabelArea.y() + yaxisLabelArea.height())
+                  - toLogScale(100, yaxisLabelArea.height(), .25));
       return;
     }
 

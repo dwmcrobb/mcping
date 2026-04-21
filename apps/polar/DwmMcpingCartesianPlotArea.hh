@@ -55,8 +55,9 @@ namespace Dwm {
       //----------------------------------------------------------------------
       //!  
       //----------------------------------------------------------------------
-      CartesianPlotArea(float xorig, float yorig, float width, float height)
-          : _area(xorig, yorig, width, height)
+      CartesianPlotArea(float xorig, float yorig, float width, float height,
+                        float fontRatio = 0.58)
+          : _area(xorig, yorig, width, height), _fontRatio(fontRatio)
       {}
       
       //----------------------------------------------------------------------
@@ -75,6 +76,9 @@ namespace Dwm {
       QRectF yaxisLabelArea();
       QRectF yaxis2LabelArea();
       QRectF plotArea();
+      QRectF area()
+      { return _area; }
+        
       
     private:
       QRectF  _area;
