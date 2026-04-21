@@ -124,7 +124,7 @@ namespace Dwm {
       p->setFillStyle(QNanoColor(0,128,255,192));
       p->setStrokeStyle(QNanoColor(0,128,255,255));
       p->beginPath();
-      float  columnIncr = width / _setsToKeep;
+      float  columnIncr = width / (_setsToKeep - 1);
       if (columnIncr < 12) {
          columnIncr = 12;
       }
@@ -173,7 +173,7 @@ namespace Dwm {
     void CandlePlot::drawPktLoss(QNanoPainter * p, float origX, float origY,
                           float height, float width)
     {
-      float  columnIncr = width / _setsToKeep;
+      float  columnIncr = width / (_setsToKeep - 1);
       if (columnIncr < 12) {
          columnIncr = 12;
       }
@@ -187,7 +187,7 @@ namespace Dwm {
       p->setStrokeStyle("#FF0000");
       p->setLineWidth(2);
       for (auto rtts = _data.rbegin(); rtts != _data.rend(); ++rtts) {
-        if (x <= -columnIncr) {
+        if (x < -columnIncr) {
           break;
         }
         if (rtts->first > 0.01) {
@@ -196,14 +196,15 @@ namespace Dwm {
             radius /= 2;
           }
           float  y = ToLogScale(rtts->first, height) * .25;
-          p->circle(x + boxWidth / 2, height - y, radius);
+          p->circle(x + boxWidth / 2 + 1, height - y, radius);
         }
         x -= columnIncr;
       }
       p->fill();
       p->stroke();
       p->setFillStyle(QNanoColor(0,0,0,255));
-      p->fillRect(-(columnIncr+1), 0, columnIncr+1, height);
+      p->setLineWidth(0);
+      p->fillRect(-(columnIncr+1), 0, columnIncr, height);
       
       p->restore();
       return;
