@@ -64,13 +64,13 @@ namespace Dwm {
       //!  
       //----------------------------------------------------------------------
       inline float xaxisLabelFontSize()
-      { return (_area.height() / 12); }
+      { return (_area.height() / 20); }
         
       inline float yaxisLabelFontSize()
-      { return (_area.height() / 12); }
+      { return (_area.height() / 20); }
       
       inline float yaxis2LabelFontSize()
-      { return (_area.height() / 12); }
+      { return 0; /* return (_area.height() / 20); */ }
       
       QRectF xaxisLabelArea();
       QRectF yaxisLabelArea();

@@ -830,9 +830,8 @@ namespace Dwm {
       font.setPixelSize(fontSize);
       p->setFont(font);
 
-      int  x = height() + 20;
-      // int  y = 40 - scrollOffset;
-      int  y = - scrollOffset;
+      int  x = height();
+      int  y = -scrollOffset;
       auto  dataCopy = _data;
       std::rotate(dataCopy.begin(), dataCopy.begin() + rotateIndex,
                   dataCopy.end());
@@ -840,10 +839,10 @@ namespace Dwm {
       p->setTextAlign(QNanoPainter::QNanoPainter::ALIGN_LEFT);
       size_t  di = 0;
       for ( ; di < dataCopy.size(); ++di) {
-        if (y > (height() - _histoHeight)) {
+        if (y > (height() * .6)) {
           break;
         }
-#if 0
+#if 1
         if ((bgIndex + di) & 0x01) {
           p->setFillStyle(bgColors[1]);
           p->fillRect(x, y-2, 57 * fontSize * FIRA_FONT_RATIO, fontSize + 2);
@@ -852,7 +851,7 @@ namespace Dwm {
         DrawStatsTableRow(p, x, y, fontSize, dataCopy[di]);
         y += fontSize + 4;
       }
-#if 0
+#if 1
       p->setFillStyle(bgColors[(bgIndex + di) & 0x01]);
       p->fillRect(x, y-2, 57 * fontSize * FIRA_FONT_RATIO, fontSize + 2);
 #endif
@@ -868,9 +867,18 @@ namespace Dwm {
         rotateIndex = 0;
       }
       p->setFillStyle("#000000");
-      p->fillRect(x, 0, width() - x, fontSize);
+      p->fillRect(x, 0, width() - x, fontSize+4);
       p->fillRect(x, dataCopy.size() * (fontSize + 4),
                   width() - x, fontSize + 4);
+
+      p->setFillStyle(g_greenColor);
+      p->setStrokeStyle(g_greenColor);
+      p->beginPath();
+      p->moveTo(x, fontSize + 4);
+      p->lineTo(height() + 57 * fontSize * FIRA_FONT_RATIO, fontSize + 4);
+      p->stroke();
+      p->fillText("target                 min   25th   median 75th  95th",
+                  x, 2);
       
       return;
     }
@@ -885,8 +893,8 @@ namespace Dwm {
                                       [] (const auto & a, const auto & b)
                                       { return a.second < b.second; });
       uint32_t  maxValue = maxBin->second;
-      CartesianPlotArea  cpArea(height(), (height() * 7) / 10,
-                                width() - height(), (height() * 3) / 10);
+      CartesianPlotArea  cpArea(height(), (height() * 6) / 10,
+                                width() - height(), (height() * 4) / 10);
       QRectF    plotArea = cpArea.plotArea();
       uint32_t  barWidth = plotArea.width() / histoData.size();
       QPointF   origin(cpArea.area().x(), cpArea.area().y());
