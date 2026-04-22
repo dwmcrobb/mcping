@@ -59,19 +59,32 @@ namespace Dwm {
                         float fontRatio = 0.58)
           : _area(xorig, yorig, width, height), _fontRatio(fontRatio)
       {}
-      
+
+      //----------------------------------------------------------------------
+      //!  
+      //----------------------------------------------------------------------
+      inline float titleFontSize()
+      { return (_area.height() / 20); }
+        
       //----------------------------------------------------------------------
       //!  
       //----------------------------------------------------------------------
       inline float xaxisLabelFontSize()
       { return (_area.height() / 20); }
         
+      //----------------------------------------------------------------------
+      //!  
+      //----------------------------------------------------------------------
       inline float yaxisLabelFontSize()
       { return (_area.height() / 20); }
       
+      //----------------------------------------------------------------------
+      //!  
+      //----------------------------------------------------------------------
       inline float yaxis2LabelFontSize()
       { return (_area.height() / 20); }
-      
+
+      QRectF titleArea();
       QRectF xaxisLabelArea();
       QRectF yaxisLabelArea();
       QRectF yaxis2LabelArea();

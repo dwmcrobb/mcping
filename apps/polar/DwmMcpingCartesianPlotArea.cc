@@ -44,6 +44,17 @@ namespace Dwm {
   namespace Mcping {
 
     //------------------------------------------------------------------------
+    QRectF CartesianPlotArea::titleArea()
+    {
+      float  yaxis2LabelWidth = yaxis2LabelFontSize() * _fontRatio * 4;
+      float  yaxisLabelWidth = yaxisLabelFontSize() * _fontRatio * 4;
+      float  titleHeight = titleFontSize() + 2;
+      return QRectF(_area.x() + yaxis2LabelWidth, _area.y(),
+                    _area.width() - (yaxis2LabelWidth + yaxisLabelWidth),
+                    titleHeight);
+    }
+    
+    //------------------------------------------------------------------------
     QRectF CartesianPlotArea::xaxisLabelArea()
     {
       float  yaxisLabelWidth = yaxisLabelFontSize() * _fontRatio * 4;
@@ -61,17 +72,22 @@ namespace Dwm {
       float  yaxisLabelWidth = yaxisLabelFontSize() * _fontRatio * 4;
       float  yaxis2LabelWidth = yaxis2LabelFontSize() * _fontRatio * 4;
       float  xaxisLabelHeight = xaxisLabelFontSize() + 2;
-      return QRectF((_area.x() + _area.width()) - yaxisLabelWidth, _area.y(),
-                    yaxisLabelWidth, _area.height() - xaxisLabelHeight);
+      float  titleHeight = titleArea().height();
+      
+      return QRectF((_area.x() + _area.width()) - yaxisLabelWidth,
+                    _area.y() + titleHeight,
+                    yaxisLabelWidth,
+                    _area.height() - (titleHeight + xaxisLabelHeight));
     }
     
     //------------------------------------------------------------------------
     QRectF CartesianPlotArea::yaxis2LabelArea()
     {
       float  xaxisLabelHeight = xaxisLabelFontSize() + 2;
-      return QRectF(_area.x(), _area.y(),
+      float  titleHeight = titleArea().height();
+      return QRectF(_area.x(), _area.y() + titleHeight,
                     yaxis2LabelFontSize() * _fontRatio * 4,
-                    _area.height() - xaxisLabelHeight);
+                    _area.height() - (titleHeight + xaxisLabelHeight));
     }
     
     //------------------------------------------------------------------------
@@ -79,10 +95,11 @@ namespace Dwm {
     {
       float  xoffLeft = yaxis2LabelArea().width();
       float  xoffRight = yaxisLabelArea().width();
+      float  yoffTop = titleArea().height();
       float  yoffBottom = xaxisLabelArea().height();
-      return QRectF(_area.x() + xoffLeft, _area.y(),
+      return QRectF(_area.x() + xoffLeft, _area.y() + yoffTop,
                     _area.width() - (xoffLeft + xoffRight),
-                    _area.height() - yoffBottom);
+                    _area.height() - (yoffBottom + yoffTop));
     }
     
   }  // namespace Mcping

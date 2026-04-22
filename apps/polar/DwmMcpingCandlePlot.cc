@@ -224,7 +224,7 @@ namespace Dwm {
           }
           float  y = ToLogScale(rtts->first, height) * .25;
           p->beginPath();
-          p->circle(x + boxWidth / 2 + 1, height - y, radius);
+          p->circle(x + boxWidth / 2, height - y, radius);
           p->fill();
           haveCircles = true;
         }
