@@ -124,6 +124,7 @@ namespace Dwm {
       // p->setFillStyle(QNanoColor(0,128,255,192));
       p->setFillStyle(QNanoColor(0,128,255,255));
       p->setStrokeStyle(QNanoColor(0,128,255,255));
+      p->setLineCap(QNanoPainter::CAP_BUTT);
       float  columnIncr = width / (_setsToKeep - 1);
       if (columnIncr < 12) {
          columnIncr = 12;
@@ -131,7 +132,6 @@ namespace Dwm {
       float  boxWidth = columnIncr / 2;
       float  x = width - offset;
       offset += columnIncr / 20;
-      p->beginPath();
       for (auto rtts = _data.rbegin(); rtts != _data.rend(); ++rtts) {
         if (x < -columnIncr) {
           break;
@@ -140,7 +140,8 @@ namespace Dwm {
         float  boxTop = ToLogScale(rtts->second[3], height) * .25;
         float  boxBottom = ToLogScale(rtts->second[1], height) * .25;
         float  wickBottom = ToLogScale(rtts->second[0], height) * .25;
-#if 1
+        p->beginPath();
+#if 0
         p->rect(x, height - boxTop, boxWidth, boxTop - boxBottom);
         p->moveTo(x + boxWidth / 2, height - boxTop);
         p->lineTo(x + boxWidth / 2, height - wickTop);
@@ -151,12 +152,27 @@ namespace Dwm {
         p->lineTo(x + boxWidth / 2, height - wickBottom);
         p->rect(x, height - boxTop, boxWidth, boxTop - boxBottom);
 #endif
+        p->stroke();
         x -= columnIncr;
       }
-      p->fill();
-      // p->stroke();
+      // p->fill();
+
+      x = width - offset;
+      p->setLineWidth(boxWidth);
+      for (auto rtts = _data.rbegin(); rtts != _data.rend(); ++rtts) {
+        if (x < -columnIncr) {
+          break;
+        }
+        float  boxTop = ToLogScale(rtts->second[3], height) * .25;
+        float  boxBottom = ToLogScale(rtts->second[1], height) * .25;
+        p->beginPath();
+        p->moveTo(x + boxWidth / 2, height - boxTop);
+        p->lineTo(x + boxWidth / 2, height - boxBottom);
+        p->stroke();
+        x -= columnIncr;
+      }
       
-      p->beginPath();
+      // p->beginPath();
       p->setStrokeStyle("#00FF00");
       p->setLineWidth(2);
       x = width - offset;
@@ -165,11 +181,13 @@ namespace Dwm {
           break;
         }
         float  y = ToLogScale(rtts->second[2], height) * .25;
+        p->beginPath();
         p->moveTo(x, height - y);
         p->lineTo(x + boxWidth, height - y);
+        p->stroke();
         x -= columnIncr;
       }
-      p->stroke();
+      // p->stroke();
       p->restore();
       return;
     }
@@ -190,7 +208,7 @@ namespace Dwm {
       p->setFillStyle("#FF0000");
       p->setStrokeStyle("#FF0000");
       p->setLineWidth(2);
-      p->beginPath();
+      bool  haveCircles = false;
       for (auto rtts = _data.rbegin(); rtts != _data.rend(); ++rtts) {
         if (x < -columnIncr) {
           break;
@@ -201,16 +219,22 @@ namespace Dwm {
             radius /= 2;
           }
           float  y = ToLogScale(rtts->first, height) * .25;
+          p->beginPath();
           p->circle(x + boxWidth / 2 + 1, height - y, radius);
+          p->fill();
+          haveCircles = true;
         }
         x -= columnIncr;
       }
-      p->fill();
-      p->stroke();
+      if (haveCircles) {
+        // p->fill();
+        // p->stroke();
+      }
+#if 0
       p->setFillStyle(QNanoColor(0,0,0,255));
       p->setLineWidth(0);
       p->fillRect(-(columnIncr+1), 0, columnIncr, height);
-      
+#endif 
       p->restore();
       return;
     }

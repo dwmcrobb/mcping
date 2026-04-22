@@ -72,6 +72,8 @@ namespace Dwm {
     static const QNanoColor  g_green160(0,255,0,160);
     static const QNanoColor  g_redColor(255,0,0);
     static const QNanoColor  g_red160(255,0,0,160);
+    static const QNanoColor  g_blackColor(0,0,0);
+
     static const std::string  sg_dayOfWeek[7] = {
       "Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"
     };
@@ -97,7 +99,8 @@ namespace Dwm {
 
     //------------------------------------------------------------------------
     PolarWindow::PolarWindow()
-        : _rotationDegrees(0.0), _senseFont(":fonts/FiraCode-Regular.ttf"),
+        : QNanoWindow(QOpenGLWindow::NoPartialUpdate),
+          _rotationDegrees(0.0), _senseFont(":fonts/FiraCode-Regular.ttf"),
           _tableFont(":fonts/FiraCode-Regular.ttf"),
           _currentTime(true), _coreTemp(0.0), _cpuUtil(0.0), _outpps(0),
           _showQrcode(false),
@@ -105,7 +108,6 @@ namespace Dwm {
           _candlePlot()
     {
       setFillColor("#000000");
-      // _tableFont.setPixelSize(16);
       _tableFont.setPixelSize(32);
     }
 
@@ -211,8 +213,8 @@ namespace Dwm {
       float  size = std::min(width(), height());
       QPointF  center(height() / 2, height() / 2);
 
-      p->setFillStyle("#000000");
-      p->fillRect(0, 0, width(), height());
+      p->setFillStyle(g_blackColor);
+      // p->fillRect(0, 0, width(), height());
 #if 0
       QNanoRadialGradient gradient1(center.x(), center.y(), size*0.5);
       gradient1.setStartColor("#002040");
@@ -899,7 +901,9 @@ namespace Dwm {
       uint32_t  barWidth = plotArea.width() / histoData.size();
       QPointF   origin(cpArea.area().x(), cpArea.area().y());
 
-      p->moveTo(origin);
+      p->setFillStyle(g_blackColor);
+      p->fillRect(cpArea.area());
+      
 #if 0
       p->setFillStyle(QNanoColor(255,255,0,128));
       p->fillRect(cpArea.area());
@@ -916,21 +920,21 @@ namespace Dwm {
       QNanoColor  barStrokeColor(0,255,0,255);
       p->setStrokeStyle(barStrokeColor);
       QNanoColor  barFillColor(0,192,0,128);
+      p->setFillStyle(barFillColor);
 
       float  binX = 0;
-      p->beginPath();
       for (auto binit = histoData.cbegin(); binit != histoData.cend(); ++binit) {
         int  barHeight = (binit->second * plotArea.height()) / maxValue;
         if (barHeight > 0) {
+          p->beginPath();
           p->rect(plotArea.x() + binX,
                   plotArea.y() + (plotArea.height() - barHeight),
                   barWidth, barHeight);
         }
+        p->fill();
+        p->stroke();
         binX += barWidth;
       }
-      p->setFillStyle(barFillColor);
-      p->fill();
-      p->stroke();
 
       QNanoFont labelFont(_tableFont);
       labelFont.setPixelSize(cpArea.xaxisLabelFontSize());
@@ -971,7 +975,7 @@ namespace Dwm {
       _candlePlot.drawPktLoss(p, plotArea.x(), plotArea.y(),
                               plotArea.height(), plotArea.width());
       
-      p->setFillStyle("#000000");
+      p->setFillStyle(g_blackColor);
       auto  yaxisLabelArea = cpArea.yaxisLabelArea();
       p->fillRect(yaxisLabelArea);
       p->fillRect(cpArea.yaxis2LabelArea());

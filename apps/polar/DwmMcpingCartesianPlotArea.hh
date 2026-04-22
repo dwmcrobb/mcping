@@ -70,7 +70,7 @@ namespace Dwm {
       { return (_area.height() / 20); }
       
       inline float yaxis2LabelFontSize()
-      { return 0; /* return (_area.height() / 20); */ }
+      { return (_area.height() / 20); }
       
       QRectF xaxisLabelArea();
       QRectF yaxisLabelArea();
