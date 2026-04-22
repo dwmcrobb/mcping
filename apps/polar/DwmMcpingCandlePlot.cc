@@ -133,6 +133,7 @@ namespace Dwm {
       float  boxWidth = columnIncr / 2;
       float  x = width - offset;
       offset += columnIncr / 20;
+      p->beginPath();
       for (auto rtts = _data.rbegin(); rtts != _data.rend(); ++rtts) {
         if (x < -columnIncr) {
           break;
@@ -141,7 +142,7 @@ namespace Dwm {
         float  boxTop = ToLogScale(rtts->second[3], height) * .25;
         float  boxBottom = ToLogScale(rtts->second[1], height) * .25;
         float  wickBottom = ToLogScale(rtts->second[0], height) * .25;
-        p->beginPath();
+        //         p->beginPath();
 #if 0
         p->rect(x, height - boxTop, boxWidth, boxTop - boxBottom);
         p->moveTo(x + boxWidth / 2, height - boxTop);
@@ -153,10 +154,11 @@ namespace Dwm {
         p->lineTo(x + boxWidth / 2 - 1, height - wickBottom);
         // p->rect(x, height - boxTop, boxWidth, boxTop - boxBottom);
 #endif
-        p->stroke();
+        // p->stroke();
         // p->fill();
         x -= columnIncr;
       }
+       p->stroke();
       // p->fill();
 
       x = width - offset;

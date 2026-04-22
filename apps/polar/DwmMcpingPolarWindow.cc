@@ -214,7 +214,7 @@ namespace Dwm {
       QPointF  center(height() / 2, height() / 2);
 
       p->setFillStyle(g_blackColor);
-      // p->fillRect(0, 0, width(), height());
+      p->fillRect(0, 0, width(), height());
 #if 0
       QNanoRadialGradient gradient1(center.x(), center.y(), size*0.5);
       gradient1.setStartColor("#002040");
@@ -302,7 +302,8 @@ namespace Dwm {
       p->arc(center.x(), center.y(), toLogScale(100, size),
              _secHandRad - M_PI/360.0, _secHandRad + M_PI/360.0);
       p->arc(center.x(), center.y(), 10,
-             _secHandRad + M_PI_2, _secHandRad - M_PI_2, QNanoPainter::WINDING_CW);
+             _secHandRad + M_PI_2, _secHandRad - M_PI_2,
+             QNanoPainter::WINDING_CW);
       p->closePath();
       p->fill();
       return;
@@ -923,18 +924,18 @@ namespace Dwm {
       p->setFillStyle(barFillColor);
 
       float  binX = 0;
+      p->beginPath();
       for (auto binit = histoData.cbegin(); binit != histoData.cend(); ++binit) {
         int  barHeight = (binit->second * plotArea.height()) / maxValue;
         if (barHeight > 0) {
-          p->beginPath();
           p->rect(plotArea.x() + binX,
                   plotArea.y() + (plotArea.height() - barHeight),
                   barWidth, barHeight);
         }
-        p->fill();
-        p->stroke();
         binX += barWidth;
       }
+      p->fill();
+      p->stroke();
 
       QNanoFont labelFont(_tableFont);
       labelFont.setPixelSize(cpArea.xaxisLabelFontSize());
