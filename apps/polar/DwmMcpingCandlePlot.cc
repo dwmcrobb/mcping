@@ -125,6 +125,7 @@ namespace Dwm {
       p->setFillStyle(QNanoColor(0,128,255,255));
       p->setStrokeStyle(QNanoColor(0,128,255,255));
       p->setLineCap(QNanoPainter::CAP_BUTT);
+      p->setLineWidth(2);
       float  columnIncr = width / (_setsToKeep - 1);
       if (columnIncr < 12) {
          columnIncr = 12;
@@ -148,17 +149,18 @@ namespace Dwm {
         p->moveTo(x + boxWidth / 2, height - boxBottom);
         p->lineTo(x + boxWidth / 2, height - wickBottom);
 #else
-        p->moveTo(x + boxWidth / 2, height - wickTop);
-        p->lineTo(x + boxWidth / 2, height - wickBottom);
-        p->rect(x, height - boxTop, boxWidth, boxTop - boxBottom);
+        p->moveTo(x + boxWidth / 2 - 1, height - wickTop);
+        p->lineTo(x + boxWidth / 2 - 1, height - wickBottom);
+        // p->rect(x, height - boxTop, boxWidth, boxTop - boxBottom);
 #endif
         p->stroke();
+        // p->fill();
         x -= columnIncr;
       }
       // p->fill();
 
       x = width - offset;
-      p->setLineWidth(boxWidth);
+      p->setLineWidth(boxWidth + 2);
       for (auto rtts = _data.rbegin(); rtts != _data.rend(); ++rtts) {
         if (x < -columnIncr) {
           break;
