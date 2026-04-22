@@ -973,13 +973,11 @@ namespace Dwm {
       }
 
       //  xxxxx
-      _candlePlot.drawPktLoss(p, plotArea.x(), plotArea.y(),
-                              plotArea.height(), plotArea.width());
+      _candlePlot.drawPktLoss(p, cpArea);
       
       p->setFillStyle(g_blackColor);
       auto  yaxisLabelArea = cpArea.yaxisLabelArea();
       p->fillRect(yaxisLabelArea);
-      p->fillRect(cpArea.yaxis2LabelArea());
       
       labelFont.setPixelSize(cpArea.yaxisLabelFontSize());
       p->setFont(labelFont);

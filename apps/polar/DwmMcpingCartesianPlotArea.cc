@@ -48,7 +48,7 @@ namespace Dwm {
     {
       float  yaxis2LabelWidth = yaxis2LabelFontSize() * _fontRatio * 4;
       float  yaxisLabelWidth = yaxisLabelFontSize() * _fontRatio * 4;
-      float  titleHeight = titleFontSize() + 2;
+      float  titleHeight = (titleFontSize() * 2) + 2;
       return QRectF(_area.x() + yaxis2LabelWidth, _area.y(),
                     _area.width() - (yaxis2LabelWidth + yaxisLabelWidth),
                     titleHeight);

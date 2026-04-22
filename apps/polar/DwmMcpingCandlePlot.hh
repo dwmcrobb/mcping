@@ -47,6 +47,7 @@
 #include <vector>
 
 #include "qnanopainter.h"
+#include "DwmMcpingCartesianPlotArea.hh"
 
 namespace Dwm {
 
@@ -64,8 +65,7 @@ namespace Dwm {
       
       void drawCandles(QNanoPainter * p, float origX, float origY,
                        float height, float width);
-      void drawPktLoss(QNanoPainter * p, float origX, float origY,
-                       float height, float width);
+      void drawPktLoss(QNanoPainter * p, CartesianPlotArea & cpArea);
       void AddData(double pktLoss, std::vector<uint32_t> & rttData);
       
     private:

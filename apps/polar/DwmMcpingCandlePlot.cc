@@ -38,6 +38,8 @@
 //---------------------------------------------------------------------------
 
 #include <cmath>
+#include <cstdio>
+#include <cstring>
 #include <fstream>
 
 #include "DwmMcpingCandlePlot.hh"
@@ -197,22 +199,22 @@ namespace Dwm {
     }
 
     //------------------------------------------------------------------------
-    void CandlePlot::drawPktLoss(QNanoPainter * p, float origX, float origY,
-                          float height, float width)
+    void CandlePlot::drawPktLoss(QNanoPainter * p, CartesianPlotArea & cpArea)
     {
-      float  columnIncr = width / (_setsToKeep - 1);
+      QRectF  plotArea = cpArea.plotArea();
+      float  columnIncr = plotArea.width() / (_setsToKeep - 1);
       if (columnIncr < 12) {
          columnIncr = 12;
       }
       float  boxWidth = columnIncr / 2;
-      // float  x = width - columnIncr - offset;
-      float  x = width - offset;
+      float  x = plotArea.width() - offset;
       p->save();
-      p->translate(origX, origY);
+      p->translate(plotArea.x(), plotArea.y());
       p->setFillStyle("#FF0000");
       p->setStrokeStyle("#FF0000");
       p->setLineWidth(2);
-      bool  haveCircles = false;
+      bool  showingLoss = false;
+      float currentLoss = 0;
       for (auto rtts = _data.rbegin(); rtts != _data.rend(); ++rtts) {
         if (x < -columnIncr) {
           break;
@@ -222,24 +224,68 @@ namespace Dwm {
           if (rtts->first < 0.5) {
             radius /= 2;
           }
-          float  y = ToLogScale(rtts->first, height) * .25;
+          float  y = ToLogScale(rtts->first, plotArea.height()) * .25;
           p->beginPath();
-          p->circle(x + boxWidth / 2, height - y, radius);
+          p->circle(x + boxWidth / 2, plotArea.height() - y, radius);
           p->fill();
-          haveCircles = true;
+          showingLoss = true;
+          if (rtts == _data.rbegin()) {
+            currentLoss = rtts->first;
+          }
         }
         x -= columnIncr;
       }
-      if (haveCircles) {
-        // p->fill();
-        // p->stroke();
+      p->restore();
+      if (showingLoss) {
+        auto  yaxis2LabelArea = cpArea.yaxis2LabelArea();
+        p->setFillStyle(QNanoColor(0,0,0,255));
+        p->fillRect(yaxis2LabelArea);
+        QNanoFont labelFont(":fonts/FiraCode-Regular.ttf");
+        labelFont.setPixelSize(cpArea.yaxis2LabelFontSize());
+        p->setFont(labelFont);
+        p->setTextAlign(QNanoPainter::ALIGN_RIGHT);
+        p->setTextBaseline(QNanoPainter::BASELINE_MIDDLE);
+        p->setFillStyle(QNanoColor(255,0,0,255));
+        float  labelXPos =  yaxis2LabelArea.x() + yaxis2LabelArea.width() - 4;
+        p->fillText(".1", labelXPos,
+                    (yaxis2LabelArea.y() + yaxis2LabelArea.height())
+                    - ToLogScale(.1, yaxis2LabelArea.height()) * .25);
+        p->fillText("1", labelXPos,
+                    (yaxis2LabelArea.y() + yaxis2LabelArea.height())
+                    - ToLogScale(1, yaxis2LabelArea.height()) * .25);
+        p->fillText("10", labelXPos,
+                    (yaxis2LabelArea.y() + yaxis2LabelArea.height())
+                    - ToLogScale(10, yaxis2LabelArea.height()) * .25);
+        p->fillText("100", labelXPos,
+                    (yaxis2LabelArea.y() + yaxis2LabelArea.height())
+                    - ToLogScale(100, yaxis2LabelArea.height()) * .25);
+      }
+      if (currentLoss > 0) {
+        char  lossLabelBuf[8];
+        memset(lossLabelBuf, 0, sizeof(lossLabelBuf));
+        auto  titleArea = cpArea.titleArea();
+        auto  yaxis2LabelArea = cpArea.yaxis2LabelArea();
+        snprintf(lossLabelBuf, sizeof(lossLabelBuf), "%.3f", currentLoss);
+        float roundedRectWidth = 8 * .58 * cpArea.titleFontSize();
+        p->beginPath();
+        p->roundedRect(titleArea.x() + yaxis2LabelArea.width(),
+                       titleArea.y() + (cpArea.titleFontSize() / 2) - 1,
+                       8 * .58 * cpArea.titleFontSize(),
+                       cpArea.titleFontSize() + 2, titleArea.height() / 6);
+        p->fill();
+        p->setTextAlign(QNanoPainter::ALIGN_CENTER);
+        p->setFillStyle(QNanoColor(255,255,255,255));
+        p->fillText(lossLabelBuf,
+                    titleArea.x() + yaxis2LabelArea.width()
+                    + roundedRectWidth/2,
+                    titleArea.y() + titleArea.height() / 2);
       }
 #if 0
       p->setFillStyle(QNanoColor(0,0,0,255));
       p->setLineWidth(0);
       p->fillRect(-(columnIncr+1), 0, columnIncr, height);
 #endif 
-      p->restore();
+      // p->restore();
       return;
     }
     
