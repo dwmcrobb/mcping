@@ -972,6 +972,28 @@ namespace Dwm {
         binX += barWidth;
       }
 
+      {
+        std::string  medianstr =
+          FMT::format("{:4.4g} ms", _candlePlot.CurrentMedian());
+        float  roundedRectWidth =
+          (medianstr.size() + 1) * .58 * cpArea.titleFontSize();
+        p->beginPath();
+        p->roundedRect(cpArea.titleArea().x(),
+                       cpArea.titleArea().y() + (cpArea.titleFontSize() / 2) - 1,
+                       roundedRectWidth, cpArea.titleFontSize() + 2,
+                       cpArea.titleArea().height() / 6);
+        p->setFillStyle(QNanoColor(0xB0, 0xFF, 0xB0, 0xFF));
+        p->fill();
+        labelFont.setPixelSize(cpArea.titleFontSize());
+        p->setFont(labelFont);
+        p->setFillStyle(g_blackColor);
+        p->setTextAlign(QNanoPainter::ALIGN_CENTER);
+        p->setTextBaseline(QNanoPainter::BASELINE_MIDDLE);
+        p->fillText(medianstr.c_str(), cpArea.titleArea().x()
+                    + roundedRectWidth/2,
+                    cpArea.titleArea().y() + cpArea.titleArea().height() / 2);
+      }
+          
       //  xxxxx
       _candlePlot.drawPktLoss(p, cpArea);
       

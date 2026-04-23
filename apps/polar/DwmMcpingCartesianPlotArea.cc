@@ -46,12 +46,8 @@ namespace Dwm {
     //------------------------------------------------------------------------
     QRectF CartesianPlotArea::titleArea()
     {
-      float  yaxis2LabelWidth = yaxis2LabelFontSize() * _fontRatio * 4;
-      float  yaxisLabelWidth = yaxisLabelFontSize() * _fontRatio * 4;
       float  titleHeight = (titleFontSize() * 2) + 2;
-      return QRectF(_area.x() + yaxis2LabelWidth, _area.y(),
-                    _area.width() - (yaxis2LabelWidth + yaxisLabelWidth),
-                    titleHeight);
+      return QRectF(_area.x(), _area.y(), _area.width(), titleHeight);
     }
     
     //------------------------------------------------------------------------

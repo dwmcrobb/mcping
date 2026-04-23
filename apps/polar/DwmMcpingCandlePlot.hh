@@ -67,6 +67,7 @@ namespace Dwm {
                        float height, float width);
       void drawPktLoss(QNanoPainter * p, CartesianPlotArea & cpArea);
       void AddData(double pktLoss, std::vector<uint32_t> & rttData);
+      float CurrentMedian() const;
       
     private:
       uint32_t                                          _setsToKeep;
