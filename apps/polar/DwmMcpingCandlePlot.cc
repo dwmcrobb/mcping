@@ -261,12 +261,13 @@ namespace Dwm {
                     - ToLogScale(100, yaxis2LabelArea.height()) * .25);
       }
       if (currentLoss > 0) {
-        char  lossLabelBuf[8];
+        char  lossLabelBuf[12];
         memset(lossLabelBuf, 0, sizeof(lossLabelBuf));
         auto  titleArea = cpArea.titleArea();
         auto  yaxis2LabelArea = cpArea.yaxis2LabelArea();
-        snprintf(lossLabelBuf, sizeof(lossLabelBuf), "%.3f", currentLoss);
+        snprintf(lossLabelBuf, sizeof(lossLabelBuf), "%.3f%%", currentLoss);
         float roundedRectWidth = 8 * .58 * cpArea.titleFontSize();
+        p->setFillStyle(QNanoColor(255,0,0,160));
         p->beginPath();
         p->roundedRect(titleArea.x() + yaxis2LabelArea.width(),
                        titleArea.y() + (cpArea.titleFontSize() / 2) - 1,
