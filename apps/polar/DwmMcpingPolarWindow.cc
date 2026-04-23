@@ -140,21 +140,7 @@ namespace Dwm {
       p->translate(xpos + lineWidth / 2, ypos - lineWidth / 2);
       
       p->setLineWidth(lineWidth);
-#if 0
-      static float  gx = width + dRadius;
-      float  gy = -dRadius;
-      QNanoRadialGradient  gradient(gx, gy, dRadius + (lineWidth / 2));
-      gradient.setStartColor(QNanoColor(255,255,255,255));
-      gradient.setEndColor(QNanoColor(170,103,0,255));
-      gx -= width / 40;
-      if (gx < (-dRadius - (lineWidth / 2))) {
-        gx = width + dRadius;
-      }
-      p->setStrokeStyle(gradient);
-#else
       p->setStrokeStyle(QNanoColor(170,103,0,255));
-#endif
-      // p->setStrokeStyle(QNanoColor(255,155,0,255));
       p->setLineCap(QNanoPainter::CAP_ROUND);
       p->beginPath();
       //  draw 'd'
@@ -854,7 +840,8 @@ namespace Dwm {
         QNanoColor(0,0,0,255),
         QNanoColor(0,60,60,192)
       };
-      
+
+      static bool    needScrolling = false;
       static int     scrollOffset = 0;
       static size_t  rotateIndex = 0;
       static uint8_t  bgIndex = 0;
@@ -865,33 +852,43 @@ namespace Dwm {
       p->setFont(font);
 
       int  x = height();
-      int  y = -scrollOffset;
+      int  y = (fontSize + 4) - scrollOffset;
       auto  dataCopy = _data;
+      if ((dataCopy.size() + 1) * (fontSize + 4) > (height() * .6)) {
+        needScrolling = true;
+      }
+      else {
+        scrollOffset = 0;
+        needScrolling = false;
+      }
       std::rotate(dataCopy.begin(), dataCopy.begin() + rotateIndex,
                   dataCopy.end());
       p->setTextBaseline(QNanoPainter::BASELINE_TOP);
       p->setTextAlign(QNanoPainter::QNanoPainter::ALIGN_LEFT);
       size_t  di = 0;
       for ( ; di < dataCopy.size(); ++di) {
-        if (y > (height() * .6)) {
+        if ((y - 2) > (height() * .6) + scrollOffset + (fontSize + 4)) {
           break;
         }
-#if 1
         if ((bgIndex + di) & 0x01) {
           p->setFillStyle(bgColors[1]);
-          p->fillRect(x, y-2, 57 * fontSize * FIRA_FONT_RATIO, fontSize + 2);
+          p->fillRect(x, y-2, 57 * fontSize * FIRA_FONT_RATIO, fontSize + 4);
         }
-#endif
         DrawStatsTableRow(p, x, y, fontSize, dataCopy[di]);
         y += fontSize + 4;
       }
-#if 1
-      p->setFillStyle(bgColors[(bgIndex + di) & 0x01]);
-      p->fillRect(x, y-2, 57 * fontSize * FIRA_FONT_RATIO, fontSize + 2);
-#endif
-      DrawStatsTableRow(p, x, y, fontSize, dataCopy[0]);
+
+      if (needScrolling) {
+        if ((bgIndex + di) & 0x01) {
+          p->setFillStyle(bgColors[1]);
+          p->fillRect(x, y-2, 57 * fontSize * FIRA_FONT_RATIO, fontSize + 4);
+        }
+        DrawStatsTableRow(p, x, y, fontSize, dataCopy[0]);
+        y += fontSize + 4;
+        
+        ++scrollOffset;
+      }
       
-      ++scrollOffset;
       if (scrollOffset > fontSize + 4) {
         scrollOffset = 0;
         ++rotateIndex;
@@ -902,14 +899,15 @@ namespace Dwm {
       }
       p->setFillStyle("#000000");
       p->fillRect(x, 0, width() - x, fontSize+4);
+#if 0
       p->fillRect(x, dataCopy.size() * (fontSize + 4),
                   width() - x, fontSize + 4);
-
+#endif
       p->setFillStyle(g_greenColor);
       p->setStrokeStyle(g_greenColor);
       p->beginPath();
-      p->moveTo(x, fontSize + 4);
-      p->lineTo(height() + 57 * fontSize * FIRA_FONT_RATIO, fontSize + 4);
+      p->moveTo(x, fontSize + 2);
+      p->lineTo(height() + 57 * fontSize * FIRA_FONT_RATIO, fontSize + 2);
       p->stroke();
       p->fillText("target                 min   25th   median 75th  95th",
                   x, 2);
