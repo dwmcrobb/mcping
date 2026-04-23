@@ -82,10 +82,13 @@ static void UpdateNodes()
   if (count >= 20) {
     vector<Dwm::Mcping::PingStats>  pingStats;
     if (g_hostPingers->GetAllPingStats(pingStats)) {
+#if 0
       std::sort(pingStats.begin(), pingStats.end(),
                 [] (const auto & a, const auto & b)
                 { return (a.rttStats[2] < b.rttStats[2]); });
-      g_polarWindow->Update(g_hostPingers->OutPPS(), pingStats);
+#endif
+      g_polarWindow->Update(g_hostPingers->OutPPS(), g_hostPingers->InFlight(),
+                            pingStats);
       std::vector<Dwm::Mcping::RttDatum>  allDatum;
       g_hostPingers->GetAllDatum(allDatum);
       g_polarWindow->UpdateHistogram(allDatum);
@@ -149,8 +152,8 @@ int main(int argc, char *argv[])
   
   g_polarWindow = new Dwm::Mcping::PolarWindow();
 
-  g_polarWindow->resize(1920, 1080);
-  // g_polarWindow->resize(3840, 1600);
+  // g_polarWindow->resize(1920, 1080);
+  g_polarWindow->resize(3840, 1600);
   g_polarWindow->setCursor(QCursor(Qt::BlankCursor));
   g_polarWindow->show();
 #if 1
