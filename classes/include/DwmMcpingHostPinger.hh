@@ -70,6 +70,7 @@ namespace Dwm {
       void HandleReply(const IcmpTimestamp & ts, size_t len,
                        const Ipv4Header & ipv4Hdr, const IcmpEcho & reply);
       inline const RttData & Data() const  { return _rttData; }
+      uint32_t InFlight() const;
       
     private:
       boost::asio::ip::icmp::socket    *_sock;
@@ -78,7 +79,7 @@ namespace Dwm {
       uint16_t                          _id;
       RttData                           _rttData;
       std::deque<SentId>                _sent;
-      std::mutex                        _sentMtx;
+      mutable std::mutex                _sentMtx;
 
       void HandleDrops();
     };

@@ -154,7 +154,13 @@ namespace Dwm {
         }
       }
     }
-    
+
+    //------------------------------------------------------------------------
+    uint32_t HostPinger::InFlight() const
+    {
+      std::lock_guard  lck(_sentMtx);
+      return _sent.size();
+    }
     
   }  // namespace Mcping
 

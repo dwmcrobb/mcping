@@ -277,12 +277,24 @@ namespace Dwm {
           {
             lock_guard  lck(_mtx);
             len = _sock.receive_from(buf.prepare(65536), sender);
+            HandlePacket(ts, len, buf);
           }
-          HandlePacket(ts, len, buf);
+          // HandlePacket(ts, len, buf);
         }
       }
       _recvRunning = false;
       return;
+    }
+
+    //------------------------------------------------------------------------
+    uint64_t HostPingers::InFlight() const
+    {
+      uint64_t  rc = 0;
+      lock_guard  lck(_mtx);
+      for (const auto & pinger : _pingers) {
+        rc += pinger.second.InFlight();
+      }
+      return rc;
     }
     
         

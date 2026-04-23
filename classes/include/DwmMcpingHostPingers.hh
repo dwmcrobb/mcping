@@ -92,7 +92,9 @@ namespace Dwm {
 
       uint64_t OutPPS() const
       { return _outpps; }
-        
+
+      uint64_t InFlight() const;
+      
     private:
       boost::asio::io_context               _ioContext;
       uint16_t                              _id;
