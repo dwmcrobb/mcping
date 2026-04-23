@@ -84,7 +84,7 @@ namespace Dwm {
         std::nth_element(r.begin(), pos, r.end());
         return *pos;
       };
-      if (replies.size() > 1) {
+      if (replies.size() > 0) {
         newData.second[4] = rttPercentile(replies, 95) / 1000.0;
         newData.second[3] = rttPercentile(replies, 75) / 1000.0;
         newData.second[2] = rttPercentile(replies, 50) / 1000.0;
@@ -146,33 +146,22 @@ namespace Dwm {
       float  boxWidth = columnIncr / 2;
       float  x = width - offset;
       offset += columnIncr / 20;
-      p->beginPath();
       for (auto rtts = _data.rbegin(); rtts != _data.rend(); ++rtts) {
         if (x < -columnIncr) {
           break;
         }
-        float  wickTop = ToLogScale(rtts->second[4], height) * .25;
-        float  boxTop = ToLogScale(rtts->second[3], height) * .25;
-        float  boxBottom = ToLogScale(rtts->second[1], height) * .25;
-        float  wickBottom = ToLogScale(rtts->second[0], height) * .25;
-        //         p->beginPath();
-#if 0
-        p->rect(x, height - boxTop, boxWidth, boxTop - boxBottom);
-        p->moveTo(x + boxWidth / 2, height - boxTop);
-        p->lineTo(x + boxWidth / 2, height - wickTop);
-        p->moveTo(x + boxWidth / 2, height - boxBottom);
-        p->lineTo(x + boxWidth / 2, height - wickBottom);
-#else
-        p->moveTo(x + boxWidth / 2 - 1, height - wickTop);
-        p->lineTo(x + boxWidth / 2 - 1, height - wickBottom);
-        // p->rect(x, height - boxTop, boxWidth, boxTop - boxBottom);
-#endif
-        // p->stroke();
-        // p->fill();
+        if (rtts->second[2] != 0) {
+          float  wickTop = ToLogScale(rtts->second[4], height) * .25;
+          float  boxTop = ToLogScale(rtts->second[3], height) * .25;
+          float  boxBottom = ToLogScale(rtts->second[1], height) * .25;
+          float  wickBottom = ToLogScale(rtts->second[0], height) * .25;
+          p->beginPath();
+          p->moveTo(x + boxWidth / 2 - 1, height - wickTop);
+          p->lineTo(x + boxWidth / 2 - 1, height - wickBottom);
+          p->stroke();
+        }
         x -= columnIncr;
       }
-       p->stroke();
-      // p->fill();
 
       x = width - offset;
       p->setLineWidth(boxWidth + 2);
@@ -180,16 +169,17 @@ namespace Dwm {
         if (x < -columnIncr) {
           break;
         }
-        float  boxTop = ToLogScale(rtts->second[3], height) * .25;
-        float  boxBottom = ToLogScale(rtts->second[1], height) * .25;
-        p->beginPath();
-        p->moveTo(x + boxWidth / 2, height - boxTop);
-        p->lineTo(x + boxWidth / 2, height - boxBottom);
-        p->stroke();
-        x -= columnIncr;
+        if (rtts->second[2] != 0) {
+          float  boxTop = ToLogScale(rtts->second[3], height) * .25;
+          float  boxBottom = ToLogScale(rtts->second[1], height) * .25;
+          p->beginPath();
+          p->moveTo(x + boxWidth / 2, height - boxTop);
+          p->lineTo(x + boxWidth / 2, height - boxBottom);
+          p->stroke();
+          x -= columnIncr;
+        }
       }
       
-      // p->beginPath();
       p->setStrokeStyle("#00FF00");
       p->setLineWidth(2);
       x = width - offset;
@@ -197,14 +187,15 @@ namespace Dwm {
         if (x < -columnIncr) {
           break;
         }
-        float  y = ToLogScale(rtts->second[2], height) * .25;
-        p->beginPath();
-        p->moveTo(x, height - y);
-        p->lineTo(x + boxWidth, height - y);
-        p->stroke();
+        if (rtts->second[2] != 0) {
+          float  y = ToLogScale(rtts->second[2], height) * .25;
+          p->beginPath();
+          p->moveTo(x, height - y);
+          p->lineTo(x + boxWidth, height - y);
+          p->stroke();
+        }
         x -= columnIncr;
       }
-      // p->stroke();
       p->restore();
       return;
     }

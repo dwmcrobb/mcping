@@ -103,7 +103,7 @@ namespace Dwm {
           _rotationDegrees(0.0), _senseFont(":fonts/FiraCode-Regular.ttf"),
           _tableFont(":fonts/FiraCode-Regular.ttf"),
           _currentTime(true), _coreTemp(0.0), _cpuUtil(0.0), _outpps(0),
-          _showQrcode(false),
+          _inFlight(0), _showQrcode(false),
           _qrcode(qrcodegen::QrCode::encodeText("", qrcodegen::QrCode::Ecc::LOW)),
           _candlePlot()
     {
@@ -613,6 +613,7 @@ namespace Dwm {
       p->setFont(_senseFont);
       DrawCPUUtil(p, size, _senseFont);
       DrawOutputPPS(p, size);
+      DrawInFlight(p, size);
       DrawInterfaceStatus(p, size);
 #ifdef __linux__
       DrawCoreTemp(p, size);
@@ -671,7 +672,6 @@ namespace Dwm {
     {
       if (0 == _outpps) return;
       
-      // static QNanoColor  outPpsColor(0,192,255,192);
       static QNanoColor  outPpsColor(32,144,255,255);
       p->setFillStyle(outPpsColor);
       p->setStrokeStyle(outPpsColor);
@@ -691,6 +691,37 @@ namespace Dwm {
       std::string  s = FMT::format("{:3d} pps", _outpps);
       for (int i = 0; i < s.size(); ++i) {
         p->fillText(QString(s[i]), 0, (size * .5) + (size / 37.5));
+        p->rotate(-incr);
+      }
+      p->restore();
+      
+      return;
+    }
+
+    //------------------------------------------------------------------------
+    void PolarWindow::DrawInFlight(QNanoPainter *p, float size)
+    {
+      static QNanoColor  outPpsColor(32,144,255,255);
+      p->setFillStyle(outPpsColor);
+      p->setStrokeStyle(outPpsColor);
+      if (_inFlight) {
+        p->setLineWidth((size * .01) + 4);
+        p->setLineCap(QNanoPainter::CAP_ROUND);
+        p->beginPath();
+        p->arc(size / 2, size / 2, (size * .470) + 2,
+               (M_PI / 2) + (M_PI / 180),
+               (M_PI / 2) + ((_inFlight * M_PI) / 180), QNanoPainter::WINDING_CW);
+        p->stroke();
+      }
+      p->setLineWidth(2);
+
+      p->save();
+      p->translate(size / 2, size / 2);
+      float  incr = (M_PI / 100);
+      p->rotate(M_PI / 4);
+      std::string  s = FMT::format("{:3d} in flight", _inFlight);
+      for (int i = 0; i < s.size(); ++i) {
+        p->fillText(QString(s[i]), 0, (size * .47)/* + (size / 37.5) */);
         p->rotate(-incr);
       }
       p->restore();
@@ -1271,6 +1302,13 @@ namespace Dwm {
       return;
     }
 
+    //------------------------------------------------------------------------
+    void PolarWindow::UpdateInFlight(uint64_t inFlight)
+    {
+      _inFlight = inFlight;
+      return;
+    }
+    
     //------------------------------------------------------------------------
     void PolarWindow::UpdateInterfaces(const std::map<std::string,LocalInterface> & intfs)
     {

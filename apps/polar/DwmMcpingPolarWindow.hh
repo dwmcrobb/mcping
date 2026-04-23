@@ -79,7 +79,8 @@ namespace Dwm {
       //----------------------------------------------------------------------
       //!  
       //----------------------------------------------------------------------
-      void Update(uint64_t outpps, const std::vector<PingStats> & pingStats)
+      void Update(uint64_t outpps, uint64_t inFlight,
+                  const std::vector<PingStats> & pingStats)
       {
         _data = pingStats;
         double  pktLoss = 0;
@@ -94,6 +95,7 @@ namespace Dwm {
         UpdateCoreTemp();
         UpdateCPUUtil();
         UpdateOutPPS(outpps);
+        UpdateInFlight(inFlight);
       }
 
       void UpdateHistogram(const std::vector<RttDatum> & datum)
@@ -127,6 +129,7 @@ namespace Dwm {
       LowPassFilter<uint32_t,3,LowPassFilterDivisor4>    _cpuUtilFilter;
       float                                 _cpuUtil;
       uint64_t                              _outpps;
+      uint64_t                              _inFlight;
       std::map<std::string,LocalInterface>  _intfs;
       bool                                  _showQrcode;
       qrcodegen::QrCode                     _qrcode;
@@ -158,10 +161,12 @@ namespace Dwm {
       void DrawCoreTemp(QNanoPainter *p, float clocksize);
       void DrawCPUUtil(QNanoPainter *p, float clocksize, QNanoFont & font);
       void DrawOutputPPS(QNanoPainter *p, float clocksize);
+      void DrawInFlight(QNanoPainter *p, float clocksize);
       void DrawInterfaceStatus(QNanoPainter *p, float clocksize);
       void UpdateCoreTemp();
       void UpdateCPUUtil();
       void UpdateOutPPS(uint64_t outpps);
+      void UpdateInFlight(uint64_t inFlight);
       void SetQRCode(const std::string & s);
       void DrawQRCode(QNanoPainter *p, float size);
     };

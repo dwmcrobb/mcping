@@ -80,7 +80,7 @@ namespace Dwm {
             break;
           }
         }
-        if (binit == _data.end()) {
+        if (binit == _data.end() && (datum.RttUsecs() < 0xFFFFFFFF)) {
           --binit;
           ++(binit->second);
         }
