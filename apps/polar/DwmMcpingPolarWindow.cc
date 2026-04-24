@@ -1031,7 +1031,7 @@ namespace Dwm {
         p->setTextAlign(QNanoPainter::ALIGN_RIGHT);
         p->fillText(medianstr.c_str(),
                     cpArea.plotArea().x() + cpArea.plotArea().width() - 2,
-                    cpArea.titleArea().y() + 2);
+                    cpArea.titleArea().y() + 4);
       }
           
       //  xxxxx

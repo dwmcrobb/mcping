@@ -136,10 +136,10 @@ namespace Dwm {
       p->translate(origX, origY);
       // p->setFillStyle(QNanoColor(0,128,255,255));
       // p->setStrokeStyle(QNanoColor(0,128,255,255));
-      p->setStrokeStyle(QNanoColor(0,128,32));
+      p->setStrokeStyle(QNanoColor(0,192,32));
       // p->setStrokeStyle(QNanoColor(0,255,0,192));
       p->setLineCap(QNanoPainter::CAP_BUTT);
-      p->setLineWidth(2);
+      p->setLineWidth(1.5);
       float  columnIncr = width / (_setsToKeep - 1);
       if (columnIncr < 12) {
          columnIncr = 12;
@@ -158,6 +158,8 @@ namespace Dwm {
           float  wickBottom = ToLogScale(rtts->second[0], height) * .25;
           p->beginPath();
           p->moveTo(x + boxWidth / 2 - 1, height - wickTop);
+          p->lineTo(x + boxWidth / 2 - 1, height - boxTop);
+          p->moveTo(x + boxWidth / 2 - 1, height - boxBottom);
           p->lineTo(x + boxWidth / 2 - 1, height - wickBottom);
           p->stroke();
         }
@@ -165,7 +167,10 @@ namespace Dwm {
       }
 
       x = width - offset;
+#if 0
       p->setLineWidth(boxWidth + 2);
+#endif
+      p->setFillStyle("#006000");
       for (auto rtts = _data.rbegin(); rtts != _data.rend(); ++rtts) {
         if (x < -columnIncr) {
           break;
@@ -174,14 +179,19 @@ namespace Dwm {
           float  boxTop = ToLogScale(rtts->second[3], height) * .25;
           float  boxBottom = ToLogScale(rtts->second[1], height) * .25;
           p->beginPath();
+#if 0
           p->moveTo(x + boxWidth / 2, height - boxTop);
           p->lineTo(x + boxWidth / 2, height - boxBottom);
+#else
+          p->rect(x, height - boxTop, boxWidth, boxTop - boxBottom);
+#endif
           p->stroke();
+          p->fill();
           x -= columnIncr;
         }
       }
       
-      p->setStrokeStyle("#00FF00");
+      p->setStrokeStyle(QNanoColor(0xB0, 0xFF, 0xB0, 0xFF));
       p->setLineWidth(2);
       x = width - offset;
       for (auto rtts = _data.rbegin(); rtts != _data.rend(); ++rtts) {
@@ -274,16 +284,15 @@ namespace Dwm {
         float roundedRectXPos = cpArea.plotArea().x() + 2;
         p->setFillStyle(QNanoColor(255,0,0,160));
         p->beginPath();
-        p->roundedRect(roundedRectXPos,
-                       titleArea.y() + (cpArea.titleFontSize() / 2) - 1,
-                       roundedRectWidth, cpArea.titleFontSize() + 2,
+        p->roundedRect(roundedRectXPos, titleArea.y() + 2,
+                       roundedRectWidth, cpArea.titleFontSize() + 4,
                        titleArea.height() / 6);
         p->fill();
         p->setTextAlign(QNanoPainter::ALIGN_CENTER);
-        p->setTextBaseline(QNanoPainter::BASELINE_MIDDLE);
+        p->setTextBaseline(QNanoPainter::BASELINE_TOP);
         p->setFillStyle(QNanoColor(255,255,255,255));
         p->fillText(lossLabel.c_str(), roundedRectXPos + roundedRectWidth/2,
-                    titleArea.y() + titleArea.height() / 2);
+                    titleArea.y() + 4);
       }
       
 #if 0
