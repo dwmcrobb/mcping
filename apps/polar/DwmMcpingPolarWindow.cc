@@ -1028,7 +1028,7 @@ namespace Dwm {
           (medianstr.size() + 1) * .58 * cpArea.titleFontSize();
         p->beginPath();
         p->roundedRect(cpArea.titleArea().x(),
-                       cpArea.titleArea().y() + (cpArea.titleFontSize() / 2) - 1,
+                       cpArea.titleArea().y() + (cpArea.titleFontSize() / 2) - 2,
                        roundedRectWidth, cpArea.titleFontSize() + 2,
                        cpArea.titleArea().height() / 6);
         p->setFillStyle(QNanoColor(0xB0, 0xFF, 0xB0, 0xFF));
