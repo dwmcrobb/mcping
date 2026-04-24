@@ -266,14 +266,12 @@ namespace Dwm {
       }
 
       if (currentLoss > 0) {
-        char  lossLabelBuf[12];
-        memset(lossLabelBuf, 0, sizeof(lossLabelBuf));
         auto  titleArea = cpArea.titleArea();
         auto  yaxis2LabelArea = cpArea.yaxis2LabelArea();
-        snprintf(lossLabelBuf, sizeof(lossLabelBuf), "%4.4g%%", currentLoss);
-        float roundedRectWidth = 9 * .58 * cpArea.titleFontSize();
-        float roundedRectXPos = titleArea.x() + titleArea.width()
-          - (cpArea.yaxisLabelArea().width() + roundedRectWidth);
+        std::string  lossLabel = FMT::format("{:4.4g}% loss", currentLoss);
+        float roundedRectWidth =
+          (lossLabel.size() + 2) * .58 * cpArea.titleFontSize();
+        float roundedRectXPos = cpArea.plotArea().x() + 2;
         p->setFillStyle(QNanoColor(255,0,0,160));
         p->beginPath();
         p->roundedRect(roundedRectXPos,
@@ -282,8 +280,9 @@ namespace Dwm {
                        titleArea.height() / 6);
         p->fill();
         p->setTextAlign(QNanoPainter::ALIGN_CENTER);
+        p->setTextBaseline(QNanoPainter::BASELINE_MIDDLE);
         p->setFillStyle(QNanoColor(255,255,255,255));
-        p->fillText(lossLabelBuf, roundedRectXPos + roundedRectWidth/2,
+        p->fillText(lossLabel.c_str(), roundedRectXPos + roundedRectWidth/2,
                     titleArea.y() + titleArea.height() / 2);
       }
       
