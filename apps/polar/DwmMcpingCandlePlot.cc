@@ -134,9 +134,9 @@ namespace Dwm {
 #endif
       p->save();
       p->translate(origX, origY);
-      // p->setFillStyle(QNanoColor(0,128,255,192));
-      p->setFillStyle(QNanoColor(0,128,255,255));
-      p->setStrokeStyle(QNanoColor(0,128,255,255));
+      // p->setFillStyle(QNanoColor(0,128,255,255));
+      // p->setStrokeStyle(QNanoColor(0,128,255,255));
+      p->setStrokeStyle(QNanoColor(0,255,0,192));
       p->setLineCap(QNanoPainter::CAP_BUTT);
       p->setLineWidth(2);
       float  columnIncr = width / (_setsToKeep - 1);

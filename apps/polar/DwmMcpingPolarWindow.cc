@@ -1104,8 +1104,10 @@ namespace Dwm {
       int  labelX;
       if (pingData.pktLoss < 99) {
         if (highlight) {
-          p->setStrokeStyle("#FFFFFF");
-          p->setFillStyle(QNanoColor(0,128,255,255));
+          // p->setStrokeStyle("#FFFFFF");
+          // p->setFillStyle(QNanoColor(0,128,255,255));
+          p->setStrokeStyle("#B0FFB0");
+          p->setFillStyle(QNanoColor(0,255,0,255));
         }
         else {
           p->setStrokeStyle("#00FF40");
@@ -1155,15 +1157,16 @@ namespace Dwm {
       if (pingData.last.RttUsecs() < 0xFFFFFFFF) {
         float  lastX = toLogScale(pingData.last.RttUsecs() / 1000.0, size);
         p->beginPath();
-        p->circle(lastX, 0, size / 180.0);
-        p->setFillStyle("#0080FF");
+        // p->circle(lastX, 0, size / 180.0);
+        p->circle(lastX, 0, size / 225.0);
+        p->setFillStyle("#B0FFB0");
         p->fill();
       }
       
       //  label
       if (highlight) {
         p->setFont(sg_fontFiraBold);
-        p->setFillStyle("#FFFFFF");
+        p->setFillStyle("#B0FFB0");
       }
       else {
         p->setFont(sg_fontFiraRegular);
