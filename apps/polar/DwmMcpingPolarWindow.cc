@@ -42,6 +42,10 @@
 #include <fstream>
 #include <thread>
 
+#include <QImage>
+#include <QPixmap>
+#include <QScreen>
+
 #include "DwmPortability.hh"
 #include "DwmMcpingCartesianPlotArea.hh"
 #include "DwmMcpingPolarWindow.hh"
@@ -62,7 +66,7 @@ namespace FMT = fmt;
 #  endif
 #endif
 
-extern std::ofstream  g_debugstream;
+extern std::ofstream     g_debugstream;
 
 namespace Dwm {
 
@@ -1346,6 +1350,9 @@ namespace Dwm {
       }
       else if (Qt::Key_I == ev->key()) {
         _showQrcode = (! _showQrcode);
+      }
+      else if (Qt::Key_P == ev->key()) {
+        grabFramebuffer().save("./screenshot.png", "PNG");
       }
       return;
     }
