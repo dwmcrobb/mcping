@@ -686,7 +686,8 @@ namespace Dwm {
     {
       if (0 == _outpps) return;
       
-      static QNanoColor  outPpsColor(32,144,255,255);
+      // static QNanoColor  outPpsColor(32,144,255,255);
+      static QNanoColor  outPpsColor(32,255,144,255);
       p->setFillStyle(outPpsColor);
       p->setStrokeStyle(outPpsColor);
       p->setLineWidth((size * .01) + 4);
@@ -715,10 +716,10 @@ namespace Dwm {
     //------------------------------------------------------------------------
     void PolarWindow::DrawInFlight(QNanoPainter *p, float size)
     {
-      static QNanoColor  outPpsColor(32,144,255,255);
+      static QNanoColor  outPpsColor(32,255,144,255);
       p->setFillStyle(outPpsColor);
       p->setStrokeStyle(outPpsColor);
-      if (_inFlight) {
+      if (_inFlight > 1) {
         p->setLineWidth((size * .01) + 4);
         p->setLineCap(QNanoPainter::CAP_ROUND);
         p->beginPath();
@@ -726,19 +727,20 @@ namespace Dwm {
                (M_PI / 2) + (M_PI / 180),
                (M_PI / 2) + ((_inFlight * M_PI) / 180), QNanoPainter::WINDING_CW);
         p->stroke();
-      }
-      p->setLineWidth(2);
 
-      p->save();
-      p->translate(size / 2, size / 2);
-      float  incr = (M_PI / 100);
-      p->rotate(M_PI / 4);
-      std::string  s = FMT::format("{:3d} in flight", _inFlight);
-      for (int i = 0; i < s.size(); ++i) {
-        p->fillText(QString(s[i]), 0, (size * .47)/* + (size / 37.5) */);
-        p->rotate(-incr);
+        p->setLineWidth(2);
+
+        p->save();
+        p->translate(size / 2, size / 2);
+        float  incr = (M_PI / 100);
+        p->rotate(M_PI / 4);
+        std::string  s = FMT::format("{:3d} in flight", _inFlight);
+        for (int i = 0; i < s.size(); ++i) {
+          p->fillText(QString(s[i]), 0, (size * .47)/* + (size / 37.5) */);
+          p->rotate(-incr);
+        }
+        p->restore();
       }
-      p->restore();
       
       return;
     }
@@ -1031,7 +1033,7 @@ namespace Dwm {
 
       {
         std::string  medianstr =
-          FMT::format("{:4.4g} ms", _candlePlot.CurrentMedian());
+          FMT::format(" median {:4.4g} ms ", _candlePlot.CurrentMedian());
         float  roundedRectWidth =
           (medianstr.size() + 1) * .58 * cpArea.titleFontSize();
         p->beginPath();
@@ -1062,7 +1064,7 @@ namespace Dwm {
       p->setFont(labelFont);
       p->setTextAlign(QNanoPainter::ALIGN_LEFT);
       p->setTextBaseline(QNanoPainter::BASELINE_MIDDLE);
-      p->setFillStyle(QNanoColor(0,192,255,255));
+      p->setFillStyle(QNanoColor(0,255,128,255));
       p->fillText(".1", yaxisLabelArea.x() + 4,
                   (yaxisLabelArea.y() + yaxisLabelArea.height())
                   - toLogScale(0.1, yaxisLabelArea.height(), .25));
