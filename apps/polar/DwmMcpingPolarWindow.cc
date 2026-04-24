@@ -140,7 +140,8 @@ namespace Dwm {
       p->translate(xpos + lineWidth / 2, ypos - lineWidth / 2);
       
       p->setLineWidth(lineWidth);
-      p->setStrokeStyle(QNanoColor(170,103,0,255));
+      // p->setStrokeStyle(QNanoColor(170,103,0,255));
+      p->setStrokeStyle(QNanoColor(0,128,0,255));
       p->setLineCap(QNanoPainter::CAP_ROUND);
       p->beginPath();
       //  draw 'd'
@@ -271,10 +272,12 @@ namespace Dwm {
                                      float size, const QPointF & center,
                                      const struct tm & tms)
     {
+#if 0
       QNanoRadialGradient  gradient(center.x(), center.y(), size * 0.48);
       gradient.setStartColor(QNanoColor(0,64,0,128));
       gradient.setEndColor(QNanoColor(0,160,0,160));
       p->setFillStyle(gradient);
+#endif
       
       TimeValue64  now(true);
       if (now > _currentTime) {
@@ -283,7 +286,27 @@ namespace Dwm {
       TimeValue  handsecs(_currentTime.Secs() % 60, _currentTime.Usecs());
       float secDeg = ((double)(handsecs) * 6) - 90;
       _secHandRad = (secDeg * M_PI) / 180.0;
-      
+
+      p->save();
+#if 1
+      p->translate(center.x(), center.y());
+      p->rotate(_secHandRad);
+      QNanoLinearGradient  gradient(0, size * -0.12, size * 0.48, 0,
+                                    QNanoColor(0,0,0,0),
+                                    QNanoColor(0,255,0,128));
+      p->setFillStyle(gradient);
+      p->beginPath();
+      p->arc(0, 0, toLogScale(100, size), - M_PI/2.0, 0);
+      p->arc(0, 0, toLogScale(0.02, size), 0, -M_PI/2,
+             QNanoPainter::WINDING_CCW);
+      // p->lineTo(0, 0);
+      p->closePath();
+#if 0
+      p->arc(0, 0, 10, 0, - M_PI/180, QNanoPainter::WINDING_CW);
+      p->closePath();
+#endif
+      p->fill();
+#else      
       p->beginPath();
       p->arc(center.x(), center.y(), toLogScale(100, size),
              _secHandRad - M_PI/360.0, _secHandRad + M_PI/360.0);
@@ -292,6 +315,8 @@ namespace Dwm {
              QNanoPainter::WINDING_CW);
       p->closePath();
       p->fill();
+#endif
+      p->restore();
       return;
     }
     
@@ -330,13 +355,16 @@ namespace Dwm {
                                    const struct tm & tms)
     {
       QNanoRadialGradient  gradient(center.x(), center.y(), size * 0.25);
-      gradient.setStartColor(QNanoColor(0,96,192,160));
-      gradient.setEndColor(QNanoColor(0,96,192,255));
+      // gradient.setStartColor(QNanoColor(0,96,192,160));
+      // gradient.setEndColor(QNanoColor(0,96,192,255));
+      gradient.setStartColor(QNanoColor(0,255,0,96));
+      gradient.setEndColor(QNanoColor(0,255,0,160));
       p->setFillStyle(gradient);
       float  hourDeg = ((tms.tm_hour % 12) * 30.0) + (tms.tm_min * 0.5);
       hourDeg -= 90;
       float  hourRad = (hourDeg * M_PI) / 180.0;
-      p->setStrokeStyle("#0090FF");
+      // p->setStrokeStyle("#0090FF");
+      p->setStrokeStyle("#00FF00");
       p->setLineWidth(1);
 
       p->save();
