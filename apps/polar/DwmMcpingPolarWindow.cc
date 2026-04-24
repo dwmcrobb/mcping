@@ -272,13 +272,6 @@ namespace Dwm {
                                      float size, const QPointF & center,
                                      const struct tm & tms)
     {
-#if 0
-      QNanoRadialGradient  gradient(center.x(), center.y(), size * 0.48);
-      gradient.setStartColor(QNanoColor(0,64,0,128));
-      gradient.setEndColor(QNanoColor(0,160,0,160));
-      p->setFillStyle(gradient);
-#endif
-      
       TimeValue64  now(true);
       if (now > _currentTime) {
         _currentTime = now;
@@ -288,7 +281,6 @@ namespace Dwm {
       _secHandRad = (secDeg * M_PI) / 180.0;
 
       p->save();
-#if 1
       p->translate(center.x(), center.y());
       p->rotate(_secHandRad);
       QNanoLinearGradient  gradient(0, size * -0.12, size * 0.48, 0,
@@ -301,21 +293,16 @@ namespace Dwm {
              QNanoPainter::WINDING_CCW);
       // p->lineTo(0, 0);
       p->closePath();
-#if 0
-      p->arc(0, 0, 10, 0, - M_PI/180, QNanoPainter::WINDING_CW);
-      p->closePath();
-#endif
       p->fill();
-#else      
+
+      p->setFillStyle(g_greenColor);
       p->beginPath();
-      p->arc(center.x(), center.y(), toLogScale(100, size),
-             _secHandRad - M_PI/360.0, _secHandRad + M_PI/360.0);
-      p->arc(center.x(), center.y(), 10,
-             _secHandRad + M_PI_2, _secHandRad - M_PI_2,
-             QNanoPainter::WINDING_CW);
+      p->moveTo(size *.46, size *.012);
+      p->lineTo(size *.46, size * -.012);
+      p->lineTo(size * .48, 0);
       p->closePath();
       p->fill();
-#endif
+
       p->restore();
       return;
     }
@@ -868,7 +855,7 @@ namespace Dwm {
     {
       static const QNanoColor  bgColors[2] = {
         QNanoColor(0,0,0,255),
-        QNanoColor(0,60,60,192)
+        QNanoColor(0,60,10,192)
       };
 
       static bool    needScrolling = false;
@@ -981,7 +968,8 @@ namespace Dwm {
       p->setStrokeStyle(barStrokeColor);
       QNanoColor  barFillColor(0,192,0,128);
       p->setFillStyle(barFillColor);
-
+      p->setLineWidth(1);
+      
       float  binX = 0;
       p->beginPath();
       for (auto binit = histoData.cbegin(); binit != histoData.cend(); ++binit) {
@@ -1130,6 +1118,8 @@ namespace Dwm {
         // p->stroke();
       }
 
+      p->setLineWidth(1.5);
+      
       bool  highlight = NodeInSecondHandPath(angleRad, boxWidth / 1.9);
       int  labelX;
       if (pingData.pktLoss < 99) {
