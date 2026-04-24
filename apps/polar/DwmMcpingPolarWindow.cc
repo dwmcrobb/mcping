@@ -969,11 +969,13 @@ namespace Dwm {
       QNanoColor  barFillColor(0,192,0,128);
       p->setFillStyle(barFillColor);
       p->setLineWidth(1);
-      
+
+      float  barHeightRatio =
+        plotArea.height() - ((barWidth / 4) / FIRA_FONT_RATIO);
       float  binX = 0;
       p->beginPath();
       for (auto binit = histoData.cbegin(); binit != histoData.cend(); ++binit) {
-        int  barHeight = (binit->second * plotArea.height()) / maxValue;
+        int  barHeight = (binit->second * barHeightRatio) / maxValue;
         if (barHeight > 0) {
           p->rect(plotArea.x() + binX,
                   plotArea.y() + (plotArea.height() - barHeight),
@@ -1010,7 +1012,7 @@ namespace Dwm {
       labelFont.setPixelSize((barWidth / 4) / FIRA_FONT_RATIO);
       p->setFont(labelFont);
       for (auto binit = histoData.cbegin(); binit != histoData.cend(); ++binit) {
-        int  barHeight = (binit->second * plotArea.height()) / maxValue;
+        int  barHeight = (binit->second * barHeightRatio) / maxValue;
         if (barHeight > 0) {
           std::string  count = FMT::format("{:d}", binit->second);
           p->fillText(count.c_str(), plotArea.x() + binX + barWidth/2,
