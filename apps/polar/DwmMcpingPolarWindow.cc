@@ -546,8 +546,8 @@ namespace Dwm {
     {
       int    fontSize = size / 20;
       float  offset = fontSize / 2.0;
-      QNanoFont font(_senseFont);
-      // QNanoFont font(QNanoFont::DEFAULT_FONT_NORMAL);
+      // QNanoFont font(_senseFont);
+      QNanoFont font(QNanoFont::DEFAULT_FONT_NORMAL);
       font.setPixelSize(fontSize);
       p->setFont(font);
       std::string  timestr =
@@ -558,7 +558,12 @@ namespace Dwm {
       p->setFillStyle("#A0FFA0");
       for (int i = 0; i < timestr.size(); ++i) {
         p->fillText(QString(timestr[i]), 0, (-size / 2) - offset);
-        p->rotate(M_PI / 60);
+        if (timestr[i] == ':') {
+          p->rotate(M_PI / 100);
+        }
+        else {
+          p->rotate(M_PI / 60);
+        }
       }
       p->restore();
       
@@ -600,47 +605,48 @@ namespace Dwm {
                                       const QPointF & center)
     {
       p->save();
-      QNanoFont font(_senseFont);
-      font.setPixelSize(size * .10);
+      // QNanoFont font(_senseFont);
+      QNanoFont font(QNanoFont::DEFAULT_FONT_NORMAL);
+      font.setPixelSize(size * .08);
       p->setFont(font);
-      p->setFillStyle("#003000");
+      p->setFillStyle("#004000");
       p->setTextBaseline(QNanoPainter::BASELINE_MIDDLE);
       p->setTextAlign(QNanoPainter::QNanoPainter::ALIGN_CENTER);
       p->translate(center);
-      p->fillText("3", size * .42, 0);
+      p->fillText("3", size * .43, 0);
 
-      float  x = cos(M_PI/6.0) * (size * .42);
-      float  y = sin(M_PI/6.0) * (size * .42);
+      float  x = cos(M_PI/6.0) * (size * .43);
+      float  y = sin(M_PI/6.0) * (size * .43);
       p->fillText("4", x, y);
-      x = cos(M_PI/3.0) * (size * .42);
-      y = sin(M_PI/3.0) * (size * .42);
+      x = cos(M_PI/3.0) * (size * .43);
+      y = sin(M_PI/3.0) * (size * .43);
       p->fillText("5", x, y);
       x = 0;
-      y = (size * .42);
+      y = (size * .43);
       p->fillText("6", x, y);
-      x = cos((M_PI * 2) / 3) * (size * .42);
-      y = sin((M_PI * 2) / 3) * (size * .42);
+      x = cos((M_PI * 2) / 3) * (size * .43);
+      y = sin((M_PI * 2) / 3) * (size * .43);
       p->fillText("7", x, y);
-      x = cos((M_PI * 5) / 6) * (size * .42);
-      y = sin((M_PI * 5) / 6) * (size * .42);
+      x = cos((M_PI * 5) / 6) * (size * .43);
+      y = sin((M_PI * 5) / 6) * (size * .43);
       p->fillText("8", x, y);
-      x = size * -.42;
+      x = size * -.43;
       y = 0;
       p->fillText("9", x, y);
-      x = cos(M_PI/6.0) * (size * -.40);
-      y = sin(M_PI/6.0) * (size * -.40);
+      x = cos(M_PI/6.0) * (size * -.41);
+      y = sin(M_PI/6.0) * (size * -.41);
       p->fillText("10", x, y);
-      x = cos(M_PI/3.0) * (size * -.40);
-      y = sin(M_PI/3.0) * (size * -.40);
+      x = cos(M_PI/3.0) * (size * -.41);
+      y = sin(M_PI/3.0) * (size * -.41);
       p->fillText("11", x, y);
       x = 0;
-      y = (size * -.40);
+      y = (size * -.41);
       p->fillText("12", x, y);
-      x = cos(M_PI/3.0) * (size * .41);
-      y = sin(M_PI/3.0) * (size * -.41);
+      x = cos(M_PI/3.0) * (size * .42);
+      y = sin(M_PI/3.0) * (size * -.42);
       p->fillText("1", x, y);
-      x = cos(M_PI/6.0) * (size * .42);
-      y = sin(M_PI/6.0) * (size * -.42);
+      x = cos(M_PI/6.0) * (size * .43);
+      y = sin(M_PI/6.0) * (size * -.43);
       p->fillText("2", x, y);
       p->restore();
       return;
