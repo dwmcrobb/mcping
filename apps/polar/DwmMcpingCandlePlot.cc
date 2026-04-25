@@ -249,11 +249,11 @@ namespace Dwm {
         x -= columnIncr;
       }
       p->restore();
+      auto  yaxis2LabelArea = cpArea.yaxis2LabelArea();
+      p->setFillStyle(QNanoColor(0,0,0,255));
+      p->fillRect(yaxis2LabelArea);
       if (showingLoss) {
         //  draw packet loss yaxis
-        auto  yaxis2LabelArea = cpArea.yaxis2LabelArea();
-        p->setFillStyle(QNanoColor(0,0,0,255));
-        p->fillRect(yaxis2LabelArea);
         QNanoFont labelFont(":fonts/FiraCode-Regular.ttf");
         labelFont.setPixelSize(cpArea.yaxis2LabelFontSize());
         p->setFont(labelFont);
