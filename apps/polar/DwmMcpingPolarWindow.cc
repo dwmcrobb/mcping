@@ -594,6 +594,57 @@ namespace Dwm {
 
       return;
     }
+
+    //------------------------------------------------------------------------
+    void PolarWindow::DrawClockDigits(QNanoPainter *p, float size,
+                                      const QPointF & center)
+    {
+      p->save();
+      QNanoFont font(_senseFont);
+      font.setPixelSize(size * .10);
+      p->setFont(font);
+      p->setFillStyle("#003000");
+      p->setTextBaseline(QNanoPainter::BASELINE_MIDDLE);
+      p->setTextAlign(QNanoPainter::QNanoPainter::ALIGN_CENTER);
+      p->translate(center);
+      p->fillText("3", size * .42, 0);
+
+      float  x = cos(M_PI/6.0) * (size * .42);
+      float  y = sin(M_PI/6.0) * (size * .42);
+      p->fillText("4", x, y);
+      x = cos(M_PI/3.0) * (size * .42);
+      y = sin(M_PI/3.0) * (size * .42);
+      p->fillText("5", x, y);
+      x = 0;
+      y = (size * .42);
+      p->fillText("6", x, y);
+      x = cos((M_PI * 2) / 3) * (size * .42);
+      y = sin((M_PI * 2) / 3) * (size * .42);
+      p->fillText("7", x, y);
+      x = cos((M_PI * 5) / 6) * (size * .42);
+      y = sin((M_PI * 5) / 6) * (size * .42);
+      p->fillText("8", x, y);
+      x = size * -.42;
+      y = 0;
+      p->fillText("9", x, y);
+      x = cos(M_PI/6.0) * (size * -.40);
+      y = sin(M_PI/6.0) * (size * -.40);
+      p->fillText("10", x, y);
+      x = cos(M_PI/3.0) * (size * -.40);
+      y = sin(M_PI/3.0) * (size * -.40);
+      p->fillText("11", x, y);
+      x = 0;
+      y = (size * -.40);
+      p->fillText("12", x, y);
+      x = cos(M_PI/3.0) * (size * .41);
+      y = sin(M_PI/3.0) * (size * -.41);
+      p->fillText("1", x, y);
+      x = cos(M_PI/6.0) * (size * .42);
+      y = sin(M_PI/6.0) * (size * -.42);
+      p->fillText("2", x, y);
+      p->restore();
+      return;
+    }
     
     //------------------------------------------------------------------------
     void PolarWindow::DrawClock(QNanoPainter *p, float size,
@@ -609,6 +660,7 @@ namespace Dwm {
       DrawMcping(p, size * .8, (size / 12) * .516696481811, size/12);
       p->setLineWidth(4);
       DrawClockTickMarks(p, size, center);
+      DrawClockDigits(p, size, center);
       DrawMinuteHand(p, size, center, tm);
       DrawHourHand(p, size, center, tm);
       DrawSecondHand(p, size, center, tm);
