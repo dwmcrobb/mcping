@@ -640,7 +640,7 @@ namespace Dwm {
       y = sin(M_PI/3.0) * (size * -.41);
       p->fillText("11", x, y);
       x = 0;
-      y = (size * -.41);
+      y = (size * -.42);
       p->fillText("12", x, y);
       x = cos(M_PI/3.0) * (size * .42);
       y = sin(M_PI/3.0) * (size * -.42);
