@@ -77,6 +77,7 @@ namespace Dwm {
     static const QNanoColor  g_redColor(255,0,0);
     static const QNanoColor  g_red160(255,0,0,160);
     static const QNanoColor  g_blackColor(0,0,0);
+    static const QNanoColor  g_whiteColor(255,255,255);
 
     static const std::string  sg_dayOfWeek[7] = {
       "Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"
@@ -232,6 +233,8 @@ namespace Dwm {
       DrawDwm(p, width() * 3 / 4, (width() / 4) * .516696481811, width() / 4);
 #endif
       DrawNodes(p);
+      DrawQRCode(p, size);
+      return;
     }
     
     //------------------------------------------------------------------------
@@ -524,15 +527,17 @@ namespace Dwm {
         int    cellSize = (qrSize / (_qrcode.getSize() + 4));
         p->save();
         p->translate(0, size - qrSize);
+        p->setFillStyle(g_blackColor);
+        p->fillRect(0, 0, qrSize, qrSize);
         p->beginPath();
         for (int y = -2; y < _qrcode.getSize() + 2; ++y) {
           for (int x = -2; x < _qrcode.getSize() + 2; ++x) {
             if (! _qrcode.getModule(x, y)) {
-              p->rect((x+2) * cellSize, (y+2) * cellSize, cellSize, cellSize);
+              p->rect((x+4) * cellSize, (y+4) * cellSize, cellSize, cellSize);
             }
           }
         }
-        p->setFillStyle("#FFFFFF");
+        p->setFillStyle(g_whiteColor);
         p->fill();
         p->restore();
       }
@@ -662,8 +667,8 @@ namespace Dwm {
       p->setFillStyle("#60FF60");
       DrawDateTimeText(p, size, center, tm);
       
-      DrawDwm(p, size * .85, size, size/12);
-      DrawMcping(p, size * .8, (size / 12) * .516696481811, size/12);
+      DrawDwm(p, size - (size / 12), size * .99, size/12);
+      DrawMcping(p, size * .84, (size / 12) * .516696481811, size/12);
       p->setLineWidth(4);
       DrawClockTickMarks(p, size, center);
       DrawClockDigits(p, size, center);
@@ -681,8 +686,6 @@ namespace Dwm {
 #ifdef __linux__
       DrawCoreTemp(p, size);
 #endif
-      DrawQRCode(p, size);
-      
       return;
     }
 
@@ -1271,7 +1274,7 @@ namespace Dwm {
       if (! _data.empty()) {
         float  size = std::min(width(), height());
         QPointF  center(height() / 2, height() / 2);
-        
+        p->save();
         p->translate(center.x(), center.y());
         float  angleRad = (_rotationDegrees * M_PI) / 180.0;
         p->rotate(angleRad);
@@ -1296,6 +1299,7 @@ namespace Dwm {
           p->rotate((2 * M_PI) / _data.size());
           angleRad += (2 * M_PI) / _data.size();
         }
+        p->restore();
       }
       return;
     }
