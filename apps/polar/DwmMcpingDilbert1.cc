@@ -150,13 +150,54 @@ namespace Dwm {
     {
       return g_dilbert1.size();
     }
+
+    static std::string GetStringOfColor(char color, const std::string & str,
+                                        const std::string & mask)
+    {
+      std::string  rc;
+      size_t  strSize = str.size();
+      if (strSize >= mask.size()) {
+        size_t  lastPos = mask.find_last_of(color);
+        if (lastPos != string::npos) {
+          for (size_t i = 0; i <= lastPos; ++i) {
+            if (mask[i] == color) {
+              rc += str[i];
+            }
+            else {
+              rc += ' ';
+            }
+          }
+        }
+      }
+      return rc;
+    }
     
     //------------------------------------------------------------------------
-    //!  
+    void Dilbert1::MakeMasked()
+    {
+      static const unordered_map<char,QNanoColor>  colors = {
+        { 'f', QNanoColor(255,231,186,255) },
+        { 'g', QNanoColor(0,255,255,255) },
+        { 's', QNanoColor(255,255,255,255) },
+        { 't', QNanoColor(255,0,0,255) }
+      };
+      
+      for (const auto color : colors) {
+        for (size_t ln = 0; ln < g_dilbert1.size(); ++ln) {
+          _masked[color.second].push_back(QString::fromStdString(GetStringOfColor(color.first, g_dilbert1[ln], g_dilbertmask1[ln])));
+        }
+      }
+      return;
+    }
+    
     //------------------------------------------------------------------------
     void Dilbert1::Draw(QNanoPainter *p, float origX, float origY,
                         float size)
     {
+      if (_masked.empty()) {
+        MakeMasked();
+      }
+      
       static const unordered_map<char,QNanoColor>  colors = {
         { 'f', QNanoColor(255,231,186,255) },
         { 'g', QNanoColor(0,255,255,255) },
@@ -169,15 +210,14 @@ namespace Dwm {
       p->save();
       p->translate(origX, origY + fontSize);
       p->setFont(_font);
-      for (const auto color : colors) {
-        p->setFillStyle(color.second);
-        for (int ln = 0; ln < g_dilbert1.size(); ++ln) {
-          for (int c = 0; c < g_dilbert1[ln].size(); ++c) {
-            if (g_dilbertmask1[ln][c] == color.first) {
-              p->fillText(QString(g_dilbert1[ln][c]), c * fontSize *.58,
-                          ln * fontSize);
-            }
+      for (const auto & colorStrings : _masked) {
+        p->setFillStyle(colorStrings.first);
+        size_t  ln = 0;
+        for (const auto & colorString : colorStrings.second) {
+          if (! colorString.empty()) {
+            p->fillText(colorString, 0, ln * fontSize);
           }
+          ++ln;
         }
       }
       p->restore();

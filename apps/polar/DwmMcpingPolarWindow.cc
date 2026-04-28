@@ -225,7 +225,7 @@ namespace Dwm {
         DrawStatsTable(p);
         DrawHistogram(p);
       }
-#if 0
+#if 1
       Dilbert1  dilbert1;
       dilbert1.Draw(p, width() * 3 / 4, 0, width() / 4);
 #endif
@@ -545,6 +545,23 @@ namespace Dwm {
     }
 
     //------------------------------------------------------------------------
+    static float TextWidth(QNanoPainter *p, const QString & text) 
+    {
+      static const QString  space("n");
+      if (" " == text) {
+        return p->textBoundingBox(space, 0, 0).width();
+      }
+      return p->textBoundingBox(text, 0, 0).width();
+    }
+
+    //------------------------------------------------------------------------
+    static float TextArcAngle(QNanoPainter *p, const QString & text,
+                              float radius)
+    {
+      return asin((TextWidth(p, text)) / radius);
+    }
+    
+    //------------------------------------------------------------------------
     void PolarWindow::DrawDateTimeText(QNanoPainter *p, float size,
                                        const QPointF & center,
                                        const struct tm & tm)
@@ -555,6 +572,8 @@ namespace Dwm {
       QNanoFont font(QNanoFont::DEFAULT_FONT_NORMAL);
       font.setPixelSize(fontSize);
       p->setFont(font);
+      p->setTextAlign(QNanoPainter::QNanoPainter::ALIGN_CENTER);
+
       std::string  timestr =
         FMT::format("{:2d}:{:02d}:{:02d}", tm.tm_hour, tm.tm_min, tm.tm_sec);
       p->save();
@@ -563,12 +582,7 @@ namespace Dwm {
       p->setFillStyle("#A0FFA0");
       for (int i = 0; i < timestr.size(); ++i) {
         p->fillText(QString(timestr[i]), 0, (-size / 2) - offset);
-        if (timestr[i] == ':') {
-          p->rotate(M_PI / 100);
-        }
-        else {
-          p->rotate(M_PI / 60);
-        }
+        p->rotate(M_PI / 60);
       }
       p->restore();
       
@@ -579,11 +593,13 @@ namespace Dwm {
         FMT::format("{} {:02d}", sg_month[tm.tm_mon % 12], tm.tm_mday);
       p->save();
       p->translate(size / 2, size / 2);
-      p->rotate(-0.29 * M_PI);
+      p->rotate(-0.28 * M_PI);
       p->setFillStyle("#30FF30");
+      float  txtRadius = (size / 2) + (offset * 1.05);
       for (int i = 0; i < datestr.size(); ++i) {
-        p->fillText(QString(datestr[i]), 0, (-size / 2) - offset);
-        p->rotate(M_PI / 75);
+        QString  tmpstr(datestr[i]);
+        p->fillText(tmpstr, 0, -txtRadius);
+        p->rotate(TextArcAngle(p, tmpstr, txtRadius) * 1.1);
       }
       p->restore();
       
@@ -596,9 +612,11 @@ namespace Dwm {
       p->translate(size / 2, size / 2);
       p->rotate(-0.265 * M_PI);
       p->setFillStyle("#30FF30");
+      p->setTextAlign(QNanoPainter::ALIGN_LEFT);
       for (int i = 0; i < daystr.size(); ++i) {
-        p->fillText(QString(daystr[i]), 0, (-size / 2) - offset);
-        p->rotate(M_PI / 90);
+        QString  tmpstr(daystr[i]);
+        p->fillText(tmpstr, 0, (-size / 2) - offset);
+        p->rotate(TextArcAngle(p, tmpstr, (size / 2) + offset) * 1.1);
       }
       p->restore();
 

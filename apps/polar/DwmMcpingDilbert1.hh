@@ -40,12 +40,45 @@
 #ifndef _DWMMCPINGDILBERT1_HH_
 #define _DWMMCPINGDILBERT1_HH_
 
+#include <map>
+#include <vector>
+#include <QString>
+
 #include "DwmMcpingAsciiArt.hh"
 
 namespace Dwm {
 
   namespace Mcping {
 
+    class QNanoColorLess
+    {
+    public:
+      //----------------------------------------------------------------------
+      //!  
+      //----------------------------------------------------------------------
+      inline bool operator () (const QNanoColor & clr1,
+                               const QNanoColor & clr2) const
+      {
+        if (clr1.red() < clr2.red()) {
+          return true;
+        }
+        else if (clr1.red() == clr2.red()) {
+          if (clr1.green() < clr2.green()) {
+            return true;
+          }
+          else if (clr1.green() == clr2.green()) {
+            if (clr1.blue() < clr2.blue()) {
+              return true;
+            }
+            else if (clr1.blue() == clr2.blue()) {
+              return (clr1.alpha() < clr2.alpha());
+            }
+          }
+        }
+        return false;
+      }
+    };
+    
     //------------------------------------------------------------------------
     //!  
     //------------------------------------------------------------------------
@@ -57,6 +90,11 @@ namespace Dwm {
       int Width() const override;
       void Draw(QNanoPainter *p, float origX, float origY,
                 float size) override;
+
+    private:
+      std::map<QNanoColor,std::vector<QString>,QNanoColorLess>  _masked;
+
+      void MakeMasked();
     };
     
   }  // namespace Mcping

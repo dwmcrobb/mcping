@@ -282,15 +282,20 @@ namespace Dwm {
         float roundedRectWidth =
           (lossLabel.size() + 2) * .58 * cpArea.titleFontSize();
         float roundedRectXPos = cpArea.plotArea().x() + 2;
-        p->setFillStyle(QNanoColor(255,0,0,160));
-        p->beginPath();
-        p->roundedRect(roundedRectXPos, titleArea.y() + 2,
-                       roundedRectWidth, cpArea.titleFontSize() + 4,
-                       titleArea.height() / 6);
-        p->fill();
+        if (currentLoss > 0.5) {
+          p->setFillStyle(QNanoColor(255,0,0,160));
+          p->beginPath();
+          p->roundedRect(roundedRectXPos, titleArea.y() + 2,
+                         roundedRectWidth, cpArea.titleFontSize() + 4,
+                         titleArea.height() / 6);
+          p->fill();
+          p->setFillStyle(QNanoColor(255,255,255,255));
+        }
+        else {
+          p->setFillStyle(QNanoColor(255,0,0,255));
+        }
         p->setTextAlign(QNanoPainter::ALIGN_CENTER);
         p->setTextBaseline(QNanoPainter::BASELINE_TOP);
-        p->setFillStyle(QNanoColor(255,255,255,255));
         p->fillText(lossLabel.c_str(), roundedRectXPos + roundedRectWidth/2,
                     titleArea.y() + 4);
       }
