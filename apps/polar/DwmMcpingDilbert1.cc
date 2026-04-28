@@ -214,7 +214,7 @@ namespace Dwm {
         p->setFillStyle(colorStrings.first);
         size_t  ln = 0;
         for (const auto & colorString : colorStrings.second) {
-          if (! colorString.empty()) {
+          if (! colorString.isEmpty()) {
             p->fillText(colorString, 0, ln * fontSize);
           }
           ++ln;
