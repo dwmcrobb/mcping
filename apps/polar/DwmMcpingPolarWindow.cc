@@ -225,10 +225,11 @@ namespace Dwm {
         DrawStatsTable(p);
         DrawHistogram(p);
       }
-#if 1
+#if 0
       Dilbert1  dilbert1;
       dilbert1.Draw(p, width() * 3 / 4, 0, width() / 4);
 #endif
+      _mcroverAlerts.Draw(p, width() * 2/3, 0, height() * .6);
 #if 0
       DrawDwm(p, width() * 3 / 4, (width() / 4) * .516696481811, width() / 4);
 #endif
@@ -1436,7 +1437,18 @@ namespace Dwm {
       }
       return;
     }
-    
+
+    //------------------------------------------------------------------------
+    //!  
+    //------------------------------------------------------------------------
+    void PolarWindow::UpdateMcroverAlerts()
+    {
+      time_t  now = time((time_t *)0);
+      if (now > (_mcroverAlerts.LastFetchTime() + 10)) {
+        _mcroverAlerts.GetAlerts();
+      }
+      return;
+    }
     
   }  // namespace Mcping
 

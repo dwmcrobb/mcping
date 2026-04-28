@@ -8,19 +8,23 @@ QT += core gui widgets gui-private
 DEFINES += QCUSTOMPLOT_USE_OPENGL
 SOURCES += polar.cc DwmMcpingPolarWindow.cc DwmMcpingHistogramData.cc
 SOURCES += DwmMcpingBinaryClock.cc qrcodegen.cc DwmMcpingCandlePlot.cc
-SOURCES += DwmMcpingDilbert1.cc DwmMcpingCartesianPlotArea.cc
+SOURCES += DwmMcpingMcroverAlerts.cc DwmMcpingDilbert1.cc
+SOURCES += DwmMcpingCartesianPlotArea.cc
 HEADERS += DwmMcpingPolarWindow.hh DwmMcpingHistogramData.hh
 HEADERS += DwmMcpingBinaryClock.hh qrcodegen.hh DwmMcpingCandlePlot.hh
-HEADERS += DwmMcpingDilbert1.hh DwmMcpingCartesianPlotArea.hh
+HEADERS += DwmMcpingMcroverAlerts.hh DwmMcpingDilbert1.hh
+HEADERS += DwmMcpingCartesianPlotArea.hh
 INCLUDEPATH += . ../../classes/include
 INCLUDEPATH += /usr/local/include/libDwm
 INCLUDEPATH += /opt/local/include
 INCLUDEPATH += /opt/local/libexec/boost/1.81/include
+INCLUDEPATH += /usr/local/include/libMcrover /usr/local/include/libDwmWebUtils
+INCLUDEPATH += /usr/local/include/
 contains(INCLUDEPATH,/usr/include) {
     INCLUDEPATH -= /usr/include
 }
 LIBS += ../../classes/lib/libDwmMcping.a
 # LIBS += -Wl,-rpath /usr/local/lib -L/opt/local/lib -L/usr/local/lib -L/opt/local/libexec/boost/1.81/lib -lDwmDns -lDwm -lbz2 -lboost_iostreams -lz -ltermcap -lxxhash -lssl -lcrypto -lDwmCredence -lsodium -lpcap
-LIBS += @EXTLIBS@
+LIBS += @EXTLIBS@ @LIBDNET@
 RESOURCES = polar.qrc
 include(libqnanopainter/include.pri)

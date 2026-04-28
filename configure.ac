@@ -19,9 +19,10 @@ DWM_SET_PTHREADFLAGS
 
 OSLIBS=""
 LIBTOOL="libtool"
+LIBDNET=""
 
 case $host_os in
-  freebsd1[[0123]]*)
+  freebsd1[[01234]]*)
     CXXFLAGS="-O2"
     LDFLAGS=""
     ;;
@@ -29,6 +30,7 @@ case $host_os in
     CXXFLAGS="-O2"
     DEBARCH=`dpkg --print-architecture`
     AC_SUBST(DEBARCH)
+    LIBDNET="-ldumbnet"
     ;;
   darwin*)
     CC="clang++"
@@ -36,15 +38,19 @@ case $host_os in
     CXXFLAGS="${CXXFLAGS} -stdlib=libc++"
     LDFLAGS="${LDFLAGS} -g -O2 -stdlib=libc++"
     LIBTOOL="glibtool"
+    LIBDNET="-L/opt/local/lib -ldnet"
     ;;
 esac
 AC_SUBST(LIBTOOL)
+AC_SUBST(LIBDNET)
 
 echo "host_os ${host_os}"
 
 DWM_REQUIRES_DWMPKG(dwmgmk,0.0.0)
 DWM_REQUIRES_DWMPKG(libDwm,0.9.22)
 DWM_REQUIRES_DWMPKG(DwmDns,0.2.10)
+DWM_REQUIRES_DWMPKG(mclog,0.0.14)
+DWM_REQUIRES_DWMPKG(mcrover,0.1.27)
 
 dnl  Check for C++20
 DWM_CHECK_CPLUSPLUS_20
@@ -59,15 +65,18 @@ fi
 
 DWM_CHECK_PKG(libsodium)
 DWM_CHECK_PKG(ncursesw)
+DWM_CHECK_PKG(mcrover)
+DWM_CHECK_PKG(mclog)
 DWM_CHECK_PKG(DwmDns)
-DWM_CHECK_PKG(libDwm)
+dnl DWM_CHECK_PKG(libDwm)
 AC_SUBST(PC_REQ_PKGS)
 
 PKG_EXTINCS=`pkg-config --cflags-only-I ${PC_PKGS}`
 PKG_EXTLIBS=`pkg-config --libs ${PC_PKGS}`
 
 EXTINCS=`dwmgmk_uniqleft ${PKG_EXTINCS} ${EXTINCS}`
-EXTLIBS=`dwmgmk_uniqleft ${PKG_EXTLIBS} ${EXTLIBS}`
+dnl EXTLIBS=`dwmgmk_uniqleft ${PKG_EXTLIBS} ${EXTLIBS}`
+EXTLIBS="${PKG_EXTLIBS} ${EXTLIBS}"
 
 AC_SUBST(EXTINCS)
 AC_SUBST(EXTLIBS)

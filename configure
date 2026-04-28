@@ -631,6 +631,7 @@ OSLIBS
 EXTLIBS
 EXTINCS
 PC_REQ_PKGS
+LIBDNET
 LIBTOOL
 DEBARCH
 PTHREADLDFLAGS
@@ -4307,9 +4308,10 @@ printf "%s\n" "
 
 OSLIBS=""
 LIBTOOL="libtool"
+LIBDNET=""
 
 case $host_os in
-  freebsd1[0123]*)
+  freebsd1[01234]*)
     CXXFLAGS="-O2"
     LDFLAGS=""
     ;;
@@ -4317,6 +4319,7 @@ case $host_os in
     CXXFLAGS="-O2"
     DEBARCH=`dpkg --print-architecture`
 
+    LIBDNET="-ldumbnet"
     ;;
   darwin*)
     CC="clang++"
@@ -4324,8 +4327,10 @@ case $host_os in
     CXXFLAGS="${CXXFLAGS} -stdlib=libc++"
     LDFLAGS="${LDFLAGS} -g -O2 -stdlib=libc++"
     LIBTOOL="glibtool"
+    LIBDNET="-L/opt/local/lib -ldnet"
     ;;
 esac
+
 
 
 echo "host_os ${host_os}"
@@ -4445,6 +4450,90 @@ printf %s "checking for required DwmDns... " >&6; }
       if test ${dwm_pkg_version_installed} -lt ${dwm_pkg_version_minimum} ; then
          { printf "%s\n" "$as_me:${as_lineno-$LINENO}: result: need at least version 0.2.10 of DwmDns!!!" >&5
 printf "%s\n" "need at least version 0.2.10 of DwmDns!!!" >&6; }
+	 exit 1
+      fi
+    fi
+    { printf "%s\n" "$as_me:${as_lineno-$LINENO}: result: found version ${dwm_pkg_full_version}" >&5
+printf "%s\n" "found version ${dwm_pkg_full_version}" >&6; }
+  else
+    { printf "%s\n" "$as_me:${as_lineno-$LINENO}: result: not found!!!" >&5
+printf "%s\n" "not found!!!" >&6; }
+    exit 1
+  fi
+
+
+  if test 2 -gt 1 ; then
+    { printf "%s\n" "$as_me:${as_lineno-$LINENO}: checking for required mclog version >= 0.0.14" >&5
+printf %s "checking for required mclog version >= 0.0.14... " >&6; }
+  else
+    { printf "%s\n" "$as_me:${as_lineno-$LINENO}: checking for required mclog" >&5
+printf %s "checking for required mclog... " >&6; }
+  fi
+  pkg-config --exists mclog
+  if test $? -eq 0 ; then
+    dwm_pkg_full_version=$(pkg-config --modversion mclog)
+
+  dwm_triple_vers_str=$dwm_pkg_full_version
+  dwm_triple_vers_maj=${dwm_triple_vers_str%%\.*}
+  dwm_triple_vers_rev=${dwm_triple_vers_str##*.}
+  dwm_triple_vers_min=${dwm_triple_vers_str%?$dwm_triple_vers_rev}
+  dwm_triple_vers_min=${dwm_triple_vers_min##*.}
+  dwm_pkg_version_installed=$(((dwm_triple_vers_maj * 1000000) + (dwm_triple_vers_min * 1000) + dwm_triple_vers_rev))
+
+    if test 2 -gt 1 ; then
+
+  dwm_triple_vers_str=0.0.14
+  dwm_triple_vers_maj=${dwm_triple_vers_str%%\.*}
+  dwm_triple_vers_rev=${dwm_triple_vers_str##*.}
+  dwm_triple_vers_min=${dwm_triple_vers_str%?$dwm_triple_vers_rev}
+  dwm_triple_vers_min=${dwm_triple_vers_min##*.}
+  dwm_pkg_version_minimum=$(((dwm_triple_vers_maj * 1000000) + (dwm_triple_vers_min * 1000) + dwm_triple_vers_rev))
+
+      if test ${dwm_pkg_version_installed} -lt ${dwm_pkg_version_minimum} ; then
+         { printf "%s\n" "$as_me:${as_lineno-$LINENO}: result: need at least version 0.0.14 of mclog!!!" >&5
+printf "%s\n" "need at least version 0.0.14 of mclog!!!" >&6; }
+	 exit 1
+      fi
+    fi
+    { printf "%s\n" "$as_me:${as_lineno-$LINENO}: result: found version ${dwm_pkg_full_version}" >&5
+printf "%s\n" "found version ${dwm_pkg_full_version}" >&6; }
+  else
+    { printf "%s\n" "$as_me:${as_lineno-$LINENO}: result: not found!!!" >&5
+printf "%s\n" "not found!!!" >&6; }
+    exit 1
+  fi
+
+
+  if test 2 -gt 1 ; then
+    { printf "%s\n" "$as_me:${as_lineno-$LINENO}: checking for required mcrover version >= 0.1.27" >&5
+printf %s "checking for required mcrover version >= 0.1.27... " >&6; }
+  else
+    { printf "%s\n" "$as_me:${as_lineno-$LINENO}: checking for required mcrover" >&5
+printf %s "checking for required mcrover... " >&6; }
+  fi
+  pkg-config --exists mcrover
+  if test $? -eq 0 ; then
+    dwm_pkg_full_version=$(pkg-config --modversion mcrover)
+
+  dwm_triple_vers_str=$dwm_pkg_full_version
+  dwm_triple_vers_maj=${dwm_triple_vers_str%%\.*}
+  dwm_triple_vers_rev=${dwm_triple_vers_str##*.}
+  dwm_triple_vers_min=${dwm_triple_vers_str%?$dwm_triple_vers_rev}
+  dwm_triple_vers_min=${dwm_triple_vers_min##*.}
+  dwm_pkg_version_installed=$(((dwm_triple_vers_maj * 1000000) + (dwm_triple_vers_min * 1000) + dwm_triple_vers_rev))
+
+    if test 2 -gt 1 ; then
+
+  dwm_triple_vers_str=0.1.27
+  dwm_triple_vers_maj=${dwm_triple_vers_str%%\.*}
+  dwm_triple_vers_rev=${dwm_triple_vers_str##*.}
+  dwm_triple_vers_min=${dwm_triple_vers_str%?$dwm_triple_vers_rev}
+  dwm_triple_vers_min=${dwm_triple_vers_min##*.}
+  dwm_pkg_version_minimum=$(((dwm_triple_vers_maj * 1000000) + (dwm_triple_vers_min * 1000) + dwm_triple_vers_rev))
+
+      if test ${dwm_pkg_version_installed} -lt ${dwm_pkg_version_minimum} ; then
+         { printf "%s\n" "$as_me:${as_lineno-$LINENO}: result: need at least version 0.1.27 of mcrover!!!" >&5
+printf "%s\n" "need at least version 0.1.27 of mcrover!!!" >&6; }
 	 exit 1
       fi
     fi
@@ -4914,6 +5003,100 @@ printf "%s\n" "not found" >&6; }
   fi
 
 
+  { printf "%s\n" "$as_me:${as_lineno-$LINENO}: checking for mcrover pkg" >&5
+printf %s "checking for mcrover pkg... " >&6; }
+  DWM_HAVE_mcrover_PKG=0
+  pkg-config --exists mcrover
+  if [ $? -eq 0 ]; then
+    DWM_HAVE_mcrover_PKG=1
+
+  inc_found=0
+  for inc in ${PC_PKGS} ; do
+    if [ "mcrover" = "${inc}" ]; then
+      inc_found=1
+      break
+    fi
+  done
+  if [ ${inc_found} -eq 0 ]; then
+    if [ -n "${PC_PKGS}" ]; then
+      PC_PKGS="${PC_PKGS} mcrover"
+    else
+      PC_PKGS="mcrover"
+    fi
+  fi
+
+
+  inc_found=0
+  for inc in ${PC_REQ_PKGS} ; do
+    if [ "mcrover" = "${inc}" ]; then
+      inc_found=1
+      break
+    fi
+  done
+  if [ ${inc_found} -eq 0 ]; then
+    if [ -n "${PC_REQ_PKGS}" ]; then
+      PC_REQ_PKGS="${PC_REQ_PKGS}, mcrover"
+    else
+      PC_REQ_PKGS="mcrover"
+    fi
+  fi
+
+    { printf "%s\n" "$as_me:${as_lineno-$LINENO}: result: found" >&5
+printf "%s\n" "found" >&6; }
+  else
+    { printf "%s\n" "$as_me:${as_lineno-$LINENO}: result: not found" >&5
+printf "%s\n" "not found" >&6; }
+
+  fi
+
+
+  { printf "%s\n" "$as_me:${as_lineno-$LINENO}: checking for mclog pkg" >&5
+printf %s "checking for mclog pkg... " >&6; }
+  DWM_HAVE_mclog_PKG=0
+  pkg-config --exists mclog
+  if [ $? -eq 0 ]; then
+    DWM_HAVE_mclog_PKG=1
+
+  inc_found=0
+  for inc in ${PC_PKGS} ; do
+    if [ "mclog" = "${inc}" ]; then
+      inc_found=1
+      break
+    fi
+  done
+  if [ ${inc_found} -eq 0 ]; then
+    if [ -n "${PC_PKGS}" ]; then
+      PC_PKGS="${PC_PKGS} mclog"
+    else
+      PC_PKGS="mclog"
+    fi
+  fi
+
+
+  inc_found=0
+  for inc in ${PC_REQ_PKGS} ; do
+    if [ "mclog" = "${inc}" ]; then
+      inc_found=1
+      break
+    fi
+  done
+  if [ ${inc_found} -eq 0 ]; then
+    if [ -n "${PC_REQ_PKGS}" ]; then
+      PC_REQ_PKGS="${PC_REQ_PKGS}, mclog"
+    else
+      PC_REQ_PKGS="mclog"
+    fi
+  fi
+
+    { printf "%s\n" "$as_me:${as_lineno-$LINENO}: result: found" >&5
+printf "%s\n" "found" >&6; }
+  else
+    { printf "%s\n" "$as_me:${as_lineno-$LINENO}: result: not found" >&5
+printf "%s\n" "not found" >&6; }
+
+  fi
+
+
   { printf "%s\n" "$as_me:${as_lineno-$LINENO}: checking for DwmDns pkg" >&5
 printf %s "checking for DwmDns pkg... " >&6; }
   DWM_HAVE_DwmDns_PKG=0
@@ -4961,59 +5144,12 @@ printf "%s\n" "not found" >&6; }
   fi
 
 
-  { printf "%s\n" "$as_me:${as_lineno-$LINENO}: checking for libDwm pkg" >&5
-printf %s "checking for libDwm pkg... " >&6; }
-  DWM_HAVE_libDwm_PKG=0
-  pkg-config --exists libDwm
-  if [ $? -eq 0 ]; then
-    DWM_HAVE_libDwm_PKG=1
-
-  inc_found=0
-  for inc in ${PC_PKGS} ; do
-    if [ "libDwm" = "${inc}" ]; then
-      inc_found=1
-      break
-    fi
-  done
-  if [ ${inc_found} -eq 0 ]; then
-    if [ -n "${PC_PKGS}" ]; then
-      PC_PKGS="${PC_PKGS} libDwm"
-    else
-      PC_PKGS="libDwm"
-    fi
-  fi
-
-
-  inc_found=0
-  for inc in ${PC_REQ_PKGS} ; do
-    if [ "libDwm" = "${inc}" ]; then
-      inc_found=1
-      break
-    fi
-  done
-  if [ ${inc_found} -eq 0 ]; then
-    if [ -n "${PC_REQ_PKGS}" ]; then
-      PC_REQ_PKGS="${PC_REQ_PKGS}, libDwm"
-    else
-      PC_REQ_PKGS="libDwm"
-    fi
-  fi
-
-    { printf "%s\n" "$as_me:${as_lineno-$LINENO}: result: found" >&5
-printf "%s\n" "found" >&6; }
-  else
-    { printf "%s\n" "$as_me:${as_lineno-$LINENO}: result: not found" >&5
-printf "%s\n" "not found" >&6; }
-
-  fi
-
-
 
 PKG_EXTINCS=`pkg-config --cflags-only-I ${PC_PKGS}`
 PKG_EXTLIBS=`pkg-config --libs ${PC_PKGS}`
 
 EXTINCS=`dwmgmk_uniqleft ${PKG_EXTINCS} ${EXTINCS}`
-EXTLIBS=`dwmgmk_uniqleft ${PKG_EXTLIBS} ${EXTLIBS}`
+EXTLIBS="${PKG_EXTLIBS} ${EXTLIBS}"
 
 
 

@@ -97,6 +97,7 @@ static void UpdateNodes()
     std::map<std::string,Dwm::LocalInterface>  intfs;
     Dwm::GetLocalInterfaces(intfs);
     g_polarWindow->UpdateInterfaces(intfs);
+    g_polarWindow->UpdateMcroverAlerts();
     count = 0;
   }
   else {
