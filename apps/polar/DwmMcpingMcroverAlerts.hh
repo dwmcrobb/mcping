@@ -54,12 +54,12 @@ namespace Dwm {
     {
     public:
       McroverAlerts()
-          : _lastFetchTime(time((time_t *)0)), _alerts()
+          : _lastFetchTime(0), _alerts()
       { }
       time_t LastFetchTime() const  { return _lastFetchTime; }
       void GetAlerts();
       void Draw(QNanoPainter *p, float origX, float origY,
-                float size);
+                float width, float height);
       
     private:
       time_t                    _lastFetchTime;

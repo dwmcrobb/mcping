@@ -47,6 +47,7 @@
 #include <QScreen>
 
 #include "DwmPortability.hh"
+#include "DwmMcpingUIGlobals.hh"
 #include "DwmMcpingCartesianPlotArea.hh"
 #include "DwmMcpingPolarWindow.hh"
 #include "DwmMcpingDilbert1.hh"
@@ -87,11 +88,6 @@ namespace Dwm {
       "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"
     };
 
-    static QNanoFont  sg_fontFiraBold(":fonts/FiraCode-Bold.ttf");
-    static QNanoFont  sg_fontFiraRegular(":fonts/FiraCode-Regular.ttf");
-    //  FiraCode font width/height ratio.
-    #define FIRA_FONT_RATIO  (0.58)
-    
     //------------------------------------------------------------------------
     static float toLogScale(float value, float size, float fraction = 0.12)
     {
@@ -229,7 +225,7 @@ namespace Dwm {
       Dilbert1  dilbert1;
       dilbert1.Draw(p, width() * 3 / 4, 0, width() / 4);
 #endif
-      _mcroverAlerts.Draw(p, width() * 2/3, 0, height() * .6);
+      _mcroverAlerts.Draw(p, width() * 2/3, 0, width() / 3, height() * .6);
 #if 0
       DrawDwm(p, width() * 3 / 4, (width() / 4) * .516696481811, width() / 4);
 #endif
@@ -1262,11 +1258,11 @@ namespace Dwm {
       
       //  label
       if (highlight) {
-        p->setFont(sg_fontFiraBold);
+        p->setFont(g_fontFiraBold);
         p->setFillStyle("#B0FFB0");
       }
       else {
-        p->setFont(sg_fontFiraRegular);
+        p->setFont(g_fontFiraRegular);
         p->setFillStyle("#B0FFB0");
       }
 

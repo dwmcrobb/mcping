@@ -40,8 +40,8 @@
 #include <fstream>
 #include <regex>
 
-// #include "DwmTimeValue64.hh"
 #include "DwmDateTime.hh"
+#include "DwmMcpingUIGlobals.hh"
 #include "DwmMcpingMcroverAlerts.hh"
 
 namespace Dwm {
@@ -51,11 +51,6 @@ namespace Dwm {
     //------------------------------------------------------------------------
     void McroverAlerts::GetAlerts()
     {
-      static const std::regex
-        rgx("([0-9][0-9][/][0-9][0-9] [0-9][0-9][:][0-9][0-9])"
-            " ([^ ]+ )([^ ]+ )(.+)",
-            std::regex::ECMAScript|std::regex::optimize);
-
       _alerts.clear();
       
       std::ifstream  is("/usr/local/var/mcroverAlerts");
@@ -82,20 +77,75 @@ namespace Dwm {
     }
 
     //------------------------------------------------------------------------
+    void DrawAlertLine(QNanoPainter *p, float x, float y,
+                       const std::string & alertLine, float fontSize)
+    {
+      static const std::regex
+        rgx("([0-9][0-9][/][0-9][0-9] [0-9][0-9][:][0-9][0-9])"
+            " ([^ ]+ )([^ ]+ )(.+)",
+            std::regex::ECMAScript|std::regex::optimize);
+      float  whiteSpace = fontSize * FIRA_FONT_RATIO;
+      std::smatch  sm;
+      if (regex_match(alertLine, sm, rgx)) {
+        if (sm.size() == 5) {
+          QString  qstr((sm[1].str() + ' ').c_str());
+          p->setFillStyle(g_colorGreen);
+          p->fillText(qstr, x, y);
+          x += p->textBoundingBox(qstr, 0, 0).width() + whiteSpace;
+          qstr = QString::fromStdString(sm[2].str());
+          // p->setFillStyle(g_colorMagenta);
+          p->setFillStyle(QNanoColor(255,128,128));
+          p->fillText(qstr, x, y);
+          x += p->textBoundingBox(qstr, 0, 0).width() + whiteSpace;
+          qstr = QString::fromStdString(sm[3].str());
+          p->setFillStyle(g_colorLightGreen);
+          p->fillText(qstr, x, y);
+          x += p->textBoundingBox(qstr, 0, 0).width() + whiteSpace;
+          qstr = QString::fromStdString(sm[4].str());
+          // p->setFillStyle(g_colorOrange);
+          p->setFillStyle(QNanoColor(255,128,128));
+          p->fillText(qstr, x, y);
+        }
+      }
+      else {
+        p->setFillStyle(g_colorLightGreen);
+        p->fillText(alertLine.c_str(), x, y);
+      }
+    }
+      
+    //------------------------------------------------------------------------
     void McroverAlerts::Draw(QNanoPainter *p, float origX, float origY,
-                             float size)
+                             float width, float height)
     {
       if (! _alerts.empty()) {
-        float  fontSize = size / _alerts.size();
-        if (fontSize > 12) {
+        float  fontSize = height / _alerts.size();
+        if (fontSize > 30) {
+          fontSize = 30;
+        }
+        else if (fontSize < 12) {
           fontSize = 12;
         }
         p->save();
+        QNanoFont  font(g_fontFiraRegular);
+        font.setPixelSize(fontSize);
+        p->setFont(font);
+        p->setTextBaseline(QNanoPainter::BASELINE_TOP);
+
         p->translate(origX, origY);
-        float  x = origX, y = origY;
+
+        float  x = 0, y = 0;
+
+        p->setFillStyle(g_colorMidRed);
+        p->beginPath();
+        p->roundedRect(0, 0, width, fontSize + 4, (fontSize + 4) / 6);
+        p->fill();
+        p->setFillStyle(g_colorWhite);
+        p->fillText("Alerts", x + 2 + (fontSize * FIRA_FONT_RATIO)/2, y + 2);
+        y += fontSize + 4 + (fontSize / 2);
+        
         for (const auto & alert : _alerts) {
-          p->fillText(alert.c_str(), x, y);
-          x += fontSize;
+          DrawAlertLine(p, x, y, alert, fontSize);
+          y += fontSize;
         }
         p->restore();
       }
