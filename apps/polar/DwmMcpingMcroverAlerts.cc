@@ -52,7 +52,8 @@ namespace Dwm {
     void McroverAlerts::GetAlerts()
     {
       _alerts.clear();
-      
+
+      size_t         maxAlertWidth = 1;
       std::ifstream  is("/usr/local/var/mcroverAlerts");
       if (is) {
         Dwm::Mcrover::AlertBowl  alertBowl;
@@ -66,12 +67,16 @@ namespace Dwm {
               std::string  alertString =
                 DateTime(TimeValue64(al.first,0)).Formatted("%m/%d %H:%M ");
               alertString += al.second;
+              if (alertString.size() > maxAlertWidth) {
+                maxAlertWidth = alertString.size();
+              }
               _alerts.push_back(alertString);
             }
           }
         }
       }
       _lastFetchTime = time((time_t *)0);
+      _maxAlertWidth = maxAlertWidth;
       
       return;
     }
@@ -112,15 +117,33 @@ namespace Dwm {
         p->fillText(alertLine.c_str(), x, y);
       }
     }
-      
+
+#if 0
+    //------------------------------------------------------------------------
+    //!  
+    //------------------------------------------------------------------------
+    size_t McroverAlerts::MaxAlertWidth() const
+    {
+      size_t  rc = 0;
+      for (const auto & alert: _alerts) {
+        if (alert.size() > rc) {
+          rc = alert.size();
+        }
+      }
+      return rc;
+    }
+#endif
+    
     //------------------------------------------------------------------------
     void McroverAlerts::Draw(QNanoPainter *p, float origX, float origY,
                              float width, float height)
     {
+      _drawnHeight = 0;
+      static const QNanoColor  titleBgColor(176,0,0);
       if (! _alerts.empty()) {
-        float  fontSize = height / _alerts.size();
-        if (fontSize > 30) {
-          fontSize = 30;
+        float  fontSize = width / ((_maxAlertWidth + 5) * FIRA_FONT_RATIO);
+        if (fontSize > 24) {
+          fontSize = 24;
         }
         else if (fontSize < 12) {
           fontSize = 12;
@@ -130,23 +153,33 @@ namespace Dwm {
         font.setPixelSize(fontSize);
         p->setFont(font);
         p->setTextBaseline(QNanoPainter::BASELINE_TOP);
-
+        p->setTextAlign(QNanoPainter::ALIGN_LEFT);
+        
         p->translate(origX, origY);
 
-        float  x = 0, y = 0;
-
-        p->setFillStyle(g_colorMidRed);
-        p->beginPath();
-        p->roundedRect(0, 0, width, fontSize + 4, (fontSize + 4) / 6);
-        p->fill();
-        p->setFillStyle(g_colorWhite);
-        p->fillText("Alerts", x + 2 + (fontSize * FIRA_FONT_RATIO)/2, y + 2);
-        y += fontSize + 4 + (fontSize / 2);
+        float  x = 2 + (fontSize * FIRA_FONT_RATIO)/2;
+        float  y = fontSize + 4 + (fontSize / 2);
         
         for (const auto & alert : _alerts) {
           DrawAlertLine(p, x, y, alert, fontSize);
           y += fontSize;
+          if (y > height) {
+            break;
+          }
         }
+        _drawnHeight = y;
+        
+        p->setStrokeStyle(titleBgColor);
+        p->beginPath();
+        p->roundedRect(0, 0, width, y, fontSize / 2);
+        p->stroke();
+        
+        p->setFillStyle(titleBgColor);
+        p->beginPath();
+        p->roundedRect(0, 0, width, fontSize + 4, (fontSize + 4) / 6);
+        p->fill();
+        p->setFillStyle(g_colorWhite);
+        p->fillText("Alerts", x, 2);
         p->restore();
       }
       

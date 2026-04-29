@@ -54,16 +54,19 @@ namespace Dwm {
     {
     public:
       McroverAlerts()
-          : _lastFetchTime(0), _alerts()
+          : _lastFetchTime(0), _alerts(), _maxAlertWidth(1), _drawnHeight(0)
       { }
       time_t LastFetchTime() const  { return _lastFetchTime; }
       void GetAlerts();
       void Draw(QNanoPainter *p, float origX, float origY,
                 float width, float height);
+      float DrawnHeight() const  { return _drawnHeight; }
       
     private:
       time_t                    _lastFetchTime;
       std::vector<std::string>  _alerts;
+      size_t                    _maxAlertWidth;
+      float                     _drawnHeight;
     };
     
   }  // namespace Mcping
