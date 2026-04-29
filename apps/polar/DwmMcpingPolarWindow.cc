@@ -962,7 +962,7 @@ namespace Dwm {
 
       p->save();
       p->translate(origX, origY);
-      int  x = 0;
+      int  x = fontSize * FIRA_FONT_RATIO;
       int  y = ((fontSize *3 ) + 4) - scrollOffset;
       auto  dataCopy = _data;
       if ((dataCopy.size() + 1) * (fontSize + 4) > height) {
@@ -1009,21 +1009,31 @@ namespace Dwm {
         rotateIndex = 0;
       }
       p->setFillStyle("#000000");
-      p->fillRect(x, 0, width - x, (fontSize * 3) + 4);
-#if 0
-      p->fillRect(x, dataCopy.size() * (fontSize + 4),
-                  width() - x, fontSize + 4);
-#endif
-      p->setFillStyle(g_greenColor);
+      p->fillRect(0, 0, width, (fontSize * 3) + 4);
       p->setStrokeStyle(g_greenColor);
       p->beginPath();
-      p->moveTo(x, (fontSize * 3) + 2);
-      p->lineTo(width, (fontSize * 3) + 2);
+      p->moveTo(fontSize/2, (fontSize * 3) + 2);
+      p->lineTo(width - fontSize/2, (fontSize * 3) + 2);
       p->stroke();
+
+      p->setFillStyle(bgColors[1]);
+      p->beginPath();
+      // p->roundedRect(0, fontSize, width - 4, (fontSize * 2) + 4, fontSize/2);
+      p->rect(0, fontSize, width - 4, (fontSize * 2) + 4);
+      p->fill();
+
+      p->setStrokeStyle(bgColors[1]);
+      p->beginPath();
+      p->roundedRect(0, fontSize, width - 4, height - (fontSize + 2),
+                     fontSize/2);
+      p->stroke();
+      
+      p->setFillStyle(g_greenColor);
       p->fillText("target                 min   25th   median 75th  95th",
                   x, (fontSize * 2) + 2);
       p->setFillStyle(g_colorLightGreen);
-      p->fillText("ICMP round trips (milliseconds)", x, fontSize + 2);
+      p->fillText("ICMP round trips (milliseconds)",
+                  x, fontSize + 2);
       p->restore();
       return;
     }
