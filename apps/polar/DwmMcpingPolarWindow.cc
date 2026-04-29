@@ -950,7 +950,10 @@ namespace Dwm {
       if (fontSize > maxFontSize) {
         fontSize = maxFontSize;
       }
-      if (fontSize < 12) {
+      if (fontSize > 32) {
+        fontSize = 32;
+      }
+      else if (fontSize < 12) {
         fontSize = 12;
       }
 

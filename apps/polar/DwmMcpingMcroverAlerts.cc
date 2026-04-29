@@ -118,22 +118,6 @@ namespace Dwm {
       }
     }
 
-#if 0
-    //------------------------------------------------------------------------
-    //!  
-    //------------------------------------------------------------------------
-    size_t McroverAlerts::MaxAlertWidth() const
-    {
-      size_t  rc = 0;
-      for (const auto & alert: _alerts) {
-        if (alert.size() > rc) {
-          rc = alert.size();
-        }
-      }
-      return rc;
-    }
-#endif
-    
     //------------------------------------------------------------------------
     void McroverAlerts::Draw(QNanoPainter *p, float origX, float origY,
                              float width, float height)
@@ -142,8 +126,8 @@ namespace Dwm {
       static const QNanoColor  titleBgColor(176,0,0);
       if (! _alerts.empty()) {
         float  fontSize = width / ((_maxAlertWidth + 5) * FIRA_FONT_RATIO);
-        if (fontSize > 24) {
-          fontSize = 24;
+        if (fontSize > 32) {
+          fontSize = 32;
         }
         else if (fontSize < 12) {
           fontSize = 12;
