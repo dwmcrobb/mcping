@@ -963,7 +963,7 @@ namespace Dwm {
       p->save();
       p->translate(origX, origY);
       int  x = 0;
-      int  y = (fontSize + 4) - scrollOffset;
+      int  y = ((fontSize *3 ) + 4) - scrollOffset;
       auto  dataCopy = _data;
       if ((dataCopy.size() + 1) * (fontSize + 4) > height) {
         needScrolling = true;
@@ -996,8 +996,8 @@ namespace Dwm {
         }
         DrawStatsTableRow(p, x, y, fontSize, dataCopy[0]);
         y += fontSize + 4;
-        
-        ++scrollOffset;
+        // ++scrollOffset;
+        scrollOffset += ((fontSize / 20) + 0.5);
       }
       
       if (scrollOffset > fontSize + 4) {
@@ -1009,7 +1009,7 @@ namespace Dwm {
         rotateIndex = 0;
       }
       p->setFillStyle("#000000");
-      p->fillRect(x, 0, width - x, fontSize+4);
+      p->fillRect(x, 0, width - x, (fontSize * 3) + 4);
 #if 0
       p->fillRect(x, dataCopy.size() * (fontSize + 4),
                   width() - x, fontSize + 4);
@@ -1017,12 +1017,13 @@ namespace Dwm {
       p->setFillStyle(g_greenColor);
       p->setStrokeStyle(g_greenColor);
       p->beginPath();
-      p->moveTo(x, fontSize + 2);
-      p->lineTo(width, fontSize + 2);
+      p->moveTo(x, (fontSize * 3) + 2);
+      p->lineTo(width, (fontSize * 3) + 2);
       p->stroke();
       p->fillText("target                 min   25th   median 75th  95th",
-                  x, 2);
-      
+                  x, (fontSize * 2) + 2);
+      p->setFillStyle(g_colorLightGreen);
+      p->fillText("ICMP round trips (milliseconds)", x, fontSize + 2);
       p->restore();
       return;
     }
