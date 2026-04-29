@@ -934,9 +934,10 @@ namespace Dwm {
     void PolarWindow::DrawStatsTable(QNanoPainter *p, float origX,
                                      float origY, float width, float height)
     {
-      static const QNanoColor  bgColors[2] = {
+      static const QNanoColor  bgColors[3] = {
         QNanoColor(0,0,0,255),
-        QNanoColor(0,60,10,192)
+        QNanoColor(0,60,10,192),
+        QNanoColor(0,96,0,255)
       };
 
       static bool    needScrolling = false;
@@ -1016,7 +1017,7 @@ namespace Dwm {
       p->lineTo(width - fontSize/2, (fontSize * 3) + 2);
       p->stroke();
 
-      p->setFillStyle(bgColors[1]);
+      p->setFillStyle(bgColors[2]);
       p->beginPath();
       // p->roundedRect(0, fontSize, width - 4, (fontSize * 2) + 4, fontSize/2);
       p->rect(0, fontSize, width - 4, (fontSize * 2) + 4);
