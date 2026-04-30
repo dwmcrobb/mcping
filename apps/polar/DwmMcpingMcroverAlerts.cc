@@ -119,6 +119,51 @@ namespace Dwm {
     }
 
     //------------------------------------------------------------------------
+    static void DrawTitleFill(QNanoPainter *p, const QSizeF & titleFillSize)
+    {
+      p->beginPath();
+      p->moveTo(0, titleFillSize.height());
+      p->lineTo(0, titleFillSize.height() / 3);
+      p->arcTo(0, 0, titleFillSize.height() / 3, 0,
+               titleFillSize.height() / 3);
+      p->lineTo(titleFillSize.width(), 0);
+      p->arcTo(titleFillSize.width() + titleFillSize.height() / 2, 0,
+               titleFillSize.width() + titleFillSize.height() / 2,
+               titleFillSize.height() / 2, titleFillSize.height() / 2);
+      p->arcTo(titleFillSize.width() + titleFillSize.height() / 2,
+               titleFillSize.height(),
+               titleFillSize.width() + titleFillSize.height(),
+               titleFillSize.height(), titleFillSize.height() / 2);
+      p->lineTo(0, titleFillSize.height());
+      p->closePath();
+      p->fill();
+      p->stroke();
+      return;
+    }
+
+    //------------------------------------------------------------------------
+    static void DrawAlertsFrame(QNanoPainter *p, const QSizeF & titleFillSize,
+                                float width, float y)
+    {
+      p->beginPath();
+      p->moveTo(0, titleFillSize.height());
+      p->lineTo((width - (titleFillSize.height() / 3)) - 2,
+                titleFillSize.height());
+      p->arcTo(width - 2, titleFillSize.height(),
+               width - 2, titleFillSize.height() * 4 / 3.0,
+               titleFillSize.height() / 3);
+      p->lineTo(width - 2, y - (titleFillSize.height() / 3));
+      p->arcTo(width - 2, y, (width - titleFillSize.height() / 3) - 2, y,
+               titleFillSize.height() / 3);
+      p->lineTo(titleFillSize.height() / 3, y);
+      p->arcTo(0, y, 0, y - titleFillSize.height() / 3,
+               titleFillSize.height() / 3);
+      p->closePath();
+      p->stroke();
+      return;
+    }
+    
+    //------------------------------------------------------------------------
     void McroverAlerts::Draw(QNanoPainter *p, float origX, float origY,
                              float width, float height)
     {
@@ -152,55 +197,19 @@ namespace Dwm {
           }
         }
         _drawnHeight = y;
-        
-        p->setStrokeStyle(titleBgColor);
-#if 0
-        p->beginPath();
-        p->roundedRect(0, 0, width, y, fontSize / 2);
-        p->stroke();
-#endif   
-        p->setFillStyle(titleBgColor);
-        p->beginPath();
-#if 1
-        QSizeF  titleFillRect(fontSize * 7.5 * FIRA_FONT_RATIO, fontSize + 4);
-        p->moveTo(0, titleFillRect.height());
-        p->lineTo(0, titleFillRect.height() / 3);
-        p->arcTo(0, 0, titleFillRect.height() / 3, 0,
-                 titleFillRect.height() / 3);
-        p->lineTo(titleFillRect.width(), 0);
-        p->arcTo(titleFillRect.width() + titleFillRect.height() / 2, 0,
-                 titleFillRect.width() + titleFillRect.height() / 2,
-                 titleFillRect.height() / 2, titleFillRect.height() / 2);
-        p->arcTo(titleFillRect.width() + titleFillRect.height() / 2,
-                 titleFillRect.height(),
-                 titleFillRect.width() + titleFillRect.height(),
-                 titleFillRect.height(), titleFillRect.height() / 2);
-        p->lineTo(0, fontSize + 4);
-        p->closePath();
-        p->fill();
 
-        p->beginPath();
-        p->moveTo(0, titleFillRect.height());
-        p->lineTo((width - (titleFillRect.height() / 3)) - 2,
-                  titleFillRect.height());
-        p->arcTo(width - 2, titleFillRect.height(),
-                 width - 2, titleFillRect.height() * 4 / 3.0,
-                 titleFillRect.height() / 3);
-        p->lineTo(width - 2, y - (titleFillRect.height() / 3));
-        p->arcTo(width - 2, y, (width - titleFillRect.height() / 3) - 2, y,
-                 titleFillRect.height() / 3);
-        p->lineTo(titleFillRect.height() / 3, y);
-        p->arcTo(0, y, 0, y - titleFillRect.height() / 3,
-                 titleFillRect.height() / 3);
-        p->closePath();
-        p->stroke();
-#endif
-#if 0
-        p->roundedRect(0, 0, width, fontSize + 4, (fontSize + 4) / 6);
-        p->fill();
-#endif
+        //  draw title fill
+        p->setStrokeStyle(titleBgColor);
+        p->setFillStyle(titleBgColor);
+        QSizeF  titleFillRect(fontSize * 15.5 * FIRA_FONT_RATIO, fontSize + 4);
+        DrawTitleFill(p, titleFillRect);
+
+        //  draw alert frame
+        DrawAlertsFrame(p, titleFillRect, width, y);
+
+        //  draw title text
         p->setFillStyle(g_colorWhite);
-        p->fillText("Alerts", x, 2);
+        p->fillText("mcrover alerts", x, 2);
         p->restore();
       }
       
