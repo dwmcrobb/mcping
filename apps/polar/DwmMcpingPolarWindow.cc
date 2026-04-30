@@ -223,10 +223,10 @@ namespace Dwm {
         QNanoFont font(QNanoFont::DEFAULT_FONT_BOLD);
         font.setPixelSize(32);
         p->setFont(font);
-        DrawStatsTable(p, height(), _mcroverAlerts.DrawnHeight(),
+        DrawStatsTable(p, height(), _mcroverAlerts.DrawnHeight() + 2,
                        width() - height(),
                        height() - (_mcroverAlerts.DrawnHeight() + 
-                                   .33 * height()));
+                                   .33 * height() + 2));
         DrawHistogram(p);
       }
       DrawNodes(p);
@@ -682,8 +682,8 @@ namespace Dwm {
       p->setFillStyle("#60FF60");
       DrawDateTimeText(p, size, center, tm);
       
-      DrawDwm(p, size - (size / 12), size * .99, size/12);
-      DrawMcping(p, size * .84, (size / 12) * .516696481811, size/12);
+      DrawDwm(p, size * .87, size * .99, size/12);
+      DrawMcping(p, size * .82, (size / 12) * .516696481811, size/12);
       p->setLineWidth(4);
       DrawClockTickMarks(p, size, center);
       DrawClockDigits(p, size, center);

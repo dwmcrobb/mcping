@@ -147,6 +147,7 @@ namespace Dwm {
     {
       p->beginPath();
       p->moveTo(0, titleFillSize.height());
+#if 1
       p->lineTo((width - (titleFillSize.height() / 3)) - 2,
                 titleFillSize.height());
       p->arcTo(width - 2, titleFillSize.height(),
@@ -158,6 +159,20 @@ namespace Dwm {
       p->lineTo(titleFillSize.height() / 3, y);
       p->arcTo(0, y, 0, y - titleFillSize.height() / 3,
                titleFillSize.height() / 3);
+#else
+      p->lineTo((_maxAlertWidth - (titleFillSize.height() / 3)) - 2,
+                titleFillSize.height());
+      p->arcTo(_maxAlertWidth - 2, titleFillSize.height(),
+               _maxAlertWidth - 2, titleFillSize.height() * 4 / 3.0,
+               titleFillSize.height() / 3);
+      p->lineTo(_maxAlertWidth - 2, y - (titleFillSize.height() / 3));
+      p->arcTo(_maxAlertWidth - 2, y,
+               (_maxAlertWidth - titleFillSize.height() / 3) - 2, y,
+               titleFillSize.height() / 3);
+      p->lineTo(titleFillSize.height() / 3, y);
+      p->arcTo(0, y, 0, y - titleFillSize.height() / 3,
+               titleFillSize.height() / 3);
+#endif
       p->closePath();
       p->stroke();
       return;
@@ -171,12 +186,9 @@ namespace Dwm {
       static const QNanoColor  titleBgColor(176,0,0);
       if (! _alerts.empty()) {
         float  fontSize = width / ((_maxAlertWidth + 5) * FIRA_FONT_RATIO);
-        if (fontSize > 32) {
-          fontSize = 32;
-        }
-        else if (fontSize < 12) {
-          fontSize = 12;
-        }
+        if (fontSize > 32)       { fontSize = 32; }
+        else if (fontSize < 12)  { fontSize = 12; }
+
         p->save();
         QNanoFont  font(g_fontFiraRegular);
         font.setPixelSize(fontSize);
@@ -187,7 +199,7 @@ namespace Dwm {
         p->translate(origX, origY);
 
         float  x = 2 + (fontSize * FIRA_FONT_RATIO)/2;
-        float  y = fontSize + 4 + (fontSize / 2);
+        float  y = fontSize + (fontSize / 2);
         
         for (const auto & alert : _alerts) {
           DrawAlertLine(p, x, y, alert, fontSize);
@@ -205,7 +217,10 @@ namespace Dwm {
         DrawTitleFill(p, titleFillRect);
 
         //  draw alert frame
-        DrawAlertsFrame(p, titleFillRect, width, y);
+        p->setStrokeStyle(g_colorRed);
+        DrawAlertsFrame(p, titleFillRect,
+                        (_maxAlertWidth + 5) * fontSize * FIRA_FONT_RATIO,
+                        y);
 
         //  draw title text
         p->setFillStyle(g_colorWhite);
