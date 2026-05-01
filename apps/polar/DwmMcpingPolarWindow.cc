@@ -223,10 +223,12 @@ namespace Dwm {
         QNanoFont font(QNanoFont::DEFAULT_FONT_BOLD);
         font.setPixelSize(32);
         p->setFont(font);
+#if 1
         DrawStatsTable(p, height(), _mcroverAlerts.DrawnHeight() + 2,
                        width() - height(),
                        height() - (_mcroverAlerts.DrawnHeight() + 
                                    .33 * height() + 2));
+#endif
         DrawHistogram(p);
       }
       DrawNodes(p);
@@ -888,43 +890,17 @@ namespace Dwm {
       };
       
       p->setFillStyle(fillStyles[0]);
-      p->fillText(FMT::format("{:16.16s}", pingData.host).c_str(), x, y);
-      x += 17 * fontSize * (2.0 / 3);
-      if (pingData.pktLoss > 0) {
-        p->setFillStyle(g_redColor);
-        p->fillText(FMT::format("{:3d}", std::lround(pingData.pktLoss)).c_str(),
-                    x, y);
-      }
-      x += 4.0 * (2.0 / 3)  * fontSize;
-      if (pingData.rttStats[0]) {
-        p->setFillStyle(fillStyles[1]);
-        p->fillText(FMT::format("{:4.4g}", pingData.rttStats[0]/1000.0).c_str(),
-                    x, y);
-      }
-      x += 4 * fontSize;
-      if (pingData.rttStats[1]) {
-        p->setFillStyle(fillStyles[2]);
-        p->fillText(FMT::format("{:4.4g}", pingData.rttStats[1]/1000.0).c_str(),
-                    x, y);
-      }
-      x += 4 * fontSize;
-      if (pingData.rttStats[2]) {
-        p->setFillStyle(fillStyles[0]);
-        p->fillText(FMT::format("{:4.4g}", pingData.rttStats[2]/1000.0).c_str(),
-                    x, y);
-      }
-      x += 4 * fontSize;
-      if (pingData.rttStats[3]) {
-        p->setFillStyle(fillStyles[2]);
-        p->fillText(FMT::format("{:4.4g}", pingData.rttStats[3]/1000.0).c_str(),
-                    x, y);
-      }
-      x += 4 * fontSize;
-      if (pingData.rttStats[4]) {
-        p->setFillStyle(fillStyles[1]);
-        p->fillText(FMT::format("{:4.4g}", pingData.rttStats[4]/1000.0).c_str(),
-                    x, y);
-      }
+      p->fillText(FMT::format("{:16.16s}               {:5.4}",
+                              pingData.host,
+                              pingData.rttStats[2]/1000.0).c_str(), x, y);
+      p->setFillStyle(fillStyles[1]);
+      p->fillText(FMT::format("                 {:5.4}                       {:5.4}",
+                              pingData.rttStats[0]/1000.0,
+                              pingData.rttStats[4]/1000.0).c_str(), x, y);
+      p->setFillStyle(fillStyles[2]);
+      p->fillText(FMT::format("                        {:5.4}         {:5.4}",
+                              pingData.rttStats[1]/1000.0,
+                              pingData.rttStats[3]/1000.0).c_str(), x, y);
       return;
     }
 
@@ -1030,8 +1006,10 @@ namespace Dwm {
       p->stroke();
       
       p->setFillStyle(g_greenColor);
-      p->fillText("target                 min   25th   median 75th  95th",
-                  x, (fontSize * 2) + 2);
+      static const std::string  columnLabels =
+        FMT::format("{:16.16s} {:6.6s} {:6.6s} {:6.6s} {:6.6s} {:6.6s}",
+                    "target", "min", "25th", "median", "75th", "95th");
+      p->fillText(columnLabels.c_str(), x, (fontSize * 2) + 2);
       p->setFillStyle(g_colorLightGreen);
       p->fillText("ICMP round trips (milliseconds)",
                   x, fontSize + 2);
@@ -1224,8 +1202,6 @@ namespace Dwm {
       int  labelX;
       if (pingData.pktLoss < 99) {
         if (highlight) {
-          // p->setStrokeStyle("#FFFFFF");
-          // p->setFillStyle(QNanoColor(0,128,255,255));
           p->setStrokeStyle("#B0FFB0");
           p->setFillStyle(QNanoColor(0,255,0,255));
         }
@@ -1277,8 +1253,11 @@ namespace Dwm {
       if (pingData.last.RttUsecs() < 0xFFFFFFFF) {
         float  lastX = toLogScale(pingData.last.RttUsecs() / 1000.0, size);
         p->beginPath();
-        // p->circle(lastX, 0, size / 180.0);
+#if 0
         p->circle(lastX, 0, size / 225.0);
+#else
+        p->rect(lastX - size / 450.0, -size / 450.0, size / 225.0, size / 225.0);
+#endif
         p->setFillStyle("#B0FFB0");
         p->fill();
       }

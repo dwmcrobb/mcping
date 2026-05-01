@@ -72,6 +72,10 @@ namespace Dwm {
               }
               _alerts.push_back(alertString);
             }
+            if (_rotateIndex && (_rotateIndex < _alerts.size())) {
+              std::rotate(_alerts.begin(), _alerts.begin() + _rotateIndex,
+                          _alerts.end());
+            }
           }
         }
       }
@@ -182,12 +186,35 @@ namespace Dwm {
     void McroverAlerts::Draw(QNanoPainter *p, float origX, float origY,
                              float width, float height)
     {
-      _drawnHeight = 0;
+      _drawnHeight = height;
       static const QNanoColor  titleBgColor(176,0,0);
       if (! _alerts.empty()) {
         float  fontSize = width / ((_maxAlertWidth + 5) * FIRA_FONT_RATIO);
         if (fontSize > 32)       { fontSize = 32; }
         else if (fontSize < 12)  { fontSize = 12; }
+
+        if (! _needScrolling) {
+          _scrollOffset = 0;
+          _rotateIndex = 0;
+        }
+        else {
+          if ((_scrollOffset + fontSize) < 0.0) {
+            _scrollOffset = 0.0;
+            ++_rotateIndex;
+            if (_rotateIndex >= _alerts.size()) {
+              _rotateIndex = 0;
+            }
+#if 1
+            if (_rotateIndex) {
+              std::rotate(_alerts.begin(), _alerts.begin() + 1,
+                          _alerts.end());
+            }
+#endif
+          }
+          else {
+            _scrollOffset -= fontSize / 20.0;
+          }
+        }
 
         p->save();
         QNanoFont  font(g_fontFiraRegular);
@@ -199,18 +226,27 @@ namespace Dwm {
         p->translate(origX, origY);
 
         float  x = 2 + (fontSize * FIRA_FONT_RATIO)/2;
-        float  y = fontSize + (fontSize / 2);
-        
+        float  y = fontSize + (fontSize / 2) + _scrollOffset;
+
+        _needScrolling = false;
         for (const auto & alert : _alerts) {
           DrawAlertLine(p, x, y, alert, fontSize);
           y += fontSize;
-          if (y > height) {
+          if (y > (height - 4)) {
+            _needScrolling = true;
             break;
           }
         }
-        _drawnHeight = y;
-
+#if 0
+        if (y < height) {
+          _drawnHeight = y;
+        }
+#endif
+        
+#if 1
         //  draw title fill
+        p->setFillStyle(QNanoColor(0,0,0));
+        p->fillRect(0, 0, width, fontSize + 4);
         p->setStrokeStyle(titleBgColor);
         p->setFillStyle(titleBgColor);
         QSizeF  titleFillRect(fontSize * 15.5 * FIRA_FONT_RATIO, fontSize + 4);
@@ -220,8 +256,8 @@ namespace Dwm {
         p->setStrokeStyle(g_colorRed);
         DrawAlertsFrame(p, titleFillRect,
                         (_maxAlertWidth + 5) * fontSize * FIRA_FONT_RATIO,
-                        y);
-
+                        y > height ? height : y);
+#endif
         //  draw title text
         p->setFillStyle(g_colorWhite);
         p->fillText("mcrover alerts", x, 2);

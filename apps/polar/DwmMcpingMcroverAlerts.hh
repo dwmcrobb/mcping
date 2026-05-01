@@ -54,7 +54,8 @@ namespace Dwm {
     {
     public:
       McroverAlerts()
-          : _lastFetchTime(0), _alerts(), _maxAlertWidth(1), _drawnHeight(0)
+          : _lastFetchTime(0), _alerts(), _maxAlertWidth(1), _drawnHeight(0),
+            _scrollOffset(0.0), _needScrolling(false), _rotateIndex(0)
       { }
       time_t LastFetchTime() const  { return _lastFetchTime; }
       void GetAlerts();
@@ -67,6 +68,9 @@ namespace Dwm {
       std::vector<std::string>  _alerts;
       size_t                    _maxAlertWidth;
       float                     _drawnHeight;
+      float                     _scrollOffset;
+      bool                      _needScrolling;
+      size_t                    _rotateIndex;
     };
     
   }  // namespace Mcping

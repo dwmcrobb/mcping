@@ -134,10 +134,7 @@ namespace Dwm {
 #endif
       p->save();
       p->translate(origX, origY);
-      // p->setFillStyle(QNanoColor(0,128,255,255));
-      // p->setStrokeStyle(QNanoColor(0,128,255,255));
       p->setStrokeStyle(QNanoColor(0,192,32));
-      // p->setStrokeStyle(QNanoColor(0,255,0,192));
       p->setLineCap(QNanoPainter::CAP_BUTT);
       p->setLineWidth(1.5);
       float  columnIncr = width / (_setsToKeep - 1);
@@ -147,6 +144,7 @@ namespace Dwm {
       float  boxWidth = columnIncr / 2;
       float  x = width - offset;
       offset += columnIncr / 20;
+      p->beginPath();
       for (auto rtts = _data.rbegin(); rtts != _data.rend(); ++rtts) {
         if (x < -columnIncr) {
           break;
@@ -156,21 +154,23 @@ namespace Dwm {
           float  boxTop = ToLogScale(rtts->second[3], height) * .25;
           float  boxBottom = ToLogScale(rtts->second[1], height) * .25;
           float  wickBottom = ToLogScale(rtts->second[0], height) * .25;
-          p->beginPath();
+          //          p->beginPath();
           p->moveTo(x + boxWidth / 2 - 1, height - wickTop);
           p->lineTo(x + boxWidth / 2 - 1, height - boxTop);
           p->moveTo(x + boxWidth / 2 - 1, height - boxBottom);
           p->lineTo(x + boxWidth / 2 - 1, height - wickBottom);
-          p->stroke();
+          //          p->stroke();
         }
         x -= columnIncr;
       }
-
+      p->stroke();
+      
       x = width - offset;
 #if 0
       p->setLineWidth(boxWidth + 2);
 #endif
       p->setFillStyle("#006000");
+      p->beginPath();
       for (auto rtts = _data.rbegin(); rtts != _data.rend(); ++rtts) {
         if (x < -columnIncr) {
           break;
@@ -178,18 +178,14 @@ namespace Dwm {
         if (rtts->second[2] != 0) {
           float  boxTop = ToLogScale(rtts->second[3], height) * .25;
           float  boxBottom = ToLogScale(rtts->second[1], height) * .25;
-          p->beginPath();
-#if 0
-          p->moveTo(x + boxWidth / 2, height - boxTop);
-          p->lineTo(x + boxWidth / 2, height - boxBottom);
-#else
+          // p->beginPath();
           p->rect(x, height - boxTop, boxWidth, boxTop - boxBottom);
-#endif
-          p->stroke();
-          p->fill();
+          // p->stroke();
+          // p->fill();
           x -= columnIncr;
         }
       }
+      p->fill();
       
       p->setStrokeStyle(QNanoColor(0xB0, 0xFF, 0xB0, 0xFF));
       p->setLineWidth(2);
