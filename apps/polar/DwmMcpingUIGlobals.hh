@@ -60,4 +60,6 @@ extern QNanoColor  g_colorWhite;
 //  FiraCode font width/height ratio.
 #define FIRA_FONT_RATIO  (0.58)
 
+#define PAINTS_PER_SECOND 20
+
 #endif  // _DWMMCPINGUIGLOBALS_HH_

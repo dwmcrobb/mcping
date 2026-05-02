@@ -54,6 +54,7 @@ extern "C" {
 #include "DwmLocalInterfaces.hh"
 #include "DwmMcpingArpScanner.hh"
 #include "DwmMcpingPolarWindow.hh"
+#include "DwmMcpingUIGlobals.hh"
 
 using namespace std;
 
@@ -79,13 +80,13 @@ static void UpdateNodes()
 {
   RotateNodes();
   static int  count = 0;
-  if (count >= 20) {
+  if (count >= PAINTS_PER_SECOND) {
     vector<Dwm::Mcping::PingStats>  pingStats;
     if (g_hostPingers->GetAllPingStats(pingStats)) {
 #if 1
       std::sort(pingStats.begin(), pingStats.end(),
                 [] (const auto & a, const auto & b)
-                { return (a.rttStats[2] < b.rttStats[2]); });
+                { return ((a.rttStats[2] + 100) < b.rttStats[2]); });
 #endif
       g_polarWindow->Update(g_hostPingers->OutPPS(), g_hostPingers->InFlight(),
                             pingStats);
@@ -152,7 +153,6 @@ int main(int argc, char *argv[])
   setreuid(getuid(), getuid());
   
   g_polarWindow = new Dwm::Mcping::PolarWindow();
-
   // g_polarWindow->resize(1920, 1080);
   g_polarWindow->resize(3840, 1600);
   if (app.platformName() == "eglfs") {
