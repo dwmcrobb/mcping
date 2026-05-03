@@ -878,7 +878,7 @@ namespace Dwm {
       };
       
       p->setFillStyle(fillStyles[0]);
-      p->fillText(FMT::format("{:16.16s}                   {:5.4}",
+      p->fillText(FMT::format("{:>16.16s}                   {:5.4}",
                               pingData.host,
                               pingData.rttStats[2]/1000.0).c_str(), x, y);
       p->setFillStyle(fillStyles[1]);
@@ -916,7 +916,7 @@ namespace Dwm {
       static uint8_t  bgIndex = 0;
       static const QString  titleStr("ICMP round trips (milliseconds)");
       static const std::string  columnLabels =
-        FMT::format("{:16.16s}       {:6.6s}{:5.5s}{:6.6s}   {:6.6s} {:6.6s}",
+        FMT::format("{:>16.16s}       {:6.6s}{:5.5s}{:6.6s}   {:6.6s} {:6.6s}",
                     "target", "min", "25th", "median", "75th", "95th");
       static const QString  columnStr(columnLabels.c_str());
       
@@ -949,22 +949,13 @@ namespace Dwm {
         if ((y - 2) > height + scrollOffset + 4) {
           break;
         }
-        if ((bgIndex + di) & 0x01) {
-          p->setFillStyle(bgColors[1]);
-          p->fillRect(x, y-2, 57 * fontSize * FIRA_FONT_RATIO, fontSize + 4);
-        }
         DrawStatsTableRow(p, x, y, fontSize, dataCopy[di]);
         y += fontSize + 4;
       }
 
       if (needScrolling) {
-        if ((bgIndex + di) & 0x01) {
-          p->setFillStyle(bgColors[1]);
-          p->fillRect(x, y-2, 57 * fontSize * FIRA_FONT_RATIO, fontSize + 4);
-        }
         DrawStatsTableRow(p, x, y+4, fontSize, dataCopy[0]);
         y += fontSize + 4;
-        // ++scrollOffset;
         scrollOffset += ((fontSize / 20) + 0.5);
       }
       
@@ -1006,6 +997,19 @@ namespace Dwm {
       p->closePath();
       p->fill();
 
+      p->beginPath();
+      p->moveTo(0, (fontSize * 2) + 4);
+      p->lineTo(columnBounds.width() + charWidth / 2, (fontSize * 2) + 4);
+      p->lineTo(columnBounds.width() + charWidth / 2, height - (arcRadius+1));
+      p->arcTo(columnBounds.width() + charWidth / 2, height - 1,
+               columnBounds.width() + charWidth / 2 - arcRadius, height-1,
+               arcRadius);
+      p->lineTo(arcRadius, height-1);
+      p->arcTo(0, height-1,
+               0, height - (arcRadius+1), arcRadius);
+      p->closePath();
+      p->stroke();
+      
       p->beginPath();
       p->moveTo(0, (fontSize * 2) + 4);
       p->lineTo(columnBounds.width() + charWidth / 2, (fontSize * 2) + 4);
