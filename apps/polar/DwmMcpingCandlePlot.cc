@@ -144,7 +144,7 @@ namespace Dwm {
       }
       float  boxWidth = columnIncr / 2;
       float  x = width - offset;
-      offset += columnIncr / PAINTS_PER_SECOND;
+      // offset += columnIncr / PAINTS_PER_SECOND;
       p->beginPath();
       for (auto rtts = _data.rbegin(); rtts != _data.rend(); ++rtts) {
         if (x < -columnIncr) {
@@ -205,6 +205,8 @@ namespace Dwm {
         x -= columnIncr;
       }
       p->restore();
+
+      offset += columnIncr / PAINTS_PER_SECOND;
       return;
     }
 
