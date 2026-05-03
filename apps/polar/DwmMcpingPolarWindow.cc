@@ -890,17 +890,23 @@ namespace Dwm {
       };
       
       p->setFillStyle(fillStyles[0]);
-      p->fillText(FMT::format("{:16.16s}               {:5.4}",
+      p->fillText(FMT::format("{:16.16s}                   {:5.4}",
                               pingData.host,
                               pingData.rttStats[2]/1000.0).c_str(), x, y);
       p->setFillStyle(fillStyles[1]);
-      p->fillText(FMT::format("                 {:5.4}                       {:5.4}",
+      p->fillText(FMT::format("                     {:5.4}                       {:5.4}",
                               pingData.rttStats[0]/1000.0,
                               pingData.rttStats[4]/1000.0).c_str(), x, y);
       p->setFillStyle(fillStyles[2]);
-      p->fillText(FMT::format("                        {:5.4}         {:5.4}",
+      p->fillText(FMT::format("                            {:5.4}         {:5.4}",
                               pingData.rttStats[1]/1000.0,
                               pingData.rttStats[3]/1000.0).c_str(), x, y);
+      if (pingData.pktLoss > 0.0) {
+        p->setFillStyle(g_colorRed);
+        p->fillText(FMT::format("                 {:3}",
+                                (uint64_t)(pingData.pktLoss)).c_str(),
+                    x, y);
+      }
       return;
     }
 
@@ -1007,7 +1013,7 @@ namespace Dwm {
       
       p->setFillStyle(g_greenColor);
       static const std::string  columnLabels =
-        FMT::format("{:16.16s} {:6.6s} {:6.6s} {:6.6s} {:6.6s} {:6.6s}",
+        FMT::format("{:16.16s}     {:6.6s} {:6.6s} {:6.6s} {:6.6s} {:6.6s}",
                     "target", "min", "25th", "median", "75th", "95th");
       p->fillText(columnLabels.c_str(), x, (fontSize * 2) + 2);
       p->setFillStyle(g_colorLightGreen);

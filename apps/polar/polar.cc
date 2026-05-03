@@ -79,8 +79,8 @@ static void RotateNodes()
 static void UpdateNodes()
 {
   RotateNodes();
-  static int  count = 0;
-  if (count >= PAINTS_PER_SECOND) {
+  static int  count = 1;
+  if (count > PAINTS_PER_SECOND) {
     vector<Dwm::Mcping::PingStats>  pingStats;
     if (g_hostPingers->GetAllPingStats(pingStats)) {
 #if 1
@@ -99,7 +99,7 @@ static void UpdateNodes()
     Dwm::GetLocalInterfaces(intfs);
     g_polarWindow->UpdateInterfaces(intfs);
     g_polarWindow->UpdateMcroverAlerts();
-    count = 0;
+    count = 1;
   }
   else {
     ++count;

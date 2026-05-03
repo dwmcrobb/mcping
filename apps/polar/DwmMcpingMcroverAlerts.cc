@@ -44,6 +44,20 @@
 #include "DwmMcpingUIGlobals.hh"
 #include "DwmMcpingMcroverAlerts.hh"
 
+#if __has_include(<format>)
+#  include <format>
+#  define DWM_MCLOG_HAVE_STD_FORMAT 1
+namespace FMT = std;
+#endif
+
+#ifndef DWM_MCLOG_HAVE_STD_FORMAT
+#  if __has_include(<fmt/format.h>)
+#    include <fmt/format.h>
+#    define DWM_MCLOG_HAVE_LIBFMT 1
+namespace FMT = fmt;
+#  endif
+#endif
+
 namespace Dwm {
 
   namespace Mcping {
@@ -123,7 +137,44 @@ namespace Dwm {
     }
 
     //------------------------------------------------------------------------
-    static void DrawTitleFill(QNanoPainter *p, const QSizeF & titleFillSize)
+    static void DrawNumAlertsFill(QNanoPainter *p,
+                                  const QSizeF & titleFillSize,
+                                  const std::string & numAlertsStr)
+    {
+      float  width = (numAlertsStr.size() + 2)
+        * ((titleFillSize.height() - 2) * FIRA_FONT_RATIO);
+      float  xoffset = 0;
+      float  xorig = titleFillSize.width() + xoffset;
+      
+      p->beginPath();
+      p->moveTo(xorig, 0);
+      p->arcTo(xorig + titleFillSize.height() / 2, 0,
+               xorig + titleFillSize.height() / 2,
+               titleFillSize.height() / 2, titleFillSize.height() / 2);
+      p->arcTo(xorig + titleFillSize.height() / 2,
+               titleFillSize.height(),
+               xorig + titleFillSize.height(),
+               titleFillSize.height(), titleFillSize.height() / 2);
+
+      p->lineTo(xorig + width + titleFillSize.height() / 2,
+                titleFillSize.height());
+      
+      p->arcTo(xorig + width, titleFillSize.height(),
+               xorig + width, titleFillSize.height() / 2,
+               titleFillSize.height() / 2);
+      p->arcTo(xorig + width, 0,
+               xorig + width - titleFillSize.height() / 2, 0,
+               titleFillSize.height() / 2);
+      p->closePath();
+      p->setFillStyle(QNanoColor(255,128,0));
+      p->fill();
+
+      return;
+    }
+    
+    //------------------------------------------------------------------------
+    static void DrawTitleFill(QNanoPainter *p, const QSizeF & titleFillSize,
+                              const std::string & numAlertsStr)
     {
       p->beginPath();
       p->moveTo(0, titleFillSize.height());
@@ -142,6 +193,9 @@ namespace Dwm {
       p->closePath();
       p->fill();
       p->stroke();
+
+      DrawNumAlertsFill(p, titleFillSize, numAlertsStr);
+      
       return;
     }
 
@@ -220,21 +274,19 @@ namespace Dwm {
             break;
           }
         }
-#if 0
-        if (y < height) {
-          _drawnHeight = y;
-        }
-#endif
+
+        std::string  numAlertsStr = FMT::format("{}", _alerts.size());
         
-#if 1
         //  draw title fill
         p->setFillStyle(QNanoColor(0,0,0));
         p->fillRect(0, 0, width, fontSize + 4);
         p->setStrokeStyle(titleBgColor);
         p->setFillStyle(titleBgColor);
         QSizeF  titleFillRect(fontSize * 15.5 * FIRA_FONT_RATIO, fontSize + 4);
-        DrawTitleFill(p, titleFillRect);
+        DrawTitleFill(p, titleFillRect, numAlertsStr);
 
+        //  draw number of alerts fill
+        
         if (_needScrolling) {
           _drawnHeight = height;
         }
@@ -247,10 +299,21 @@ namespace Dwm {
         DrawAlertsFrame(p, titleFillRect,
                         (_maxAlertWidth + 7) * fontSize * FIRA_FONT_RATIO,
                         _drawnHeight);
-#endif
+
         //  draw title text
         p->setFillStyle(g_colorWhite);
         p->fillText("mcrover alerts", x, 2);
+
+        //  draw number of alerts
+        QNanoFont  numAlertsFont(g_fontFiraBold);
+        numAlertsFont.setPixelSize(fontSize);
+        p->setFont(numAlertsFont);
+        
+        p->setFillStyle(QNanoColor(0,0,128));
+        p->fillText(FMT::format("{}", _alerts.size()).c_str(),
+                    x + titleFillRect.width() + fontSize * FIRA_FONT_RATIO,
+                    4);
+        
         p->restore();
 
       }

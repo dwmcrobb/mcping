@@ -43,6 +43,7 @@
 #include <fstream>
 
 #include "DwmMcpingCandlePlot.hh"
+#include "DwmMcpingUIGlobals.hh"
 
 #if __has_include(<format>)
 #  include <format>
@@ -143,7 +144,7 @@ namespace Dwm {
       }
       float  boxWidth = columnIncr / 2;
       float  x = width - offset;
-      offset += columnIncr / 20;
+      offset += columnIncr / PAINTS_PER_SECOND;
       p->beginPath();
       for (auto rtts = _data.rbegin(); rtts != _data.rend(); ++rtts) {
         if (x < -columnIncr) {
