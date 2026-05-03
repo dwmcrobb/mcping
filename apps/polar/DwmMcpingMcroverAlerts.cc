@@ -125,8 +125,9 @@ namespace Dwm {
           p->fillText(qstr, x, y);
           x += p->textBoundingBox(qstr, 0, 0).width() + whiteSpace;
           qstr = QString::fromStdString(sm[4].str());
-          // p->setFillStyle(g_colorOrange);
-          p->setFillStyle(QNanoColor(255,128,128));
+          p->setFillStyle(QNanoColor(0xFF,0x99,0x66));
+          // p->setFillStyle(QNanoColor(136,153,255));
+          // p->setFillStyle(QNanoColor(255,128,128));
           p->fillText(qstr, x, y);
         }
       }

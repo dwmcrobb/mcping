@@ -203,31 +203,19 @@ namespace Dwm {
 
       p->setFillStyle(g_blackColor);
       p->fillRect(0, 0, width(), height());
-#if 0
-      QNanoRadialGradient gradient1(center.x(), center.y(), size*0.5);
-      gradient1.setStartColor("#002040");
-      gradient1.setEndColor("#000000");
-      p->beginPath();
-      p->circle(center, size*0.48);
-      p->setFillStyle(gradient1);
-      p->fill();
-#endif
       PaintRttGrid(p, size, center);
       // PaintPktLossGrid(p, size, center);
-#if 0
-      Dilbert1  dilbert1;
-      dilbert1.Draw(p, width() * 3 / 4, 0, width() / 4);
-#endif
+
       _mcroverAlerts.Draw(p, height(), 0, width() - height(), height() / 3);
       if (! _data.empty()) {
         QNanoFont font(QNanoFont::DEFAULT_FONT_BOLD);
         font.setPixelSize(32);
         p->setFont(font);
 #if 1
-        DrawStatsTable(p, height(), _mcroverAlerts.DrawnHeight() + 2,
+        DrawStatsTable(p, height(), _mcroverAlerts.DrawnHeight() + 16,
                        width() - height(),
                        height() - (_mcroverAlerts.DrawnHeight() + 
-                                   .33 * height() + 2));
+                                   .33 * height() + 16));
 #endif
         DrawHistogram(p);
       }
@@ -926,27 +914,24 @@ namespace Dwm {
       static int     scrollOffset = 0;
       static size_t  rotateIndex = 0;
       static uint8_t  bgIndex = 0;
+      static const QString  titleStr("ICMP round trips (milliseconds)");
+      static const std::string  columnLabels =
+        FMT::format("{:16.16s}       {:6.6s}{:5.5s}{:6.6s}   {:6.6s} {:6.6s}",
+                    "target", "min", "25th", "median", "75th", "95th");
+      static const QString  columnStr(columnLabels.c_str());
       
       QNanoFont  font(_tableFont);
-      float      maxFontSize = width / (60 * FIRA_FONT_RATIO);
-      float      fontSize(height / 16);
-      if (fontSize > maxFontSize) {
-        fontSize = maxFontSize;
-      }
-      if (fontSize > 32) {
-        fontSize = 32;
-      }
-      else if (fontSize < 12) {
-        fontSize = 12;
-      }
+      float  fontSize = width / ((columnLabels.size() + 3) * FIRA_FONT_RATIO);
+      if (fontSize > 32)       { fontSize = 32; }
+      else if (fontSize < 12)  { fontSize = 12; }
 
       font.setPixelSize(fontSize);
       p->setFont(font);
 
       p->save();
       p->translate(origX, origY);
-      int  x = fontSize * FIRA_FONT_RATIO;
-      int  y = ((fontSize *3 ) + 4) - scrollOffset;
+      int  x = (fontSize * FIRA_FONT_RATIO) / 2;
+      int  y = ((fontSize * 2) + 4) - scrollOffset;
       auto  dataCopy = _data;
       if ((dataCopy.size() + 1) * (fontSize + 4) > height) {
         needScrolling = true;
@@ -961,7 +946,7 @@ namespace Dwm {
       p->setTextAlign(QNanoPainter::QNanoPainter::ALIGN_LEFT);
       size_t  di = 0;
       for ( ; di < dataCopy.size(); ++di) {
-        if ((y - 2) > height + scrollOffset + (fontSize + 4)) {
+        if ((y - 2) > height + scrollOffset + 4) {
           break;
         }
         if ((bgIndex + di) & 0x01) {
@@ -977,7 +962,7 @@ namespace Dwm {
           p->setFillStyle(bgColors[1]);
           p->fillRect(x, y-2, 57 * fontSize * FIRA_FONT_RATIO, fontSize + 4);
         }
-        DrawStatsTableRow(p, x, y, fontSize, dataCopy[0]);
+        DrawStatsTableRow(p, x, y+4, fontSize, dataCopy[0]);
         y += fontSize + 4;
         // ++scrollOffset;
         scrollOffset += ((fontSize / 20) + 0.5);
@@ -992,33 +977,45 @@ namespace Dwm {
         rotateIndex = 0;
       }
       p->setFillStyle("#000000");
-      p->fillRect(0, 0, width, (fontSize * 3) + 4);
-      p->setStrokeStyle(g_greenColor);
-      p->beginPath();
-      p->moveTo(fontSize/2, (fontSize * 3) + 2);
-      p->lineTo(width - fontSize/2, (fontSize * 3) + 2);
-      p->stroke();
+      p->fillRect(0, 0, width, (fontSize * 2) + 4);
 
-      p->setFillStyle(bgColors[2]);
+      auto  titleBounds = p->textBoundingBox(titleStr, x, 2);
+      auto  columnBounds = p->textBoundingBox(columnStr, x, 2);
+      float  charWidth = fontSize * FIRA_FONT_RATIO;
+      p->setFillStyle(bgColors[1]);
       p->beginPath();
-      // p->roundedRect(0, fontSize, width - 4, (fontSize * 2) + 4, fontSize/2);
-      p->rect(0, fontSize, width - 4, (fontSize * 2) + 4);
+      p->moveTo(0, (fontSize * 2) + 4);
+      p->lineTo(0, (fontSize + 4) / 3);
+      p->arcTo(0, 0, (fontSize + 4) / 3, 0, (fontSize + 4) / 3);
+      float  arcRadius = (fontSize) / 2;
+      p->lineTo(titleBounds.width() + charWidth/2, 0);
+      p->arcTo(titleBounds.width() + charWidth/2 + arcRadius, 0,
+               titleBounds.width() + charWidth/2 + arcRadius, arcRadius,
+               arcRadius);
+      p->arcTo(titleBounds.width() + charWidth/2 + arcRadius,
+               fontSize,
+               titleBounds.width() + charWidth/2 + arcRadius * 2,
+               fontSize,
+               arcRadius);
+      p->lineTo(columnBounds.width() + charWidth / 2 - arcRadius,
+                fontSize);
+      p->arcTo(columnBounds.width() + charWidth / 2, fontSize,
+               columnBounds.width() + charWidth / 2, fontSize + arcRadius,
+               arcRadius);
+      p->lineTo(columnBounds.width() + charWidth / 2, (fontSize * 2) + 4);
+      p->closePath();
       p->fill();
 
-      p->setStrokeStyle(bgColors[1]);
       p->beginPath();
-      p->roundedRect(0, fontSize, width - 4, height - (fontSize + 2),
-                     fontSize/2);
+      p->moveTo(0, (fontSize * 2) + 4);
+      p->lineTo(columnBounds.width() + charWidth / 2, (fontSize * 2) + 4);
+      p->setStrokeStyle(g_greenColor);
       p->stroke();
       
       p->setFillStyle(g_greenColor);
-      static const std::string  columnLabels =
-        FMT::format("{:16.16s}     {:6.6s} {:6.6s} {:6.6s} {:6.6s} {:6.6s}",
-                    "target", "min", "25th", "median", "75th", "95th");
-      p->fillText(columnLabels.c_str(), x, (fontSize * 2) + 2);
+      p->fillText(columnStr, x, fontSize + 4);
       p->setFillStyle(g_colorLightGreen);
-      p->fillText("ICMP round trips (milliseconds)",
-                  x, fontSize + 2);
+      p->fillText(titleStr, x, 2);
       p->restore();
       return;
     }
