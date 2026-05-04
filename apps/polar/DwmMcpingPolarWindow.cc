@@ -974,6 +974,7 @@ namespace Dwm {
       auto  columnBounds = p->textBoundingBox(columnStr, x, 2);
       float  charWidth = fontSize * FIRA_FONT_RATIO;
       p->setFillStyle(bgColors[1]);
+      p->setStrokeStyle(bgColors[1]);
       p->beginPath();
       p->moveTo(0, (fontSize * 2) + 4);
       p->lineTo(0, (fontSize + 4) / 3);
