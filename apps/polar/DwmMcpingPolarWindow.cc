@@ -906,7 +906,7 @@ namespace Dwm {
     {
       static const QNanoColor  bgColors[3] = {
         QNanoColor(0,0,0,255),
-        QNanoColor(0,60,10,192),
+        QNanoColor(0,72,10,255),
         QNanoColor(0,96,0,255)
       };
 
