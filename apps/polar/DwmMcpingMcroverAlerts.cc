@@ -268,14 +268,17 @@ namespace Dwm {
 
         _needScrolling = false;
         for (const auto & alert : _alerts) {
-          DrawAlertLine(p, x, y, alert, fontSize);
-          y += fontSize;
-          if (y > (height - 4)) {
+          if (y + fontSize > (height - 4)) {
             _needScrolling = true;
+            p->setClipRect(0, y, width, height - y);
+            DrawAlertLine(p, x, y, alert, fontSize);
+            p->resetClipping();
             break;
           }
+          DrawAlertLine(p, x, y, alert, fontSize);
+          y += fontSize;
         }
-
+        
         std::string  numAlertsStr = FMT::format("{}", _alerts.size());
         
         //  draw title fill
