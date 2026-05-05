@@ -183,8 +183,8 @@ namespace Dwm {
           p->rect(x, height - boxTop, boxWidth, boxTop - boxBottom);
           // p->stroke();
           // p->fill();
-          x -= columnIncr;
         }
+        x -= columnIncr;
       }
       p->fill();
       
