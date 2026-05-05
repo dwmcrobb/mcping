@@ -997,7 +997,8 @@ namespace Dwm {
       p->lineTo(columnBounds.width() + charWidth / 2, (fontSize * 2) + 4);
       p->closePath();
       p->fill();
-
+      p->stroke();
+      
       p->beginPath();
       p->moveTo(0, (fontSize * 2) + 4);
       p->lineTo(columnBounds.width() + charWidth / 2, (fontSize * 2) + 4);
@@ -1010,6 +1011,31 @@ namespace Dwm {
                0, height - (arcRadius+1), arcRadius);
       p->closePath();
       p->stroke();
+
+      std::string  numTargetsStr = FMT::format("{}", dataCopy.size());
+      float  numTargetsWidth = charWidth * (numTargetsStr.size() + 1);
+      
+      p->beginPath();
+      float  startx = titleBounds.width() + charWidth/2;
+      p->moveTo(startx, 0);
+      p->lineTo(startx + arcRadius + numTargetsWidth, 0);
+      p->arcTo(startx + arcRadius + numTargetsWidth + arcRadius,
+               0,
+               startx + arcRadius + numTargetsWidth + arcRadius,
+               arcRadius,
+               arcRadius);
+      p->arcTo(startx + arcRadius + numTargetsWidth + arcRadius,
+               arcRadius * 2,
+               startx + arcRadius + numTargetsWidth
+               + (arcRadius * 2), arcRadius * 2, arcRadius);
+      p->lineTo(startx + arcRadius * 2, arcRadius * 2);
+      p->arcTo(startx + arcRadius, arcRadius * 2,
+               startx + arcRadius, arcRadius, arcRadius);
+      p->arcTo(startx + arcRadius, 0, startx, 0, arcRadius);
+      p->closePath();
+      p->setFillStyle(g_greenColor);
+      p->fill();
+      p->stroke();
       
       p->beginPath();
       p->moveTo(0, (fontSize * 2) + 4);
@@ -1021,6 +1047,10 @@ namespace Dwm {
       p->fillText(columnStr, x, fontSize + 4);
       p->setFillStyle(g_colorLightGreen);
       p->fillText(titleStr, x, 2);
+
+      p->setFillStyle(QNanoColor(0,0,0));
+      p->fillText(numTargetsStr.c_str(), startx + arcRadius * 2, 2);
+      
       p->restore();
       return;
     }
