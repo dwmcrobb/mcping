@@ -220,6 +220,7 @@ namespace Dwm {
         DrawHistogram(p);
       }
       DrawNodes(p);
+      DrawInFlight(p, size);
       DrawQRCode(p, size);
       return;
     }
@@ -686,7 +687,6 @@ namespace Dwm {
       p->setFont(_senseFont);
       DrawCPUUtil(p, size, _senseFont);
       DrawOutputPPS(p, size);
-      DrawInFlight(p, size);
       DrawInterfaceStatus(p, size);
 #ifdef __linux__
       DrawCoreTemp(p, size);
@@ -774,15 +774,19 @@ namespace Dwm {
     void PolarWindow::DrawInFlight(QNanoPainter *p, float size)
     {
       static QNanoColor  outPpsColor(32,255,144,255);
-      p->setFillStyle(outPpsColor);
-      p->setStrokeStyle(outPpsColor);
+      QNanoLinearGradient  grad(0, size * .5, size * .5, size,
+                                g_redColor, g_greenColor);
+      p->setFillStyle(grad);
+      p->setStrokeStyle(grad);
+      
       if (_inFlight > 1) {
-        p->setLineWidth((size * .01) + 4);
+        p->setLineWidth((size * .015) + 4);
         p->setLineCap(QNanoPainter::CAP_ROUND);
+        float  angle = (_inFlight / (_data.size() * 4.0)) * M_PI_2;
         p->beginPath();
         p->arc(size / 2, size / 2, (size * .470) + 2,
-               (M_PI / 2) + (M_PI / 180),
-               (M_PI / 2) + ((_inFlight * M_PI) / 180), QNanoPainter::WINDING_CW);
+               M_PI_2 + (M_PI / 180),
+               M_PI_2 + angle, QNanoPainter::WINDING_CW);
         p->stroke();
 
         p->setLineWidth(2);
@@ -791,6 +795,7 @@ namespace Dwm {
         p->translate(size / 2, size / 2);
         float  incr = (M_PI / 100);
         p->rotate(M_PI / 4);
+        p->setFillStyle(outPpsColor);
         std::string  s = FMT::format("{:3d} in flight", _inFlight);
         for (int i = 0; i < s.size(); ++i) {
           p->fillText(QString(s[i]), 0, (size * .47)/* + (size / 37.5) */);
@@ -956,7 +961,7 @@ namespace Dwm {
       if (needScrolling) {
         DrawStatsTableRow(p, x, y+4, fontSize, dataCopy[0]);
         y += fontSize + 4;
-        scrollOffset += ((fontSize / 20) + 0.5);
+        scrollOffset += (((fontSize + 4) / 20) + 0.5);
       }
       
       if (scrollOffset > fontSize + 4) {
@@ -1049,6 +1054,9 @@ namespace Dwm {
       p->fillText(titleStr, x, 2);
 
       p->setFillStyle(QNanoColor(0,0,0));
+      QNanoFont  numAlertsFont(g_fontFiraBold);
+      numAlertsFont.setPixelSize(fontSize);
+      p->setFont(numAlertsFont);
       p->fillText(numTargetsStr.c_str(), startx + arcRadius * 2, 2);
       
       p->restore();
