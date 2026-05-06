@@ -55,6 +55,7 @@
 #include "DwmMcpingLowPassFilter.hh"
 #include "DwmMcpingCandlePlot.hh"
 #include "DwmMcpingMcroverAlerts.hh"
+#include "DwmMcpingMcweatherCurrentConditions.hh"
 
 #include "qnanowindow.h"
 #include "qnanopainter.h"
@@ -106,6 +107,7 @@ namespace Dwm {
 
       void UpdateInterfaces(const std::map<std::string,LocalInterface> & intfs);
       void UpdateMcroverAlerts();
+      void UpdateCurrentWeather();
       
       void RotateToNextNode();
       void IncrementRotation();
@@ -137,6 +139,7 @@ namespace Dwm {
       qrcodegen::QrCode                     _qrcode;
       CandlePlot                            _candlePlot;
       McroverAlerts                         _mcroverAlerts;
+      McweatherCurrentConditions            _weatherConditions;
       
       void DrawClockTickMarks(QNanoPainter *p, float size,
                               const QPointF & center);

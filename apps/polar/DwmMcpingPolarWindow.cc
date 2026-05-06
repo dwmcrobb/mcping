@@ -207,6 +207,8 @@ namespace Dwm {
       // PaintPktLossGrid(p, size, center);
 
       _mcroverAlerts.Draw(p, height(), 0, width() - height(), height() / 3);
+      _weatherConditions.Draw(p, width() - 600, 0, 600, 128);
+      
       if (! _data.empty()) {
         QNanoFont font(QNanoFont::DEFAULT_FONT_BOLD);
         font.setPixelSize(32);
@@ -1495,6 +1497,13 @@ namespace Dwm {
       if (now > (_mcroverAlerts.LastFetchTime() + 10)) {
         _mcroverAlerts.GetAlerts();
       }
+      return;
+    }
+
+    //------------------------------------------------------------------------
+    void PolarWindow::UpdateCurrentWeather()
+    {
+      _weatherConditions.Update("weather.rfdm.com");
       return;
     }
     

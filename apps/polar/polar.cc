@@ -99,6 +99,7 @@ static void UpdateNodes()
     Dwm::GetLocalInterfaces(intfs);
     g_polarWindow->UpdateInterfaces(intfs);
     g_polarWindow->UpdateMcroverAlerts();
+    g_polarWindow->UpdateCurrentWeather();
     count = 1;
   }
   else {
