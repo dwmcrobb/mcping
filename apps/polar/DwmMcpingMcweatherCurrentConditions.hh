@@ -56,17 +56,20 @@ namespace Dwm {
     {
     public:
       McweatherCurrentConditions()
-          : _lastUpdated(0), _ccs()
+          : _lastUpdated(0), _ccs(), _drawnHeight(0.0)
       {}
 
       void Update(const std::string & server);
       
       void Draw(QNanoPainter *p, float xorig, float yorig,
                 float height, float width);
+
+      float DrawnHeight() const  { return _drawnHeight; }
       
     private:
       time_t                                              _lastUpdated;
       std::map<std::string,Mcweather::CurrentConditions>  _ccs;
+      float                                               _drawnHeight;
     };
     
   }  // namespace Mcping

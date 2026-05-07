@@ -96,6 +96,7 @@ namespace Dwm {
         font.setPixelSize(fontSize);
         p->setFont(font);
         p->setTextBaseline(QNanoPainter::BASELINE_TOP);
+        p->setTextAlign(QNanoPainter::ALIGN_LEFT);
         float  y = yorig;
         for (const auto & forecast : _dailyForecasts.Forecasts()) {
           float  x = xorig;

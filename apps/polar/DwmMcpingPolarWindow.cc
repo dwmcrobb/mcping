@@ -209,9 +209,10 @@ namespace Dwm {
       _mcroverAlerts.Draw(p, height(), 0, width() - height(), height() / 3);
       _weatherConditions.Draw(p, width() - 1100,
                               _mcroverAlerts.DrawnHeight() + 15,
-                              600, 128);
+                              1050, 128);
       _dailyForecasts.Draw(p, width() - 1100,
-                           _mcroverAlerts.DrawnHeight() + 128,
+                           _mcroverAlerts.DrawnHeight()
+                           + _weatherConditions.DrawnHeight() + 15,
                            1050, (height() * .6666667)
                            - (_mcroverAlerts.DrawnHeight() + 128));
       

@@ -98,7 +98,7 @@ namespace Dwm {
     //------------------------------------------------------------------------
     void McweatherCurrentConditions::Draw(QNanoPainter *p,
                                           float xorig, float yorig,
-                                          float height, float width)
+                                          float width, float height)
     {
       static const std::string  degreeSymbol{"\xC2\xB0"};
 
@@ -109,28 +109,29 @@ namespace Dwm {
         p->setFont(font);
         p->setFillStyle(g_colorWhite);
         p->setTextBaseline(QNanoPainter::BASELINE_TOP);
+        p->setTextAlign(QNanoPainter::ALIGN_RIGHT);
         float  y = yorig;
         for (const auto & cc : _ccs) {
           float  x = xorig;
-          std::string  s =
-            FMT::format("{} {:3}{} {:2}% {:2} mph",
-                        cc.first, cc.second.Temperature(), degreeSymbol,
-                        cc.second.RelativeHumidity(),
-                        cc.second.WindSpeed() != INT_MAX ?
-                        cc.second.WindSpeed() : -1);
-          QString  qs1 = QString::fromStdString(s);
-          p->fillText(qs1, xorig, y);
-          x += p->textBoundingBox(qs1, x, y).width();
           auto feelsLike = FeelsLike(cc.second);
-          s = FMT::format(" {:3}{}", feelsLike.first, degreeSymbol);
-          qs1 = QString::fromStdString(s);
+          std::string  s = FMT::format(" {:3}{}", feelsLike.first, degreeSymbol);
+          QString  qs1 = QString::fromStdString(s);
+          float  feelWidth = p->textBoundingBox(qs1, x, y).width();
+          x = xorig + width;
           p->setFillStyle(feelsLike.second);
           p->fillText(qs1, x, y);
-          x += p->textBoundingBox(qs1, x, y).width();
+          x -= feelWidth;
+          s = FMT::format("{} {:3}{} {:2}% {:2} mph",
+                          cc.first, cc.second.Temperature(), degreeSymbol,
+                          cc.second.RelativeHumidity(),
+                          cc.second.WindSpeed() != INT_MAX ?
+                          cc.second.WindSpeed() : -1);
+          qs1 = QString::fromStdString(s);
           p->setFillStyle(g_colorWhite);
-          
+          p->fillText(qs1, x, y);
           y += fontSize;
         }
+        _drawnHeight = y - yorig;
       }
       return;
     }
