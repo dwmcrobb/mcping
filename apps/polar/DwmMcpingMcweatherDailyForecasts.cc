@@ -90,7 +90,8 @@ namespace Dwm {
     {
       static const std::string  degreeSymbol{"\xC2\xB0"};
       if (! _dailyForecasts.Forecasts().empty()) {
-        float  fontSize = 20;
+        float  ymax = yorig + height;
+        float  fontSize = 28;
         QNanoFont  font(g_fontFiraRegular);
         font.setPixelSize(fontSize);
         p->setFont(font);
@@ -103,14 +104,28 @@ namespace Dwm {
                         forecast.Name(), forecast.Temperature(),
                         degreeSymbol, forecast.ShortForecast());
           QString  qs = QString::fromStdString(s);
+          font.setPixelSize(fontSize);
+          p->setFont(font);
+          auto  bbox = p->textBoundingBox(qs, x, y, width);
+          bbox.setHeight(bbox.height() + fontSize/5);
+          if (y + bbox.height() > ymax) {
+            break;
+          }
           p->setFillStyle(g_colorWhite);
           p->fillText(qs, x, y, width);
-          y += p->textBoundingBox(qs, x, y, width).height() + fontSize / 5;
+          y += bbox.height();
           qs = QString::fromStdString(forecast.DetailedForecast());
+          font.setPixelSize(fontSize * .8);
+          p->setFont(font);
+          bbox = p->textBoundingBox(qs, x + fontSize, y,
+                                    width - fontSize);
+          bbox.setHeight(bbox.height() + fontSize / 2);
+          if (y + bbox.height() > ymax) {
+            break;
+          }
           p->setFillStyle(g_colorGreen);
           p->fillText(qs, x + fontSize, y, width - fontSize);
-          y += p->textBoundingBox(qs, x + fontSize, y,
-                                  width - fontSize).height() + fontSize / 2;
+          y += bbox.height();
         }
       }
       return;

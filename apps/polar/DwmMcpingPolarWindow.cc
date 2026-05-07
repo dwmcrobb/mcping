@@ -212,7 +212,8 @@ namespace Dwm {
                               600, 128);
       _dailyForecasts.Draw(p, width() - 1100,
                            _mcroverAlerts.DrawnHeight() + 128,
-                           1050, height() / 3 - 128);
+                           1050, (height() * .6666667)
+                           - (_mcroverAlerts.DrawnHeight() + 128));
       
       if (! _data.empty()) {
         QNanoFont font(QNanoFont::DEFAULT_FONT_BOLD);
