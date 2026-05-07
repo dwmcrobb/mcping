@@ -207,7 +207,12 @@ namespace Dwm {
       // PaintPktLossGrid(p, size, center);
 
       _mcroverAlerts.Draw(p, height(), 0, width() - height(), height() / 3);
-      _weatherConditions.Draw(p, width() - 600, 0, 600, 128);
+      _weatherConditions.Draw(p, width() - 1100,
+                              _mcroverAlerts.DrawnHeight() + 15,
+                              600, 128);
+      _dailyForecasts.Draw(p, width() - 1100,
+                           _mcroverAlerts.DrawnHeight() + 128,
+                           1050, height() / 3 - 128);
       
       if (! _data.empty()) {
         QNanoFont font(QNanoFont::DEFAULT_FONT_BOLD);
@@ -975,7 +980,7 @@ namespace Dwm {
         rotateIndex = 0;
       }
       p->setFillStyle("#000000");
-      p->fillRect(0, 0, width, (fontSize * 2) + 4);
+      // p->fillRect(0, 0, width, (fontSize * 2) + 4);
 
       auto  titleBounds = p->textBoundingBox(titleStr, x, 2);
       auto  columnBounds = p->textBoundingBox(columnStr, x, 2);
@@ -1504,6 +1509,13 @@ namespace Dwm {
     void PolarWindow::UpdateCurrentWeather()
     {
       _weatherConditions.Update("weather.rfdm.com");
+      return;
+    }
+
+    //------------------------------------------------------------------------
+    void PolarWindow::UpdateDailyForecasts()
+    {
+      _dailyForecasts.Update("weather.rfdm.com");
       return;
     }
     

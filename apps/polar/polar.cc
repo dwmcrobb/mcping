@@ -100,6 +100,7 @@ static void UpdateNodes()
     g_polarWindow->UpdateInterfaces(intfs);
     g_polarWindow->UpdateMcroverAlerts();
     g_polarWindow->UpdateCurrentWeather();
+    g_polarWindow->UpdateDailyForecasts();
     count = 1;
   }
   else {

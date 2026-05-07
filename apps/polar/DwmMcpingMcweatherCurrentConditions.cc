@@ -84,6 +84,18 @@ namespace Dwm {
     }
 
     //------------------------------------------------------------------------
+    std::pair<int,QNanoColor> FeelsLike(const Mcweather::CurrentConditions & cc)
+    {
+      if (cc.WindChill() != INT_MAX) {
+        return {cc.WindChill(), QNanoColor(0, 255, 255)};
+      }
+      else if (cc.HeatIndex() != INT_MAX) {
+        return {cc.HeatIndex(), QNanoColor(255, 165, 0)};
+      }
+      return {cc.Temperature(), QNanoColor(255, 255, 255)};
+    }
+    
+    //------------------------------------------------------------------------
     void McweatherCurrentConditions::Draw(QNanoPainter *p,
                                           float xorig, float yorig,
                                           float height, float width)
@@ -91,7 +103,7 @@ namespace Dwm {
       static const std::string  degreeSymbol{"\xC2\xB0"};
 
       if (! _ccs.empty()) {
-        float  fontSize = 32;
+        float  fontSize = 48;
         QNanoFont  font(g_fontFiraRegular);
         font.setPixelSize(fontSize);
         p->setFont(font);
@@ -109,19 +121,10 @@ namespace Dwm {
           QString  qs1 = QString::fromStdString(s);
           p->fillText(qs1, xorig, y);
           x += p->textBoundingBox(qs1, x, y).width();
-          s = FMT::format(" {:3}{}", cc.second.WindChill() != INT_MAX ?
-                          cc.second.WindChill() : cc.second.Temperature(),
-                          degreeSymbol);
+          auto feelsLike = FeelsLike(cc.second);
+          s = FMT::format(" {:3}{}", feelsLike.first, degreeSymbol);
           qs1 = QString::fromStdString(s);
-          p->setFillStyle(QNanoColor(0,255,255));
-          p->fillText(qs1, x, y);
-          x += p->textBoundingBox(qs1, x, y).width();
-          s = FMT::format(" {:3}{}",
-                          cc.second.HeatIndex() != INT_MAX ?
-                          cc.second.HeatIndex() : cc.second.Temperature(),
-                          degreeSymbol);
-          qs1 = QString::fromStdString(s);
-          p->setFillStyle(QNanoColor(255,255,0));
+          p->setFillStyle(feelsLike.second);
           p->fillText(qs1, x, y);
           x += p->textBoundingBox(qs1, x, y).width();
           p->setFillStyle(g_colorWhite);
