@@ -928,7 +928,7 @@ namespace Dwm {
       static int     scrollOffset = 0;
       static size_t  rotateIndex = 0;
       static uint8_t  bgIndex = 0;
-      static const QString  titleStr("ICMP round trips (milliseconds)");
+      static const QString  titleStr("round trips (ms)");
       static const std::string  columnLabels =
         FMT::format("{:>16.16s}       {:6.6s}{:5.5s}{:6.6s}   {:6.6s} {:6.6s}",
                     "target", "min", "25th", "median", "75th", "95th");

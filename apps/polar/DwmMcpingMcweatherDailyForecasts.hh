@@ -49,6 +49,23 @@ namespace Dwm {
     //------------------------------------------------------------------------
     //!  
     //------------------------------------------------------------------------
+    class DailyForecastRects
+    {
+    public:
+      DailyForecastRects(float fontSize, const QString & title,
+                         const QString & detail);
+      QRectF TitleRect() const;
+      QRectF DetailRect() const;
+      QRectF WholeRect() const;
+
+    private:
+      QRectF  _titleRect;
+      QRectF  _detailRect;
+    };
+    
+    //------------------------------------------------------------------------
+    //!  
+    //------------------------------------------------------------------------
     class McweatherDailyForecasts
     {
     public:

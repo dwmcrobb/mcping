@@ -60,6 +60,22 @@ namespace Dwm {
   namespace Mcping {
 
     //------------------------------------------------------------------------
+    //!  
+    //------------------------------------------------------------------------
+    DailyForecastRects::DailyForecastRects(float fontSize,
+                                           const QString & title,
+                                           const QString & detail)
+    {}
+    
+    //------------------------------------------------------------------------
+    QRectF DailyForecastRects::WholeRect() const
+    {
+      QRectF  r;
+      r.setX(_titleRect.x());
+      return r;
+    }
+    
+    //------------------------------------------------------------------------
     void McweatherDailyForecasts::Update(const std::string & server)
     {
       time_t  now = time((time_t *)0);
@@ -97,7 +113,7 @@ namespace Dwm {
         p->setFont(font);
         p->setTextBaseline(QNanoPainter::BASELINE_TOP);
         p->setTextAlign(QNanoPainter::ALIGN_LEFT);
-        float  y = yorig;
+        float  y = yorig + fontSize;
         for (const auto & forecast : _dailyForecasts.Forecasts()) {
           float  x = xorig;
           std::string  s =
@@ -112,7 +128,8 @@ namespace Dwm {
           if (y + bbox.height() > ymax) {
             break;
           }
-          p->setFillStyle(g_colorWhite);
+          if (forecast.IsDayTime()) { p->setFillStyle(g_colorWhite); }
+          else                      { p->setFillStyle(QNanoColor(128,128,255)); }
           p->fillText(qs, x, y, width);
           y += bbox.height();
           qs = QString::fromStdString(forecast.DetailedForecast());
