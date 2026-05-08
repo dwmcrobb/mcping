@@ -52,15 +52,18 @@ namespace Dwm {
     class DailyForecastRects
     {
     public:
-      DailyForecastRects(float fontSize, const QString & title,
-                         const QString & detail);
-      QRectF TitleRect() const;
-      QRectF DetailRect() const;
+      DailyForecastRects(QNanoPainter *p, float xorig, float yorig,
+                         float maxWidth, float fontSize,
+                         const QString & title, const QString & detail);
+      const QRectF & TitleRect() const  { return _titleRect; }
+      const QRectF & DetailRect() const  { return _detailRect; }
       QRectF WholeRect() const;
 
     private:
       QRectF  _titleRect;
       QRectF  _detailRect;
+      float   _maxWidth;
+      float   _fontSize;
     };
     
     //------------------------------------------------------------------------

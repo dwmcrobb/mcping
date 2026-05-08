@@ -60,18 +60,28 @@ namespace Dwm {
   namespace Mcping {
 
     //------------------------------------------------------------------------
-    //!  
-    //------------------------------------------------------------------------
-    DailyForecastRects::DailyForecastRects(float fontSize,
+    DailyForecastRects::DailyForecastRects(QNanoPainter *p,
+                                           float xorig, float yorig,
+                                           float maxWidth, float fontSize,
                                            const QString & title,
                                            const QString & detail)
-    {}
+        : _maxWidth(maxWidth), _fontSize(fontSize)
+    {
+      auto  titleRec = p->textBoundingBox(title, xorig, yorig, maxWidth);
+      auto  detailRect = p->textBoundingBox(detail, xorig + _fontSize,
+                                            yorig + titleRec.height(),
+                                            maxWidth - _fontSize);
+      _titleRect = QRectF(xorig, yorig, maxWidth, titleRec.height());
+      _detailRect = QRectF(_titleRect.x() + _fontSize,
+                           _titleRect.y() + _titleRect.height(),
+                           maxWidth - _fontSize, detailRect.height());
+    }
     
     //------------------------------------------------------------------------
     QRectF DailyForecastRects::WholeRect() const
     {
-      QRectF  r;
-      r.setX(_titleRect.x());
+      QRectF  r(_titleRect.x(), _titleRect.y(), _maxWidth,
+                _detailRect.height() + _titleRect.height() + (_fontSize / 2.0));
       return r;
     }
     
@@ -120,9 +130,22 @@ namespace Dwm {
             FMT::format("{:15} {}{}  {}",
                         forecast.Name(), forecast.Temperature(),
                         degreeSymbol, forecast.ShortForecast());
-          QString  qs = QString::fromStdString(s);
+          QString  title = QString::fromStdString(s);
+          QString  detail = QString::fromStdString(forecast.DetailedForecast());
           font.setPixelSize(fontSize);
           p->setFont(font);
+#if 1
+          DailyForecastRects  rect(p, x, y, width, fontSize, title, detail);
+          if (y + rect.WholeRect().height() > ymax) {
+            break;
+          }
+          p->setFillStyle(g_colorWhite);
+          p->fillText(title, rect.TitleRect().x(), rect.TitleRect().y(), width);
+          p->setFillStyle(g_colorGreen);
+          p->fillText(detail, rect.DetailRect().x(), rect.DetailRect().y(),
+                      rect.DetailRect().width());
+          y += rect.WholeRect().height();
+#else
           auto  bbox = p->textBoundingBox(qs, x, y, width);
           bbox.setHeight(bbox.height() + fontSize/5);
           if (y + bbox.height() > ymax) {
@@ -144,6 +167,7 @@ namespace Dwm {
           p->setFillStyle(g_colorGreen);
           p->fillText(qs, x + fontSize, y, width - fontSize);
           y += bbox.height();
+#endif
         }
       }
       return;
