@@ -121,11 +121,20 @@ namespace Dwm {
           p->setFillStyle(feelsLike.second);
           p->fillText(qs1, x, y);
           x -= feelWidth;
-          s = FMT::format("{} {:3}{} {:4}% {:2} mph",
-                          cc.first, cc.second.Temperature(), degreeSymbol,
-                          cc.second.RelativeHumidity(),
-                          cc.second.WindSpeed() != INT_MAX ?
-                          cc.second.WindSpeed() : -1);
+          s = FMT::format("{} {:3}{}",
+                          cc.first, cc.second.Temperature(), degreeSymbol);
+          if (cc.second.RelativeHumidity() != INT_MAX) {
+            s += FMT::format(" {:3}%", cc.second.RelativeHumidity());
+          }
+          else {
+            s += " ---%";
+          }
+          if (cc.second.WindSpeed() != INT_MAX) {
+            s += FMT::format(" {:2} mph", cc.second.WindSpeed());
+          }
+          else {
+            s += " -- mph";
+          }
           qs1 = QString::fromStdString(s);
           p->setFillStyle(g_colorWhite);
           p->fillText(qs1, x, y);
