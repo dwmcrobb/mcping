@@ -73,7 +73,7 @@ namespace Dwm {
     {
     public:
       McweatherDailyForecasts()
-          : _lastUpdated(0), _dailyForecasts()
+          : _lastUpdated(0), _dailyForecasts(), _scrollOffset(0.0)
       {}
 
       void Update(const std::string & server);
@@ -82,8 +82,9 @@ namespace Dwm {
                 float height, float width);
       
     private:
-      time_t                      _lastUpdated;
-      Mcweather::PeriodForecasts  _dailyForecasts;
+      time_t                                  _lastUpdated;
+      std::vector<Mcweather::PeriodForecast>  _dailyForecasts;
+      float                                   _scrollOffset;
     };
     
   }  // namespace Mcping

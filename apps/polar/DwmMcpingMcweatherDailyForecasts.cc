@@ -99,7 +99,7 @@ namespace Dwm {
             if (peer.Send(req)) {
               Mcweather::PeriodForecasts  dailyForecasts;
               if (peer.Receive(dailyForecasts)) {
-                _dailyForecasts = dailyForecasts;
+                _dailyForecasts = dailyForecasts.Forecasts();
               }
             }
           }
@@ -115,7 +115,7 @@ namespace Dwm {
                                        float width, float height)
     {
       static const std::string  degreeSymbol{"\xC2\xB0"};
-      if (! _dailyForecasts.Forecasts().empty()) {
+      if (! _dailyForecasts.empty()) {
         p->setClipRect(xorig, yorig, width, height);
         float  ymax = yorig + height;
         float  fontSize = 28;
@@ -124,8 +124,9 @@ namespace Dwm {
         p->setFont(font);
         p->setTextBaseline(QNanoPainter::BASELINE_TOP);
         p->setTextAlign(QNanoPainter::ALIGN_LEFT);
-        float  y = yorig + fontSize;
-        for (const auto & forecast : _dailyForecasts.Forecasts()) {
+        float  y = yorig + fontSize + _scrollOffset;
+        float  topRectHeight = 0.0;
+        for (const auto & forecast : _dailyForecasts) {
           float  x = xorig;
           std::string  s =
             FMT::format("{:15} {}{}  {}",
@@ -135,9 +136,12 @@ namespace Dwm {
           QString  detail = QString::fromStdString(forecast.DetailedForecast());
           font.setPixelSize(fontSize);
           p->setFont(font);
-#if 1
-          DailyForecastRects  rect(p, x, y, width, fontSize, title, detail);
-          if (y + rect.WholeRect().height() > ymax) {
+          DailyForecastRects  rect(p, x, y, width, fontSize,
+                                   title, detail);
+          if (topRectHeight == 0.0) {
+            topRectHeight = rect.WholeRect().height();
+          }
+          if (y > ymax) {
             break;
           }
           if (forecast.IsDayTime()) { p->setFillStyle(g_colorWhite); }
@@ -147,31 +151,15 @@ namespace Dwm {
           p->fillText(detail, rect.DetailRect().x(), rect.DetailRect().y(),
                       rect.DetailRect().width());
           y += rect.WholeRect().height();
-#else
-          auto  bbox = p->textBoundingBox(qs, x, y, width);
-          bbox.setHeight(bbox.height() + fontSize/5);
-          if (y + bbox.height() > ymax) {
-            break;
-          }
-          if (forecast.IsDayTime()) { p->setFillStyle(g_colorWhite); }
-          else                      { p->setFillStyle(QNanoColor(128,128,255)); }
-          p->fillText(qs, x, y, width);
-          y += bbox.height();
-          qs = QString::fromStdString(forecast.DetailedForecast());
-          font.setPixelSize(fontSize * .8);
-          p->setFont(font);
-          bbox = p->textBoundingBox(qs, x + fontSize, y,
-                                    width - fontSize);
-          bbox.setHeight(bbox.height() + fontSize / 2);
-          if (y + bbox.height() > ymax) {
-            break;
-          }
-          p->setFillStyle(g_colorGreen);
-          p->fillText(qs, x + fontSize, y, width - fontSize);
-          y += bbox.height();
-#endif
         }
         p->resetClipping();
+
+        _scrollOffset -= fontSize / PAINTS_PER_SECOND;
+        if (topRectHeight + _scrollOffset < 0) {
+          _scrollOffset = 0.0;
+          std::rotate(_dailyForecasts.begin(), _dailyForecasts.begin() + 1,
+                      _dailyForecasts.end());
+        }
       }
       return;
     }
