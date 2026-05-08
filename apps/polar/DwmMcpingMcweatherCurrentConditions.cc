@@ -121,7 +121,7 @@ namespace Dwm {
           p->setFillStyle(feelsLike.second);
           p->fillText(qs1, x, y);
           x -= feelWidth;
-          s = FMT::format("{} {:3}{} {:2}% {:2} mph",
+          s = FMT::format("{} {:3}{} {:4}% {:2} mph",
                           cc.first, cc.second.Temperature(), degreeSymbol,
                           cc.second.RelativeHumidity(),
                           cc.second.WindSpeed() != INT_MAX ?

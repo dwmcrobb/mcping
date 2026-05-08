@@ -1,5 +1,6 @@
 *.o
 .qmake.stash
+debug.txt
 Makefile
 qrc_libqnanopainterdata.cpp
 moc_predefs.h
