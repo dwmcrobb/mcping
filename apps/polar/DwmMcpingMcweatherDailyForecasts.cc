@@ -116,9 +116,9 @@ namespace Dwm {
     {
       static const std::string  degreeSymbol{"\xC2\xB0"};
       if (! _dailyForecasts.empty()) {
-        p->setClipRect(xorig, yorig, width, height);
         float  ymax = yorig + height;
         float  fontSize = 28;
+        p->setClipRect(xorig, yorig + fontSize, width, height);
         QNanoFont  font(g_fontFiraRegular);
         font.setPixelSize(fontSize);
         p->setFont(font);

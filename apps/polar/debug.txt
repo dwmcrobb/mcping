@@ -1,0 +1,2 @@
+3840x1474 60
+prevWidth: 0 width(): 3840
