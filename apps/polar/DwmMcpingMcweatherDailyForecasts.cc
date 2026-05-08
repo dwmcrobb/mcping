@@ -116,6 +116,7 @@ namespace Dwm {
     {
       static const std::string  degreeSymbol{"\xC2\xB0"};
       if (! _dailyForecasts.Forecasts().empty()) {
+        p->setClipRect(xorig, yorig, width, height);
         float  ymax = yorig + height;
         float  fontSize = 28;
         QNanoFont  font(g_fontFiraRegular);
@@ -139,7 +140,8 @@ namespace Dwm {
           if (y + rect.WholeRect().height() > ymax) {
             break;
           }
-          p->setFillStyle(g_colorWhite);
+          if (forecast.IsDayTime()) { p->setFillStyle(g_colorWhite); }
+          else                      { p->setFillStyle(QNanoColor(128,128,255)); }
           p->fillText(title, rect.TitleRect().x(), rect.TitleRect().y(), width);
           p->setFillStyle(g_colorGreen);
           p->fillText(detail, rect.DetailRect().x(), rect.DetailRect().y(),
@@ -169,6 +171,7 @@ namespace Dwm {
           y += bbox.height();
 #endif
         }
+        p->resetClipping();
       }
       return;
     }
