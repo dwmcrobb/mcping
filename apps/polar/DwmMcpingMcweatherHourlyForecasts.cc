@@ -61,19 +61,21 @@ namespace Dwm {
           _minTemperature = std::min_element(_hourlyForecasts.begin(),
                                              _hourlyForecasts.end(),
                                              tempLess)->Temperature();
+          _minY = ((int)(_minTemperature) / 5) * 5;
           _maxTemperature = std::max_element(_hourlyForecasts.begin(),
                                              _hourlyForecasts.end(),
                                              tempLess)->Temperature();
+          _maxY = ((int)(_maxTemperature + 5) / 5) * 5;
           _firstTime = clock::to_time_t(_hourlyForecasts[0].StartTime());
           _lastTime = clock::to_time_t(_hourlyForecasts.rbegin()->StartTime());
 
           float  timeSpan = _lastTime - _firstTime;
-          float  tempSpan = _maxTemperature - _minTemperature;
+          float  tempSpan = _maxY - _minY;
           
           _pointRatios.clear();
           for (const auto & fcast : _hourlyForecasts) {
             float  x = (clock::to_time_t(fcast.StartTime()) - _firstTime) / timeSpan;
-            float  y = (fcast.Temperature() - _minTemperature) / tempSpan;
+            float  y = (fcast.Temperature() - _minY) / tempSpan;
             y = 1 - y;
             _pointRatios.push_back(QSizeF(x, y));
           }
@@ -87,6 +89,9 @@ namespace Dwm {
                                         float xorig, float yorig,
                                         float width, float height)
     {
+      static const QNanoColor  topColor(255,255,0);
+      static const QNanoColor  bottomColor(0,160,255);
+      
       if (_pointRatios.empty()) {
         return;
       }
@@ -102,8 +107,7 @@ namespace Dwm {
                                     cpArea.plotArea().y(),
                                     cpArea.plotArea().x(),
                                     cpArea.plotArea().y() + cpArea.plotArea().height(),
-                                    QNanoColor(255,255,0),
-                                    QNanoColor(0,160,255,255));
+                                    topColor, bottomColor);
       p->setFillStyle(gradient);
       p->setStrokeStyle(gradient);
       float  dotRadius = cpArea.plotArea().width() / (numPoints * 2.0);
@@ -123,12 +127,31 @@ namespace Dwm {
         xpos = cpArea.plotArea().x() + cit->width() * cpArea.plotArea().width();
         ypos = cpArea.plotArea().y() + cit->height() * cpArea.plotArea().height();
         p->lineTo(xpos, ypos);
-        // p->circle(xpos, ypos, dotRadius);
         p->moveTo(xpos, ypos);
         pit = cit;
       }
       p->fill();
       p->stroke();
+
+      p->setLineWidth(1);
+      p->setTextBaseline(QNanoPainter::BASELINE_MIDDLE);
+      p->setTextAlign(QNanoPainter::ALIGN_LEFT);
+
+      for (int lbly = _maxY; lbly >= _minY; lbly -= 5) {
+        QString  lbl = QString::fromStdString(std::to_string((int)lbly) + "\xC2\xB0");
+        float    lblypos = cpArea.plotArea().y() +
+          ((_maxY - lbly) / (_maxY - _minY)) * cpArea.plotArea().height();
+        QNanoColor  textColor =
+          QNanoColor::fromMix(topColor, bottomColor,
+                              (_maxY - lbly) / (_maxY - _minY));
+        p->setFillStyle(textColor);
+        p->setStrokeStyle(textColor);
+        p->fillText(lbl, cpArea.yaxisLabelArea().x(), lblypos);
+        p->beginPath();
+        p->moveTo(cpArea.yaxisLabelArea().x(), lblypos);
+        p->lineTo(cpArea.plotArea().x(), lblypos);
+        p->stroke();
+      }
       
       p->restore();
     }

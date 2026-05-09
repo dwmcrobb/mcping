@@ -69,6 +69,8 @@ namespace Dwm {
       std::vector<QSizeF>                     _pointRatios;
       float                                   _minTemperature;
       float                                   _maxTemperature;
+      float                                   _minY;
+      float                                   _maxY;
       time_t                                  _firstTime;
       time_t                                  _lastTime;
     };

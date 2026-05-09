@@ -134,7 +134,7 @@ namespace Dwm {
             break;
           }
           if (forecast.IsDayTime()) { p->setFillStyle(g_colorWhite); }
-          else                      { p->setFillStyle(QNanoColor(128,128,255)); }
+          else                      { p->setFillStyle(QNanoColor(0,176,255)); }
           p->fillText(title, rect.TitleRect().x(), rect.TitleRect().y(), width);
           p->setFillStyle(g_colorGreen);
           p->fillText(detail, rect.DetailRect().x(), rect.DetailRect().y(),
