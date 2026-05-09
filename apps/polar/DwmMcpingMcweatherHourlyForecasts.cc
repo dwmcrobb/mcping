@@ -154,6 +154,9 @@ namespace Dwm {
       p->fill();
       p->stroke();
 
+      p->setFillStyle(QNanoColor(0,0,0));
+      p->fillRect(cpArea.titleArea());
+      
       p->setLineWidth(1);
       p->setTextBaseline(QNanoPainter::BASELINE_MIDDLE);
       p->setTextAlign(QNanoPainter::ALIGN_CENTER);

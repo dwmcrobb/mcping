@@ -211,10 +211,11 @@ namespace Dwm {
                               _mcroverAlerts.DrawnHeight() + 15,
                               1050, 128);
       _dailyForecasts.Draw(p, width() - 1100,
-                           _mcroverAlerts.DrawnHeight()
+                           _mcroverAlerts.DrawnHeight() + 15
                            + _weatherConditions.DrawnHeight() + 15,
                            1050, (height() * .67)
-                           - (_mcroverAlerts.DrawnHeight() + 128 + 15));
+                           - (_mcroverAlerts.DrawnHeight() +
+                              _weatherConditions.DrawnHeight() + 30));
       _hourlyForecasts.Draw(p, height() + (width() - height()) / 2,
                             height() * .67,
                             (width() - height()) / 2,
