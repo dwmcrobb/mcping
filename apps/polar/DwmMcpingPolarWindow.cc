@@ -213,8 +213,11 @@ namespace Dwm {
       _dailyForecasts.Draw(p, width() - 1100,
                            _mcroverAlerts.DrawnHeight()
                            + _weatherConditions.DrawnHeight() + 15,
-                           1050, (height() * .6666667)
+                           1050, (height() * .67)
                            - (_mcroverAlerts.DrawnHeight() + 128));
+      _hourlyForecasts.Draw(p, width() - 1100,
+                            height() * .67,
+                            1050, height() * .33);
       
       if (! _data.empty()) {
         QNanoFont font(QNanoFont::DEFAULT_FONT_BOLD);
@@ -970,7 +973,7 @@ namespace Dwm {
       if (needScrolling) {
         DrawStatsTableRow(p, x, y+4, fontSize, dataCopy[0]);
         y += fontSize + 4;
-        scrollOffset += (((fontSize + 4) / 20) + 0.5);
+        scrollOffset += (((fontSize + 4) / PAINTS_PER_SECOND) + 0.5);
       }
       
       if (scrollOffset > fontSize + 4) {
@@ -1083,7 +1086,8 @@ namespace Dwm {
                                       { return a.second < b.second; });
       uint32_t  maxValue = maxBin->second;
       CartesianPlotArea  cpArea(height(), (height() * 67) / 100,
-                                width() - height(), (height() * 33) / 100);
+                                (width() - height()) / 2.0,
+                                (height() * 33) / 100);
       QRectF    plotArea = cpArea.plotArea();
       uint32_t  barWidth = plotArea.width() / histoData.size();
       QPointF   origin(cpArea.area().x(), cpArea.area().y());
@@ -1508,16 +1512,23 @@ namespace Dwm {
     }
 
     //------------------------------------------------------------------------
-    void PolarWindow::UpdateCurrentWeather()
+    void PolarWindow::UpdateCurrentWeather(Credence::Peer & peer)
     {
-      _weatherConditions.Update("weather.rfdm.com");
+      _weatherConditions.Update(peer);
       return;
     }
 
     //------------------------------------------------------------------------
-    void PolarWindow::UpdateDailyForecasts()
+    void PolarWindow::UpdateDailyForecasts(Credence::Peer & peer)
     {
-      _dailyForecasts.Update("weather.rfdm.com");
+      _dailyForecasts.Update(peer);
+      return;
+    }
+
+    //------------------------------------------------------------------------
+    void PolarWindow::UpdateHourlyForecasts(Credence::Peer & peer)
+    {
+      _hourlyForecasts.Update(peer);
       return;
     }
     

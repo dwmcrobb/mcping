@@ -57,6 +57,7 @@
 #include "DwmMcpingMcroverAlerts.hh"
 #include "DwmMcpingMcweatherCurrentConditions.hh"
 #include "DwmMcpingMcweatherDailyForecasts.hh"
+#include "DwmMcpingMcweatherHourlyForecasts.hh"
 
 #include "qnanowindow.h"
 #include "qnanopainter.h"
@@ -108,8 +109,9 @@ namespace Dwm {
 
       void UpdateInterfaces(const std::map<std::string,LocalInterface> & intfs);
       void UpdateMcroverAlerts();
-      void UpdateCurrentWeather();
-      void UpdateDailyForecasts();
+      void UpdateCurrentWeather(Credence::Peer & peer);
+      void UpdateDailyForecasts(Credence::Peer & peer);
+      void UpdateHourlyForecasts(Credence::Peer & peer);
       
       void RotateToNextNode();
       void IncrementRotation();
@@ -143,6 +145,7 @@ namespace Dwm {
       McroverAlerts                         _mcroverAlerts;
       McweatherCurrentConditions            _weatherConditions;
       McweatherDailyForecasts               _dailyForecasts;
+      McweatherHourlyForecasts              _hourlyForecasts;
       
       void DrawClockTickMarks(QNanoPainter *p, float size,
                               const QPointF & center);

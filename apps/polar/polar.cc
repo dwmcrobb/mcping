@@ -76,6 +76,29 @@ static void RotateNodes()
 //----------------------------------------------------------------------------
 //!  
 //----------------------------------------------------------------------------
+static void UpdateWeatherData()
+{
+  static time_t  lastUpdated = 0;
+  time_t  now = time((time_t *)0);
+  if ((lastUpdated + 900) < now) {
+    Dwm::Credence::Peer  peer;
+    if (peer.Connect("weather.rfdm.com", 2124)) {
+      Dwm::Credence::KeyStash   keyStash;
+      Dwm::Credence::KnownKeys  knownKeys;
+      if (peer.Authenticate(keyStash, knownKeys)) {
+        g_polarWindow->UpdateHourlyForecasts(peer);
+        g_polarWindow->UpdateCurrentWeather(peer);
+        g_polarWindow->UpdateDailyForecasts(peer);
+      }
+    }
+    lastUpdated = now;
+  }
+  return;
+}
+
+//----------------------------------------------------------------------------
+//!  
+//----------------------------------------------------------------------------
 static void UpdateNodes()
 {
   RotateNodes();
@@ -99,8 +122,7 @@ static void UpdateNodes()
     Dwm::GetLocalInterfaces(intfs);
     g_polarWindow->UpdateInterfaces(intfs);
     g_polarWindow->UpdateMcroverAlerts();
-    g_polarWindow->UpdateCurrentWeather();
-    g_polarWindow->UpdateDailyForecasts();
+    UpdateWeatherData();
     count = 1;
   }
   else {

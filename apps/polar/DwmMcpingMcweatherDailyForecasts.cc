@@ -50,7 +50,6 @@ namespace FMT = fmt;
 #  endif
 #endif
 
-#include "DwmCredencePeer.hh"
 #include "DwmMcweatherWeatherdRequest.hh"
 #include "DwmMcpingUIGlobals.hh"
 #include "DwmMcpingMcweatherDailyForecasts.hh"
@@ -86,25 +85,15 @@ namespace Dwm {
     }
     
     //------------------------------------------------------------------------
-    void McweatherDailyForecasts::Update(const std::string & server)
+    void McweatherDailyForecasts::Update(Credence::Peer & peer)
     {
-      time_t  now = time((time_t *)0);
-      if ((_lastUpdated + 900) < now) {
-        Credence::Peer  peer;
-        if (peer.Connect(server, 2124)) {
-          Credence::KeyStash   keyStash;
-          Credence::KnownKeys  knownKeys;
-          if (peer.Authenticate(keyStash, knownKeys)) {
-            uint8_t  req = Mcweather::e_dailyForecasts;
-            if (peer.Send(req)) {
-              Mcweather::PeriodForecasts  dailyForecasts;
-              if (peer.Receive(dailyForecasts)) {
-                _dailyForecasts = dailyForecasts.Forecasts();
-              }
-            }
-          }
+      uint8_t  req = Mcweather::e_dailyForecasts;
+      if (peer.Send(req)) {
+        Mcweather::PeriodForecasts  dailyForecasts;
+        if (peer.Receive(dailyForecasts)) {
+          _dailyForecasts = dailyForecasts.Forecasts();
+          _lastUpdated = time((time_t *)0);
         }
-        _lastUpdated = now;
       }
       return;
     }

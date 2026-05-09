@@ -42,6 +42,7 @@
 #ifndef _DWMMCPINGMCWEATHERCURRENTCONDITIONS_HH_
 #define _DWMMCPINGMCWEATHERCURRENTCONDITIONS_HH_
 
+#include "DwmCredencePeer.hh"
 #include "DwmMcweatherCurrentConditions.hh"
 #include "qnanopainter.h"
 
@@ -59,7 +60,7 @@ namespace Dwm {
           : _lastUpdated(0), _ccs(), _drawnHeight(0.0)
       {}
 
-      void Update(const std::string & server);
+      void Update(Credence::Peer & peer);
       
       void Draw(QNanoPainter *p, float xorig, float yorig,
                 float height, float width);
