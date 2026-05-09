@@ -38,6 +38,7 @@
 //---------------------------------------------------------------------------
 
 #include "DwmMcweatherWeatherdRequest.hh"
+#include "DwmMcpingUIGlobals.hh"
 #include "DwmMcpingMcweatherHourlyForecasts.hh"
 #include "DwmMcpingCartesianPlotArea.hh"
 
@@ -45,6 +46,18 @@ namespace Dwm {
 
   namespace Mcping {
 
+    //------------------------------------------------------------------------
+    static std::string DayOfWeek(int d)
+    {
+      static const std::string  days[7] = {
+        "Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"
+      };
+      if (d >= 0) {
+        return days[d % 7];
+      }
+      return days[0];
+    }
+    
     //------------------------------------------------------------------------
     void McweatherHourlyForecasts::Update(Credence::Peer & peer)
     {
@@ -73,11 +86,20 @@ namespace Dwm {
           float  tempSpan = _maxY - _minY;
           
           _pointRatios.clear();
+          _dayLabels.clear();
+
+          struct tm  tm;
           for (const auto & fcast : _hourlyForecasts) {
-            float  x = (clock::to_time_t(fcast.StartTime()) - _firstTime) / timeSpan;
+            time_t  t = clock::to_time_t(fcast.StartTime());
+            float  x = (t - _firstTime) / timeSpan;
             float  y = (fcast.Temperature() - _minY) / tempSpan;
             y = 1 - y;
             _pointRatios.push_back(QSizeF(x, y));
+
+            localtime_r(&t, &tm);
+            if (tm.tm_hour == 12) {
+              _dayLabels.push_back({x, DayOfWeek(tm.tm_wday)});
+            }
           }
         }
       }
@@ -91,6 +113,7 @@ namespace Dwm {
     {
       static const QNanoColor  topColor(255,255,0);
       static const QNanoColor  bottomColor(0,160,255);
+      static QNanoFont         font(g_fontFiraRegular);
       
       if (_pointRatios.empty()) {
         return;
@@ -100,8 +123,6 @@ namespace Dwm {
       p->translate(xorig, yorig);
       size_t  numPoints = _pointRatios.size();
 
-      p->fillText("HOURLY", 0, 0);
-      
       CartesianPlotArea  cpArea(0, 0, width, height);
       QNanoLinearGradient  gradient(cpArea.plotArea().x(),
                                     cpArea.plotArea().y(),
@@ -135,8 +156,12 @@ namespace Dwm {
 
       p->setLineWidth(1);
       p->setTextBaseline(QNanoPainter::BASELINE_MIDDLE);
-      p->setTextAlign(QNanoPainter::ALIGN_LEFT);
+      p->setTextAlign(QNanoPainter::ALIGN_CENTER);
 
+      float  fontSize = (cpArea.plotArea().width() / 80) / FIRA_FONT_RATIO;
+      font.setPixelSize(fontSize);
+      p->setFont(font);
+      
       for (int lbly = _maxY; lbly >= _minY; lbly -= 5) {
         QString  lbl = QString::fromStdString(std::to_string((int)lbly) + "\xC2\xB0");
         float    lblypos = cpArea.plotArea().y() +
@@ -146,13 +171,27 @@ namespace Dwm {
                               (_maxY - lbly) / (_maxY - _minY));
         p->setFillStyle(textColor);
         p->setStrokeStyle(textColor);
-        p->fillText(lbl, cpArea.yaxisLabelArea().x(), lblypos);
+        p->fillText(lbl, cpArea.yaxisLabelArea().x()
+                    + cpArea.yaxisLabelArea().width() / 2, lblypos);
+        p->fillText(lbl, cpArea.yaxis2LabelArea().x()
+                    + cpArea.yaxis2LabelArea().width() / 2, lblypos);
         p->beginPath();
         p->moveTo(cpArea.yaxisLabelArea().x(), lblypos);
         p->lineTo(cpArea.plotArea().x(), lblypos);
         p->stroke();
       }
-      
+
+      p->setFillStyle(topColor);
+      for (const auto & dayLabel : _dayLabels) {
+        float  lblx = cpArea.plotArea().x()
+          + (dayLabel.first * cpArea.plotArea().width());
+        if (lblx >= cpArea.plotArea().x() + cpArea.plotArea().width()) {
+          break;
+        }
+        p->fillText(dayLabel.second.c_str(),
+                    cpArea.plotArea().x() + dayLabel.first * cpArea.plotArea().width(),
+                    cpArea.titleArea().y() + cpArea.titleArea().height() / 2);
+      }
       p->restore();
     }
     

@@ -215,9 +215,10 @@ namespace Dwm {
                            + _weatherConditions.DrawnHeight() + 15,
                            1050, (height() * .67)
                            - (_mcroverAlerts.DrawnHeight() + 128 + 15));
-      _hourlyForecasts.Draw(p, width() - 1100,
+      _hourlyForecasts.Draw(p, height() + (width() - height()) / 2,
                             height() * .67,
-                            1050, height() * .33);
+                            (width() - height()) / 2,
+                            height() * .33);
       
       if (! _data.empty()) {
         QNanoFont font(QNanoFont::DEFAULT_FONT_BOLD);
