@@ -58,6 +58,7 @@
 #include "DwmMcpingMcweatherCurrentConditions.hh"
 #include "DwmMcpingMcweatherDailyForecasts.hh"
 #include "DwmMcpingMcweatherHourlyForecasts.hh"
+#include "DwmMcpingRttTable.hh"
 
 #include "qnanowindow.h"
 #include "qnanopainter.h"
@@ -146,6 +147,7 @@ namespace Dwm {
       McweatherCurrentConditions            _weatherConditions;
       McweatherDailyForecasts               _dailyForecasts;
       McweatherHourlyForecasts              _hourlyForecasts;
+      RttTable                              _rttTable;
       
       void DrawClockTickMarks(QNanoPainter *p, float size,
                               const QPointF & center);

@@ -64,7 +64,8 @@ namespace Dwm {
     {
     public:
       RttTable()
-          : _fontSize(12), _font(g_fontFiraRegular)
+          : _fontSize(12), _font(g_fontFiraRegular), _topIndex(0),
+            _scrollOffset(0.0)
       {}
       
       void Draw(QNanoPainter *p, float xorig, float yorig, float width,
@@ -76,6 +77,8 @@ namespace Dwm {
     private:
       float      _fontSize;
       QNanoFont  _font;
+      size_t     _topIndex;
+      float      _scrollOffset;
       
       void DrawDataRow(QNanoPainter *p, float xorig, float yorig,
                        float width, float height,
@@ -85,6 +88,9 @@ namespace Dwm {
                     float width, float height,
                     std::set<size_t> & colsToDraw,
                     std::vector<PingStats> & data);
+      void DrawColumnLabels(QNanoPainter *p, float xorig, float yorig,
+                            float width, float height,
+                            std::set<size_t> & colsToDraw);
     };
     
   }  // namespace Mcping

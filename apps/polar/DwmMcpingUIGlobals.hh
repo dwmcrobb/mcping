@@ -48,6 +48,7 @@
 extern QNanoFont  g_fontFiraBold;
 extern QNanoFont  g_fontFiraRegular;
 
+extern QNanoColor  g_colorBlack;
 extern QNanoColor  g_colorGreen;
 extern QNanoColor  g_colorLightGreen;
 extern QNanoColor  g_colorLightRed;

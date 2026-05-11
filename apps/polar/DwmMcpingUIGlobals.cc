@@ -44,6 +44,7 @@
 QNanoFont  g_fontFiraBold(":fonts/FiraCode-Bold.ttf");
 QNanoFont  g_fontFiraRegular(":fonts/FiraCode-Regular.ttf");
 
+QNanoColor  g_colorBlack(0,0,0);
 QNanoColor  g_colorGreen(0,255,0);
 QNanoColor  g_colorLightGreen(176, 255, 176);
 QNanoColor  g_colorLightRed(255, 128, 128);

@@ -92,7 +92,7 @@ namespace Dwm {
       static const std::string  degreeSymbol{"\xC2\xB0"};
 
       if (! _ccs.empty()) {
-        float  fontSize = 48;
+        float  fontSize = width / (28 * FIRA_FONT_RATIO);
         QNanoFont  font(g_fontFiraRegular);
         font.setPixelSize(fontSize);
         p->setFont(font);

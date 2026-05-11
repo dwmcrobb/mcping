@@ -106,7 +106,7 @@ namespace Dwm {
           _currentTime(true), _coreTemp(0.0), _cpuUtil(0.0), _outpps(0),
           _inFlight(0), _showQrcode(false),
           _qrcode(qrcodegen::QrCode::encodeText("", qrcodegen::QrCode::Ecc::LOW)),
-          _candlePlot()
+          _candlePlot(), _rttTable()
     {
       setFillColor("#000000");
       _tableFont.setPixelSize(32);
@@ -207,9 +207,9 @@ namespace Dwm {
       // PaintPktLossGrid(p, size, center);
 
       _mcroverAlerts.Draw(p, height(), 0, width() - height(), height() / 3);
-      _weatherConditions.Draw(p, width() - 1100,
+      _weatherConditions.Draw(p, height() + (width() - height()) / 2,
                               _mcroverAlerts.DrawnHeight() + 15,
-                              1050, 128);
+                              (width() - height()) / 2, 128);
       _dailyForecasts.Draw(p, height() + (width() - height()) / 2,
                            _mcroverAlerts.DrawnHeight() + 15
                            + _weatherConditions.DrawnHeight() + 15,
@@ -227,6 +227,12 @@ namespace Dwm {
         font.setPixelSize(32);
         p->setFont(font);
 #if 1
+        _rttTable.Draw(p, height(), _mcroverAlerts.DrawnHeight() + 16,
+                       (width() - height()) / 2,
+                       height() - (_mcroverAlerts.DrawnHeight() + 
+                                   .33 * height() + 16),
+                       _data);
+#else
         DrawStatsTable(p, height(), _mcroverAlerts.DrawnHeight() + 16,
                        width() - height(),
                        height() - (_mcroverAlerts.DrawnHeight() + 

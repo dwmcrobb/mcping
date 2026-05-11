@@ -86,11 +86,24 @@ namespace Dwm {
     {
       std::string  s;
       QString      qs;
+      float  x = xorig;
+      qs = QString::fromStdString(FMT::format("{:>16}", pingData.host));
+      p->setFillStyle(sg_rttCols[2].color);
+      p->fillText(qs, x, yorig);
+      x += 18 * _fontSize * FIRA_FONT_RATIO;
+      if (pingData.pktLoss > 0.1) {
+        p->setFillStyle(g_colorRed);
+        s = FMT::format("{:3}", (uint64_t)(pingData.pktLoss));
+        qs = QString::fromStdString(s);
+        p->fillText(qs, x, yorig);
+      }
+      x += 4 * _fontSize * FIRA_FONT_RATIO;
       for (const auto col : colsToDraw) {
         s = FMT::format("  {:5.4}", pingData.rttStats[col]/1000.0);
         qs = QString::fromStdString(s);
         p->setFillStyle(sg_rttCols[col].color);
-        p->fillText(qs, xorig, yorig);
+        p->fillText(qs, x, yorig);
+        x += (7 * _fontSize) * FIRA_FONT_RATIO;
       }
       
       return;
@@ -102,12 +115,63 @@ namespace Dwm {
                             std::set<size_t> & colsToDraw,
                             std::vector<PingStats> & data)
     {
-      float  y = yorig;
+      float  y = yorig + _scrollOffset;
+#if 1
+      size_t  curIdx = _topIndex;
+      for ( ; curIdx < data.size(); ++curIdx) {
+        DrawDataRow(p, xorig, y, width, height, colsToDraw, data[curIdx]);
+        y += _fontSize;
+        if (y > (yorig + height)) {
+          _scrollOffset -= _fontSize / PAINTS_PER_SECOND;
+          break;
+        }
+      }
+      if (curIdx == data.size()) {
+        for (curIdx = 0; curIdx < _topIndex; ++curIdx) {
+          DrawDataRow(p, xorig, y, width, height, colsToDraw, data[curIdx]);
+          y += _fontSize;
+          if (y > (yorig + height)) {
+            _scrollOffset -= _fontSize / PAINTS_PER_SECOND;
+            break;
+          }
+        }
+      }
+      if ((_scrollOffset + _fontSize) < 0.0) {
+        _scrollOffset = 0.0;
+        ++_topIndex;
+        if (_topIndex >= data.size()) {
+          _topIndex = 0;
+        }
+      }
+      
+#else
       for (const auto & pingData : data) {
         DrawDataRow(p, xorig, y, width, height, colsToDraw, pingData);
         y += _fontSize;
       }
-      
+#endif 
+      return;
+    }
+
+    //------------------------------------------------------------------------
+    void RttTable::DrawColumnLabels(QNanoPainter *p, float xorig, float yorig,
+                                    float width, float height,
+                                    std::set<size_t> & colsToDraw)
+    {
+      float  x = xorig;
+      p->setFillStyle(g_colorBlack);
+      p->fillRect(xorig, yorig, width, _fontSize);
+      p->setFillStyle(g_colorGreen);
+      p->fillText(FMT::format("{:>16}","target").c_str(), x, yorig);
+      x += 22 * _fontSize * FIRA_FONT_RATIO;
+      std::string  s;
+      QString      qs;
+      for (const auto & col : colsToDraw) {
+        s = FMT::format("{:>7}", sg_rttCols[col].label);
+        qs = QString::fromStdString(s);
+        p->fillText(qs, x, yorig);
+        x += 7 * _fontSize * FIRA_FONT_RATIO;
+      }
       return;
     }
     
@@ -120,11 +184,11 @@ namespace Dwm {
       //  I'll remove 95th, min, 75th, and 25th in that order.
       std::vector<size_t>  colRemoveOrder{1,3,0,4};
         
-      //  We need room for "target" and 4 characters for packet loss,
+      //  We need room for target hostname and 4 characters for packet loss,
       //  plus space for RTT columns (7 spaces each).
-      size_t  numChars = 10 + (7 * sg_rttCols.size());
+      size_t  numChars = 23 + (7 * sg_rttCols.size());
       _fontSize = width / (numChars * FIRA_FONT_RATIO);
-      while (_fontSize < 12 && (! colRemoveOrder.empty())) {
+      while ((_fontSize < 12) && (! colRemoveOrder.empty())) {
         numChars -= 7;
         colsToDraw.erase(colRemoveOrder.back());
         colRemoveOrder.pop_back();
@@ -133,8 +197,9 @@ namespace Dwm {
 
       _font.setPixelSize(_fontSize);
       p->setFont(_font);
-      
-      DrawData(p, xorig, yorig, width, height, colsToDraw, data);
+
+      DrawData(p, xorig, yorig + _fontSize, width, height, colsToDraw, data);
+      DrawColumnLabels(p, xorig, yorig, width, height, colsToDraw);
       
       return;
     }
