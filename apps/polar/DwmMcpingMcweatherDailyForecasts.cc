@@ -106,7 +106,10 @@ namespace Dwm {
       static const std::string  degreeSymbol{"\xC2\xB0"};
       if (! _dailyForecasts.empty()) {
         float  ymax = yorig + height;
-        float  fontSize = 28;
+        float  fontSize = width / (40 * FIRA_FONT_RATIO);
+        if (fontSize < 12) {
+          fontSize = 12;
+        }
         p->setClipRect(xorig, yorig + fontSize, width, height);
         QNanoFont  font(g_fontFiraRegular);
         font.setPixelSize(fontSize);

@@ -116,13 +116,11 @@ namespace Dwm {
                             std::vector<PingStats> & data)
     {
       float  y = yorig + _scrollOffset;
-#if 1
       size_t  curIdx = _topIndex;
       for ( ; curIdx < data.size(); ++curIdx) {
         DrawDataRow(p, xorig, y, width, height, colsToDraw, data[curIdx]);
         y += _fontSize;
         if (y > (yorig + height)) {
-          _scrollOffset -= _fontSize / PAINTS_PER_SECOND;
           break;
         }
       }
@@ -131,25 +129,23 @@ namespace Dwm {
           DrawDataRow(p, xorig, y, width, height, colsToDraw, data[curIdx]);
           y += _fontSize;
           if (y > (yorig + height)) {
-            _scrollOffset -= _fontSize / PAINTS_PER_SECOND;
             break;
           }
         }
       }
-      if ((_scrollOffset + _fontSize) < 0.0) {
+      if ((data.size() + 1) * _fontSize < height) {
         _scrollOffset = 0.0;
-        ++_topIndex;
-        if (_topIndex >= data.size()) {
-          _topIndex = 0;
+      }
+      else {
+        _scrollOffset -= (_fontSize / PAINTS_PER_SECOND);
+        if ((_scrollOffset + _fontSize) <= 0.0) {
+          _scrollOffset = 0.0;
+          ++_topIndex;
+          if (_topIndex >= data.size()) {
+            _topIndex = 0;
+          }
         }
       }
-      
-#else
-      for (const auto & pingData : data) {
-        DrawDataRow(p, xorig, y, width, height, colsToDraw, pingData);
-        y += _fontSize;
-      }
-#endif 
       return;
     }
 
@@ -198,7 +194,7 @@ namespace Dwm {
       _font.setPixelSize(_fontSize);
       p->setFont(_font);
 
-      DrawData(p, xorig, yorig + _fontSize, width, height, colsToDraw, data);
+      DrawData(p, xorig, yorig + _fontSize + 1, width, height, colsToDraw, data);
       DrawColumnLabels(p, xorig, yorig, width, height, colsToDraw);
       
       return;
