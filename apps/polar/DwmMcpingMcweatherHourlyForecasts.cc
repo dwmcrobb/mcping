@@ -87,7 +87,8 @@ namespace Dwm {
           
           _pointRatios.clear();
           _dayLabels.clear();
-
+          _midnightMarkers.clear();
+          
           struct tm  tm;
           for (const auto & fcast : _hourlyForecasts) {
             time_t  t = clock::to_time_t(fcast.StartTime());
@@ -97,7 +98,10 @@ namespace Dwm {
             _pointRatios.push_back(QSizeF(x, y));
 
             localtime_r(&t, &tm);
-            if (tm.tm_hour == 12) {
+            if (tm.tm_hour == 0) {
+              _midnightMarkers.push_back(x);
+            }
+            else if (tm.tm_hour == 12) {
               _dayLabels.push_back({x, DayOfWeek(tm.tm_wday)});
             }
           }
@@ -156,13 +160,26 @@ namespace Dwm {
 
       p->setFillStyle(QNanoColor(0,0,0));
       p->fillRect(cpArea.titleArea());
-      
+
+      p->setLineWidth(1);
+      p->beginPath();
+      for (const auto & marker : _midnightMarkers) {
+        float  markerx = cpArea.plotArea().x()
+          + (marker * cpArea.plotArea().width());
+        p->moveTo(markerx, cpArea.plotArea().y() - cpArea.titleArea().height() / 2);
+        p->lineTo(markerx, cpArea.plotArea().y() + cpArea.plotArea().height());
+      }
+      p->fill();
+      p->stroke();
+
       p->setLineWidth(1);
       p->setTextBaseline(QNanoPainter::BASELINE_MIDDLE);
       p->setTextAlign(QNanoPainter::ALIGN_CENTER);
-
+#if 0
       float  fontSize = (cpArea.plotArea().width() / 80) / FIRA_FONT_RATIO;
       font.setPixelSize(fontSize);
+#endif
+      font.setPixelSize(cpArea.yaxisLabelFontSize());
       p->setFont(font);
       
       for (int lbly = _maxY; lbly >= _minY; lbly -= 5) {
@@ -185,6 +202,9 @@ namespace Dwm {
       }
 
       p->setFillStyle(topColor);
+      font.setPixelSize(cpArea.yaxisLabelFontSize());
+      p->setFont(font);
+      
       for (const auto & dayLabel : _dayLabels) {
         float  lblx = cpArea.plotArea().x()
           + (dayLabel.first * cpArea.plotArea().width());
