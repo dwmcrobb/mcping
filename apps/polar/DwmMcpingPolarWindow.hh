@@ -170,10 +170,12 @@ namespace Dwm {
       void DrawOneNode(QNanoPainter *p, float size, float boxWidth,
                        const PingStats & pingData, float angle);
       void DrawNodes(QNanoPainter *p);
+#if 0
       void DrawStatsTableRow(QNanoPainter *p, int x, int y, float fontSize,
                              const PingStats & pingData);
       void DrawStatsTable(QNanoPainter *p, float origX, float origY,
                           float width, float height);
+#endif
       void DrawHistogram(QNanoPainter *p);
       void DrawCoreTemp(QNanoPainter *p, float clocksize);
       void DrawCPUUtil(QNanoPainter *p, float clocksize, QNanoFont & font);

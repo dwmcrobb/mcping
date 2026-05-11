@@ -226,18 +226,11 @@ namespace Dwm {
         QNanoFont font(QNanoFont::DEFAULT_FONT_BOLD);
         font.setPixelSize(32);
         p->setFont(font);
-#if 1
         _rttTable.Draw(p, height(), _mcroverAlerts.DrawnHeight() + 16,
                        (width() - height()) / 2,
                        height() - (_mcroverAlerts.DrawnHeight() + 
                                    .33 * height() + 16),
                        _data);
-#else
-        DrawStatsTable(p, height(), _mcroverAlerts.DrawnHeight() + 16,
-                       width() - height(),
-                       height() - (_mcroverAlerts.DrawnHeight() + 
-                                   .33 * height() + 16));
-#endif
         DrawHistogram(p);
       }
       DrawNodes(p);
@@ -891,7 +884,8 @@ namespace Dwm {
       p->restore();
       return;
     }
-    
+
+#if 0
     //------------------------------------------------------------------------
     void PolarWindow::DrawStatsTableRow(QNanoPainter *p, int x, int y,
                                         float fontSize,
@@ -924,8 +918,6 @@ namespace Dwm {
       return;
     }
 
-    //------------------------------------------------------------------------
-    //!  
     //------------------------------------------------------------------------
     void PolarWindow::DrawStatsTable(QNanoPainter *p, float origX,
                                      float origY, float width, float height)
@@ -1083,9 +1075,8 @@ namespace Dwm {
       p->restore();
       return;
     }
+#endif
 
-    //------------------------------------------------------------------------
-    //!  
     //------------------------------------------------------------------------
     void PolarWindow::DrawHistogram(QNanoPainter *p)
     {

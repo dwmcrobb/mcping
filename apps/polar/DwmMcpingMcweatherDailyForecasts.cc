@@ -107,6 +107,9 @@ namespace Dwm {
       if (! _dailyForecasts.empty()) {
         float  ymax = yorig + height;
         float  fontSize = width / (40 * FIRA_FONT_RATIO);
+        if (fontSize * 30 > height) {
+          fontSize = height / 30;
+        }
         if (fontSize < 12) {
           fontSize = 12;
         }
