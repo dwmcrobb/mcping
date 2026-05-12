@@ -852,41 +852,47 @@ namespace Dwm {
     //------------------------------------------------------------------------
     void PolarWindow::DrawCoreTemp(QNanoPainter *p, float size)
     {
-      QNanoColor  textColor = QNanoColor::fromMix(g_greenColor, g_redColor,
-                                                  _coreTemp / 90.0);
-      p->setFillStyle(textColor);
       QNanoLinearGradient  radtempgrad(size * .5, 0, size, size / 2,
-                                       g_greenColor, g_redColor);
-      p->setFillStyle(radtempgrad);
+                                       QNanoColor(0,255,255,192), g_redColor);
       p->setStrokeStyle(radtempgrad);
-      p->setLineWidth((size * .01) + 4);
+      float  fontSize = (size * .015) + 4;
+      p->setLineWidth(fontSize);
       p->setLineCap(QNanoPainter::CAP_ROUND);
+      float  barAngle = (_coreTemp * M_PI) / 180;
       p->beginPath();
-      p->arc(size / 2, size / 2, (size * .485) + 2, -M_PI / 2,
-             (-M_PI / 2) + (_coreTemp * M_PI) / 180, QNanoPainter::WINDING_CW);
+      p->arc(size / 2, size / 2, (size * .5) - (fontSize / 2), -M_PI / 2,
+             (-M_PI / 2) + barAngle, QNanoPainter::WINDING_CW);
       p->stroke();
       p->setLineWidth(2);
       p->setLineCap(QNanoPainter::CAP_BUTT);
 
       p->save();
-      p->setFillStyle(textColor);
+      p->setFillStyle(g_colorWhite);
       p->translate(size / 2, size / 2);
-      float  incr = (M_PI / 100);
-      p->rotate((M_PI / 6));
-      static const QString  label[4] = {"c", "o", "r", "e"};
-      for (int i = 0; i < 4; ++i) {
-        p->fillText(label[i], 0, size * (-.5));
+      float  incr = (M_PI / 120);
+      std::string  s = FMT::format("core {:3.1f}", _coreTemp);
+      float  labelAngle = (s.size() + 2) * incr;
+      if (barAngle > labelAngle) {
+        p->rotate(barAngle - labelAngle);
+      }
+      else {
+        p->rotate(barAngle);
+      }
+      p->setTextBaseline(QNanoPainter::BASELINE_MIDDLE);
+      p->setTextAlign(QNanoPainter::QNanoPainter::ALIGN_LEFT);
+      QNanoFont  font(g_fontFiraRegular);
+      font.setPixelSize(fontSize - 2);
+      p->setFont(font);
+      QString  qs = QString::fromUtf8(s.c_str());
+      float  textRadius = (size * (-.5)) + (fontSize / 2);
+      for (int i = 0; i < qs.size(); ++i) {
+        p->fillText(QString(qs[i]), 0, textRadius);
         p->rotate(incr);
       }
+      p->fillText("\xc2\xb0", 0, textRadius);
       p->rotate(incr);
-      std::string  value = FMT::format("{:3.1f}",_coreTemp);
-      for (int i = 0; i < value.size(); ++i) {
-        p->fillText(QString(value[i]), 0, size * (-.5));
-        p->rotate(incr);
-      }
-      p->fillText("\xc2\xb0", 0, size * (-.5));
-      p->rotate(incr);
-      p->fillText("C", 0, size * (-.5));
+      p->fillText("C", 0, textRadius);
+      
       p->restore();
       return;
     }
