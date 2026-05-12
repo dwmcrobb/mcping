@@ -321,6 +321,9 @@ namespace Dwm {
         p->restore();
 
       }
+      else {
+        _drawnHeight = 0;
+      }
       return;
     }
     

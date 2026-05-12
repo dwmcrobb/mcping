@@ -116,13 +116,15 @@ namespace Dwm {
         float  leftMargin = fontSize * 2 * FIRA_FONT_RATIO;
         float  rightMargin = fontSize * FIRA_FONT_RATIO;
         
-        p->setClipRect(xorig, yorig + fontSize, width, height);
+        // p->setClipRect(xorig, yorig + fontSize, width, height);
+        p->setClipRect(xorig, yorig, width, height);
         QNanoFont  font(g_fontFiraRegular);
         font.setPixelSize(fontSize);
         p->setFont(font);
         p->setTextBaseline(QNanoPainter::BASELINE_TOP);
         p->setTextAlign(QNanoPainter::ALIGN_LEFT);
-        float  y = yorig + fontSize + _scrollOffset;
+        // float  y = yorig + fontSize + _scrollOffset;
+        float  y = yorig + _scrollOffset;        
         float  topRectHeight = 0.0;
         for (const auto & forecast : _dailyForecasts) {
           float  x = xorig + leftMargin;

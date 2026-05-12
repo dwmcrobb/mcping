@@ -714,20 +714,20 @@ namespace Dwm {
     {
       if (0 == _cpuUtil)
         return;
-      
+
       QNanoLinearGradient  fillGrad(size * .5, size, size, size / 2,
                                     g_green160, g_red160);
       QNanoLinearGradient  strokeGrad(size * .5, size, size, size / 2,
                                       g_green160, g_red160);
-      // p->setFillStyle(fillGrad);
       p->setStrokeStyle(strokeGrad);
-      p->setLineWidth((size * .01) + 4);
+      float  fontSize = (size * .015) + 4;
+      p->setLineWidth(fontSize);
       p->setLineCap(QNanoPainter::CAP_ROUND);
 
       float  cpuAngle = (_cpuUtil / 100.0) * (M_PI / 2);
       if (cpuAngle > (M_PI / 180.0)) {
         p->beginPath();
-        p->arc(size / 2, size / 2, (size * .485) + 2,
+        p->arc(size / 2, size / 2, (size * .5) - (fontSize / 2),
                (M_PI / 2) - cpuAngle, 
                (M_PI	/ 2) - (M_PI / 180.0),
                QNanoPainter::WINDING_CW);
@@ -735,16 +735,24 @@ namespace Dwm {
       p->stroke();
       p->setLineWidth(2);
 
-      QNanoColor  textColor = QNanoColor::fromMix(g_greenColor, g_redColor,
-                                                  _cpuUtil / 100.0);
       p->save();
-      p->setFillStyle(textColor);
+      p->setFillStyle(g_colorWhite);
       p->translate(size / 2, size / 2);
-      float  incr = (M_PI / 100);
-      p->rotate(-M_PI / 6);
-      std::string  s = FMT::format("cpu {:3.1f}%", _cpuUtil);
+      float  incr = (M_PI / 120);
+      std::string  s = FMT::format(" cpu {:3.1f}%", _cpuUtil);
+      float  labelAngle = (s.size()) * incr;
+      if (cpuAngle > labelAngle) {
+        p->rotate(-cpuAngle + labelAngle);
+      }
+      else {
+        p->rotate(-cpuAngle - incr);
+      }
+      p->setTextBaseline(QNanoPainter::BASELINE_MIDDLE);
+      p->setTextAlign(QNanoPainter::QNanoPainter::ALIGN_LEFT);
+      font.setPixelSize(fontSize - 2);
+      p->setFont(font);
       for (int i = 0; i < s.size(); ++i) {
-        p->fillText(QString(s[i]), 0, (size * .5) + (size / 37.5));
+        p->fillText(QString(s[i]), 0, (size * .5) - (fontSize / 2));
         p->rotate(-incr);
       }
       p->restore();
