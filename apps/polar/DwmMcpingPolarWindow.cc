@@ -436,7 +436,7 @@ namespace Dwm {
       QNanoRadialGradient  gradient(gx, gy, pRadius + (lineWidth / 2));
       gradient.setStartColor(QNanoColor(224,255,224,255));
       gradient.setEndColor(QNanoColor(0,128,0,255));
-      gx += width / 40;
+      gx += width / (PAINTS_PER_SECOND * 2);
       if (gx > (width * 2)) {
         gx = 0;
       }
@@ -715,10 +715,8 @@ namespace Dwm {
       if (0 == _cpuUtil)
         return;
 
-      QNanoLinearGradient  fillGrad(size * .5, size, size, size / 2,
-                                    g_green160, g_red160);
       QNanoLinearGradient  strokeGrad(size * .5, size, size, size / 2,
-                                      g_green160, g_red160);
+                                      QNanoColor(0,224,255,192), g_colorRed);
       p->setStrokeStyle(strokeGrad);
       float  fontSize = (size * .015) + 4;
       p->setLineWidth(fontSize);
@@ -1438,7 +1436,8 @@ namespace Dwm {
     //------------------------------------------------------------------------
     void PolarWindow::IncrementRotation()
     {
-      _rotationDegrees -= 0.15;
+      // _rotationDegrees -= 0.15;
+      _rotationDegrees -= (3.0 / PAINTS_PER_SECOND);
       if (_rotationDegrees < 0) {
         _rotationDegrees = 360;
       }
