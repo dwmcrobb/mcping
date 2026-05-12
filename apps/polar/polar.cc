@@ -192,7 +192,7 @@ int main(int argc, char *argv[])
 #endif
   QTimer  dataTimer;
   dataTimer.setTimerType(Qt::PreciseTimer);
-  dataTimer.setInterval(50);
+  dataTimer.setInterval(1000/PAINTS_PER_SECOND);
   QObject::connect(&dataTimer, &QTimer::timeout,
                    [] () { UpdateNodes(); });
   dataTimer.start();
