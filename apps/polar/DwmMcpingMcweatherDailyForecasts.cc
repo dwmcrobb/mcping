@@ -113,6 +113,9 @@ namespace Dwm {
         if (fontSize < 12) {
           fontSize = 12;
         }
+        float  leftMargin = fontSize * 2 * FIRA_FONT_RATIO;
+        float  rightMargin = fontSize * FIRA_FONT_RATIO;
+        
         p->setClipRect(xorig, yorig + fontSize, width, height);
         QNanoFont  font(g_fontFiraRegular);
         font.setPixelSize(fontSize);
@@ -122,7 +125,7 @@ namespace Dwm {
         float  y = yorig + fontSize + _scrollOffset;
         float  topRectHeight = 0.0;
         for (const auto & forecast : _dailyForecasts) {
-          float  x = xorig;
+          float  x = xorig + leftMargin;
           std::string  s =
             FMT::format("{:15} {}{}  {}",
                         forecast.Name(), forecast.Temperature(),
@@ -131,8 +134,8 @@ namespace Dwm {
           QString  detail = QString::fromStdString(forecast.DetailedForecast());
           font.setPixelSize(fontSize);
           p->setFont(font);
-          DailyForecastRects  rect(p, x, y, width, fontSize,
-                                   title, detail);
+          DailyForecastRects  rect(p, x, y, width - (leftMargin + rightMargin),
+                                   fontSize, title, detail);
           if (topRectHeight == 0.0) {
             topRectHeight = rect.WholeRect().height();
           }
@@ -141,7 +144,8 @@ namespace Dwm {
           }
           if (forecast.IsDayTime()) { p->setFillStyle(g_colorWhite); }
           else                      { p->setFillStyle(QNanoColor(0,176,255)); }
-          p->fillText(title, rect.TitleRect().x(), rect.TitleRect().y(), width);
+          p->fillText(title, rect.TitleRect().x(), rect.TitleRect().y(),
+                      width - (leftMargin + rightMargin));
           p->setFillStyle(g_colorGreen);
           p->fillText(detail, rect.DetailRect().x(), rect.DetailRect().y(),
                       rect.DetailRect().width());
@@ -149,7 +153,7 @@ namespace Dwm {
         }
         p->resetClipping();
 
-        _scrollOffset -= fontSize / PAINTS_PER_SECOND;
+        _scrollOffset -= (1.5 * fontSize) / PAINTS_PER_SECOND;
         if (topRectHeight + _scrollOffset < 0) {
           _scrollOffset = 0.0;
           std::rotate(_dailyForecasts.begin(), _dailyForecasts.begin() + 1,

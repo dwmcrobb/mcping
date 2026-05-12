@@ -757,26 +757,40 @@ namespace Dwm {
     {
       if (0 == _outpps) return;
       
-      // static QNanoColor  outPpsColor(32,144,255,255);
       static QNanoColor  outPpsColor(32,255,144,255);
       p->setFillStyle(outPpsColor);
       p->setStrokeStyle(outPpsColor);
-      p->setLineWidth((size * .01) + 4);
+      float  fontSize = (size * .015) + 4;
+      p->setLineWidth(fontSize);
       p->setLineCap(QNanoPainter::CAP_ROUND);
+      float  barAngle = (_outpps * M_PI) / 180;
       p->beginPath();
-      p->arc(size / 2, size / 2, (size * .485) + 2,
+      p->arc(size / 2, size / 2, (size * .5) - (fontSize / 2),
              (M_PI / 2) + (M_PI / 180),
-             (M_PI / 2) + ((_outpps * M_PI) / 180), QNanoPainter::WINDING_CW);
+             (M_PI / 2) + barAngle, QNanoPainter::WINDING_CW);
       p->stroke();
       p->setLineWidth(2);
 
       p->save();
       p->translate(size / 2, size / 2);
-      float  incr = (M_PI / 100);
-      p->rotate(M_PI / 4);
+      float  incr = (M_PI / 120);
       std::string  s = FMT::format("{:3d} pps", _outpps);
+      float  labelAngle = (s.size() + 1) * incr;
+      if (barAngle > labelAngle) {
+        p->rotate(barAngle);
+        p->setFillStyle(g_colorBlack);
+      }
+      else {
+        p->rotate(barAngle + labelAngle);
+        p->setFillStyle(outPpsColor);
+      }
+      // p->rotate(M_PI / 4);
+      p->setTextBaseline(QNanoPainter::BASELINE_MIDDLE);
+      QNanoFont  font(g_fontFiraRegular);
+      font.setPixelSize(fontSize - 2);
+      p->setFont(font);
       for (int i = 0; i < s.size(); ++i) {
-        p->fillText(QString(s[i]), 0, (size * .5) + (size / 37.5));
+        p->fillText(QString(s[i]), 0, (size * .5) - (fontSize / 2));
         p->rotate(-incr);
       }
       p->restore();
@@ -789,30 +803,36 @@ namespace Dwm {
     {
       static QNanoColor  outPpsColor(32,255,144,255);
       QNanoLinearGradient  grad(0, size * .5, size * .5, size,
-                                g_redColor, g_greenColor);
+                                g_redColor, QNanoColor(0,255,0,176));
       p->setFillStyle(grad);
       p->setStrokeStyle(grad);
       
       if (_inFlight > 1) {
         p->setLineWidth((size * .015) + 4);
         p->setLineCap(QNanoPainter::CAP_ROUND);
-        float  angle = (_inFlight / (_data.size() * 4.0)) * M_PI_2;
+        float  barAngle = (_inFlight / (_data.size() * 4.0)) * M_PI_2;
         p->beginPath();
         p->arc(size / 2, size / 2, (size * .470) + 2,
                M_PI_2 + (M_PI / 180),
-               M_PI_2 + angle, QNanoPainter::WINDING_CW);
+               M_PI_2 + barAngle, QNanoPainter::WINDING_CW);
         p->stroke();
 
         p->setLineWidth(2);
 
         p->save();
         p->translate(size / 2, size / 2);
-        float  incr = (M_PI / 100);
-        p->rotate(M_PI / 4);
-        p->setFillStyle(outPpsColor);
+        float  incr = (M_PI / 120);
+        p->setFillStyle(g_colorWhite);
         std::string  s = FMT::format("{:3d} in flight", _inFlight);
+        float  labelAngle = (s.size() + 2) * incr;
+        if (labelAngle > barAngle) {
+          p->rotate(labelAngle + barAngle);
+        }
+        else {
+          p->rotate(barAngle);
+        }
         for (int i = 0; i < s.size(); ++i) {
-          p->fillText(QString(s[i]), 0, (size * .47)/* + (size / 37.5) */);
+          p->fillText(QString(s[i]), 0, (size * .472)/* + (size / 37.5) */);
           p->rotate(-incr);
         }
         p->restore();
