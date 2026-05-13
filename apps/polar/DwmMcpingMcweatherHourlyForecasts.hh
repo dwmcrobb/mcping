@@ -40,6 +40,8 @@
 #ifndef _DWMMCPINGMCWEATHERHOURLYFORECASTS_HH_
 #define _DWMMCPINGMCWEATHERHOURLYFORECASTS_HH_
 
+#include <array>
+
 #include "DwmCredencePeer.hh"
 #include "DwmMcweatherPeriodForecasts.hh"
 #include "qnanopainter.h"
@@ -62,11 +64,7 @@ namespace Dwm {
         float        x;
       };
       
-      McweatherHourlyForecasts()
-          : _hourlyForecasts(), _pointRatios(), _dayData(), _midnightMarkers(),
-            _minTemperature(0), _maxTemperature(0), _minY(0), _maxY(100),
-            _firstTime(0), _lastTime(0)
-      {}
+      McweatherHourlyForecasts();
       
       void Update(Credence::Peer & peer);
       
@@ -75,7 +73,7 @@ namespace Dwm {
 
     private:
       std::vector<Mcweather::PeriodForecast>   _hourlyForecasts;
-      std::vector<QSizeF>                      _pointRatios;
+      std::vector<std::pair<int,QSizeF>>       _pointRatios;
       std::map<std::string,DayData>            _dayData;
       std::vector<double>                      _midnightMarkers;
       float                                    _minTemperature;
@@ -84,6 +82,9 @@ namespace Dwm {
       float                                    _maxY;
       time_t                                   _firstTime;
       time_t                                   _lastTime;
+      std::array<QNanoColor,100>               _tempColors;
+
+      const QNanoColor & ColorForTemp(int temperature) const;
     };
     
   }  // namespace Mcping

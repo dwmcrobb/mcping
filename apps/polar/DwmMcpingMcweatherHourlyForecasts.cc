@@ -73,6 +73,60 @@ namespace Dwm {
       }
       return days[0];
     }
+
+    //------------------------------------------------------------------------
+    McweatherHourlyForecasts::McweatherHourlyForecasts()
+          : _hourlyForecasts(), _pointRatios(), _dayData(), _midnightMarkers(),
+            _minTemperature(0), _maxTemperature(0), _minY(0), _maxY(100),
+            _firstTime(0), _lastTime(0)
+    {
+      static const  std::array<QNanoColor,5>  k_colors = {
+        QNanoColor(0,0,255),  // blue
+        QNanoColor(0,255,0),   // green
+        QNanoColor(255,255,0),  // yellow
+        QNanoColor(255,165,0),  // orange
+        QNanoColor(255,0,0)     // red
+      };
+
+      for (size_t i = 0; i < 50; ++i) {
+        _tempColors[i] = QNanoColor::fromMix(k_colors[0], k_colors[1], i / 49.0);
+      }
+      for (size_t i = 50; i < 70; ++i) {
+        _tempColors[i] = QNanoColor::fromMix(k_colors[1], k_colors[2],
+                                             (i - 50) / 19.0);
+      }
+      for (size_t i = 70; i < 80; ++i) {
+        _tempColors[i] = QNanoColor::fromMix(k_colors[2], k_colors[3],
+                                             (i - 70) / 10.0);
+      }
+      for (size_t i = 80; i < _tempColors.size(); ++i) {
+        _tempColors[i] = QNanoColor::fromMix(k_colors[3], k_colors[4],
+                                             (i - 80) / 19.0);
+      }
+#if 0
+      size_t degsPerMix = _tempColors.size() / (k_colors.size() - 1);
+      for (size_t  col = 0; col < degsPerMix; ++col) {
+        for (size_t i = 0; i < degsPerMix; ++i) {
+          _tempColors[(col * degsPerMix) + i] =
+            QNanoColor::fromMix(k_colors[col], k_colors[col+1],
+                                (float)(i) / degsPerMix);
+        }
+      }
+#endif
+    }
+
+    //------------------------------------------------------------------------
+    const QNanoColor &
+    McweatherHourlyForecasts::ColorForTemp(int temperature) const
+    {
+      if (temperature < 0) {
+        return _tempColors[0];
+      }
+      else if (temperature > (_tempColors.size() - 1)) {
+        return _tempColors[_tempColors.size() - 1];
+      }
+      return _tempColors[temperature];
+    }
     
     //------------------------------------------------------------------------
     void McweatherHourlyForecasts::Update(Credence::Peer & peer)
@@ -123,7 +177,7 @@ namespace Dwm {
             float  x = (t - _firstTime) / timeSpan;
             float  y = (fcast.Temperature() - _minY) / tempSpan;
             y = 1 - y;
-            _pointRatios.push_back(QSizeF(x, y));
+            _pointRatios.push_back({fcast.Temperature(), QSizeF(x, y)});
             localtime_r(&t, &tm);
             char  dayKeyBuf[9];
             strftime(dayKeyBuf, sizeof(dayKeyBuf), "%Y%m%d", &tm);
@@ -173,24 +227,30 @@ namespace Dwm {
       p->setLineWidth(dotRadius * 2);
       
       auto   pit = _pointRatios.begin();
-      float  xpos = wpArea.plotArea().x() + pit->width() * wpArea.plotArea().width();
-      float  ypos = wpArea.plotArea().y() + pit->height() * wpArea.plotArea().height();
+      float  xpos = wpArea.plotArea().x() + pit->second.width() * wpArea.plotArea().width();
+      float  ypos = wpArea.plotArea().y() + pit->second.height() * wpArea.plotArea().height();
       p->beginPath();
       p->circle(xpos, ypos, dotRadius);
       p->fill();
       auto  cit = pit;
       ++cit;
-      p->beginPath();
+      // p->beginPath();
       p->moveTo(xpos, ypos);
       for (; cit != _pointRatios.end(); ++cit) {
-        xpos = wpArea.plotArea().x() + cit->width() * wpArea.plotArea().width();
-        ypos = wpArea.plotArea().y() + cit->height() * wpArea.plotArea().height();
-        p->lineTo(xpos, ypos);
+        p->beginPath();
         p->moveTo(xpos, ypos);
+        xpos = wpArea.plotArea().x() + cit->second.width() * wpArea.plotArea().width();
+        ypos = wpArea.plotArea().y() + cit->second.height() * wpArea.plotArea().height();
+        p->setFillStyle(ColorForTemp(cit->first));
+        p->setStrokeStyle(ColorForTemp(cit->first));
+        p->lineTo(xpos, ypos);
+        p->fill();
+        p->stroke();
+        // p->moveTo(xpos, ypos);
         pit = cit;
       }
-      p->fill();
-      p->stroke();
+      // p->fill();
+      // p->stroke();
 
       p->setFillStyle(QNanoColor(0,0,0));
       p->fillRect(wpArea.titleArea());
@@ -259,15 +319,11 @@ namespace Dwm {
           break;
         }
         QString  qs(FMT::format("{}\xC2\xB0", day.second.highTemp).c_str());
-        p->setFillStyle(QNanoColor::fromMix(topColor, bottomColor,
-                                            (_maxY - day.second.highTemp)
-                                            / (_maxY - _minY)));
+        p->setFillStyle(ColorForTemp(day.second.highTemp));
         p->fillText(qs,
                     wpArea.plotArea().x() + day.second.x * wpArea.plotArea().width(),
                     wpArea.titleArea().y() + 1 + wpArea.yaxisLabelFontSize() * 1.1);
-        p->setFillStyle(QNanoColor::fromMix(topColor, bottomColor,
-                                            (_maxY - day.second.lowTemp)
-                                            / (_maxY - _minY)));
+        p->setFillStyle(ColorForTemp(day.second.lowTemp));
         QString  qsl(FMT::format("{}\xC2\xB0", day.second.lowTemp).c_str());
         p->fillText(qsl,
                     wpArea.plotArea().x() + day.second.x * wpArea.plotArea().width(),
