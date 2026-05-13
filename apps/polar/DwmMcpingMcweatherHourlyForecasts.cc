@@ -37,10 +37,26 @@
 //!  @brief NOT YET DOCUMENTED
 //---------------------------------------------------------------------------
 
+#include <ctime>
+
+#if __has_include(<format>)
+#  include <format>
+#  define DWM_MCLOG_HAVE_STD_FORMAT 1
+namespace FMT = std;
+#endif
+
+#ifndef DWM_MCLOG_HAVE_STD_FORMAT
+#  if __has_include(<fmt/format.h>)
+#    include <fmt/format.h>
+#    define DWM_MCLOG_HAVE_LIBFMT 1
+namespace FMT = fmt;
+#  endif
+#endif
+
 #include "DwmMcweatherWeatherdRequest.hh"
 #include "DwmMcpingUIGlobals.hh"
 #include "DwmMcpingMcweatherHourlyForecasts.hh"
-#include "DwmMcpingCartesianPlotArea.hh"
+#include "DwmMcpingWeatherPlotArea.hh"
 
 namespace Dwm {
 
@@ -86,23 +102,41 @@ namespace Dwm {
           float  tempSpan = _maxY - _minY;
           
           _pointRatios.clear();
-          _dayLabels.clear();
+          _dayData.clear();
           _midnightMarkers.clear();
           
           struct tm  tm;
+          for (const auto & fcast : _hourlyForecasts) {
+            time_t  t = clock::to_time_t(fcast.StartTime());
+            localtime_r(&t, &tm);
+            char  dayKeyBuf[9];
+            strftime(dayKeyBuf, sizeof(dayKeyBuf), "%Y%m%d", &tm);
+            std::string  dayKey = dayKeyBuf;
+            _dayData[dayKey].lowTemp = 255;
+            _dayData[dayKey].highTemp = -255;
+            _dayData[dayKey].dayOfWeek = DayOfWeek(tm.tm_wday);
+            _dayData[dayKey].x = -20;
+          }
+          
           for (const auto & fcast : _hourlyForecasts) {
             time_t  t = clock::to_time_t(fcast.StartTime());
             float  x = (t - _firstTime) / timeSpan;
             float  y = (fcast.Temperature() - _minY) / tempSpan;
             y = 1 - y;
             _pointRatios.push_back(QSizeF(x, y));
-
             localtime_r(&t, &tm);
+            char  dayKeyBuf[9];
+            strftime(dayKeyBuf, sizeof(dayKeyBuf), "%Y%m%d", &tm);
+            std::string  dayKey = dayKeyBuf;
+            _dayData[dayKey].lowTemp =
+              std::min(_dayData[dayKeyBuf].lowTemp, fcast.Temperature());
+            _dayData[dayKey].highTemp =
+              std::max(_dayData[dayKey].highTemp, fcast.Temperature());
             if (tm.tm_hour == 0) {
               _midnightMarkers.push_back(x);
             }
             else if (tm.tm_hour == 12) {
-              _dayLabels.push_back({x, DayOfWeek(tm.tm_wday)});
+              _dayData[dayKeyBuf].x = x;
             }
           }
         }
@@ -127,20 +161,20 @@ namespace Dwm {
       p->translate(xorig, yorig);
       size_t  numPoints = _pointRatios.size();
 
-      CartesianPlotArea  cpArea(0, 0, width, height);
-      QNanoLinearGradient  gradient(cpArea.plotArea().x(),
-                                    cpArea.plotArea().y(),
-                                    cpArea.plotArea().x(),
-                                    cpArea.plotArea().y() + cpArea.plotArea().height(),
+      WeatherPlotArea  wpArea(0, 0, width, height);
+      QNanoLinearGradient  gradient(wpArea.plotArea().x(),
+                                    wpArea.plotArea().y(),
+                                    wpArea.plotArea().x(),
+                                    wpArea.plotArea().y() + wpArea.plotArea().height(),
                                     topColor, bottomColor);
       p->setFillStyle(gradient);
       p->setStrokeStyle(gradient);
-      float  dotRadius = cpArea.plotArea().width() / (numPoints * 2.0);
+      float  dotRadius = wpArea.plotArea().width() / (numPoints * 2.0);
       p->setLineWidth(dotRadius * 2);
       
       auto   pit = _pointRatios.begin();
-      float  xpos = cpArea.plotArea().x() + pit->width() * cpArea.plotArea().width();
-      float  ypos = cpArea.plotArea().y() + pit->height() * cpArea.plotArea().height();
+      float  xpos = wpArea.plotArea().x() + pit->width() * wpArea.plotArea().width();
+      float  ypos = wpArea.plotArea().y() + pit->height() * wpArea.plotArea().height();
       p->beginPath();
       p->circle(xpos, ypos, dotRadius);
       p->fill();
@@ -149,8 +183,8 @@ namespace Dwm {
       p->beginPath();
       p->moveTo(xpos, ypos);
       for (; cit != _pointRatios.end(); ++cit) {
-        xpos = cpArea.plotArea().x() + cit->width() * cpArea.plotArea().width();
-        ypos = cpArea.plotArea().y() + cit->height() * cpArea.plotArea().height();
+        xpos = wpArea.plotArea().x() + cit->width() * wpArea.plotArea().width();
+        ypos = wpArea.plotArea().y() + cit->height() * wpArea.plotArea().height();
         p->lineTo(xpos, ypos);
         p->moveTo(xpos, ypos);
         pit = cit;
@@ -159,15 +193,15 @@ namespace Dwm {
       p->stroke();
 
       p->setFillStyle(QNanoColor(0,0,0));
-      p->fillRect(cpArea.titleArea());
+      p->fillRect(wpArea.titleArea());
 
       p->setLineWidth(1);
       p->beginPath();
       for (const auto & marker : _midnightMarkers) {
-        float  markerx = cpArea.plotArea().x()
-          + (marker * cpArea.plotArea().width());
-        p->moveTo(markerx, cpArea.plotArea().y() - cpArea.titleArea().height() / 2);
-        p->lineTo(markerx, cpArea.plotArea().y() + cpArea.plotArea().height());
+        float  markerx = wpArea.plotArea().x()
+          + (marker * wpArea.plotArea().width());
+        p->moveTo(markerx, wpArea.plotArea().y() - wpArea.titleArea().height() / 2);
+        p->lineTo(markerx, wpArea.plotArea().y() + wpArea.plotArea().height());
       }
       p->fill();
       p->stroke();
@@ -176,44 +210,68 @@ namespace Dwm {
       p->setTextBaseline(QNanoPainter::BASELINE_MIDDLE);
       p->setTextAlign(QNanoPainter::ALIGN_CENTER);
 #if 0
-      float  fontSize = (cpArea.plotArea().width() / 80) / FIRA_FONT_RATIO;
+      float  fontSize = (wpArea.plotArea().width() / 80) / FIRA_FONT_RATIO;
       font.setPixelSize(fontSize);
 #endif
-      font.setPixelSize(cpArea.yaxisLabelFontSize());
+      font.setPixelSize(wpArea.yaxisLabelFontSize());
       p->setFont(font);
       
       for (int lbly = _maxY; lbly >= _minY; lbly -= 5) {
         QString  lbl = QString::fromStdString(std::to_string((int)lbly) + "\xC2\xB0");
-        float    lblypos = cpArea.plotArea().y() +
-          ((_maxY - lbly) / (_maxY - _minY)) * cpArea.plotArea().height();
+        float    lblypos = wpArea.plotArea().y() +
+          ((_maxY - lbly) / (_maxY - _minY)) * wpArea.plotArea().height();
         QNanoColor  textColor =
           QNanoColor::fromMix(topColor, bottomColor,
                               (_maxY - lbly) / (_maxY - _minY));
         p->setFillStyle(textColor);
         p->setStrokeStyle(textColor);
-        p->fillText(lbl, cpArea.yaxisLabelArea().x()
-                    + cpArea.yaxisLabelArea().width() / 2, lblypos);
-        p->fillText(lbl, cpArea.yaxis2LabelArea().x()
-                    + cpArea.yaxis2LabelArea().width() / 2, lblypos);
+        p->fillText(lbl, wpArea.yaxisLabelArea().x()
+                    + wpArea.yaxisLabelArea().width() / 2, lblypos);
+        p->fillText(lbl, wpArea.yaxis2LabelArea().x()
+                    + wpArea.yaxis2LabelArea().width() / 2, lblypos);
         p->beginPath();
-        p->moveTo(cpArea.yaxisLabelArea().x(), lblypos);
-        p->lineTo(cpArea.plotArea().x(), lblypos);
+        p->moveTo(wpArea.yaxisLabelArea().x(), lblypos);
+        p->lineTo(wpArea.plotArea().x(), lblypos);
         p->stroke();
       }
 
-      p->setFillStyle(topColor);
-      font.setPixelSize(cpArea.yaxisLabelFontSize());
+      p->setFillStyle(g_colorWhite);
+      font.setPixelSize(wpArea.yaxisLabelFontSize());
       p->setFont(font);
+      p->setTextBaseline(QNanoPainter::BASELINE_TOP);
       
-      for (const auto & dayLabel : _dayLabels) {
-        float  lblx = cpArea.plotArea().x()
-          + (dayLabel.first * cpArea.plotArea().width());
-        if (lblx >= cpArea.plotArea().x() + cpArea.plotArea().width()) {
+      for (const auto & day : _dayData) {
+        float  lblx = wpArea.plotArea().x()
+          + (day.second.x * wpArea.plotArea().width());
+        if (lblx >= wpArea.plotArea().x() + wpArea.plotArea().width()) {
           break;
         }
-        p->fillText(dayLabel.second.c_str(),
-                    cpArea.plotArea().x() + dayLabel.first * cpArea.plotArea().width(),
-                    cpArea.titleArea().y() + cpArea.titleArea().height() / 2);
+        p->fillText(day.second.dayOfWeek.c_str(),
+                    wpArea.plotArea().x() + day.second.x * wpArea.plotArea().width(),
+                    wpArea.titleArea().y() + 1);
+      }
+      font.setPixelSize(wpArea.yaxisLabelFontSize() * 1.5);
+      p->setFont(font);
+      for (const auto & day : _dayData) {
+        float  lblx = wpArea.plotArea().x()
+          + (day.second.x * wpArea.plotArea().width());
+        if (lblx >= (wpArea.plotArea().x() + wpArea.plotArea().width())) {
+          break;
+        }
+        QString  qs(FMT::format("{}\xC2\xB0", day.second.highTemp).c_str());
+        p->setFillStyle(QNanoColor::fromMix(topColor, bottomColor,
+                                            (_maxY - day.second.highTemp)
+                                            / (_maxY - _minY)));
+        p->fillText(qs,
+                    wpArea.plotArea().x() + day.second.x * wpArea.plotArea().width(),
+                    wpArea.titleArea().y() + 1 + wpArea.yaxisLabelFontSize() * 1.1);
+        p->setFillStyle(QNanoColor::fromMix(topColor, bottomColor,
+                                            (_maxY - day.second.lowTemp)
+                                            / (_maxY - _minY)));
+        QString  qsl(FMT::format("{}\xC2\xB0", day.second.lowTemp).c_str());
+        p->fillText(qsl,
+                    wpArea.plotArea().x() + day.second.x * wpArea.plotArea().width(),
+                    wpArea.xaxisLabelArea().y() + 1);
       }
       p->restore();
     }

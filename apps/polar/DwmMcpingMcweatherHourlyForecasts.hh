@@ -54,8 +54,16 @@ namespace Dwm {
     class McweatherHourlyForecasts
     {
     public:
+      struct DayData
+      {
+        int          lowTemp;
+        int          highTemp;
+        std::string  dayOfWeek;
+        float        x;
+      };
+      
       McweatherHourlyForecasts()
-          : _hourlyForecasts(), _pointRatios(), _dayLabels(), _midnightMarkers(),
+          : _hourlyForecasts(), _pointRatios(), _dayData(), _midnightMarkers(),
             _minTemperature(0), _maxTemperature(0), _minY(0), _maxY(100),
             _firstTime(0), _lastTime(0)
       {}
@@ -66,16 +74,16 @@ namespace Dwm {
                 float width, float height);
 
     private:
-      std::vector<Mcweather::PeriodForecast>      _hourlyForecasts;
-      std::vector<QSizeF>                         _pointRatios;
-      std::vector<std::pair<double,std::string>>  _dayLabels;
-      std::vector<double>                         _midnightMarkers;
-      float                                       _minTemperature;
-      float                                       _maxTemperature;
-      float                                       _minY;
-      float                                       _maxY;
-      time_t                                      _firstTime;
-      time_t                                      _lastTime;
+      std::vector<Mcweather::PeriodForecast>   _hourlyForecasts;
+      std::vector<QSizeF>                      _pointRatios;
+      std::map<std::string,DayData>            _dayData;
+      std::vector<double>                      _midnightMarkers;
+      float                                    _minTemperature;
+      float                                    _maxTemperature;
+      float                                    _minY;
+      float                                    _maxY;
+      time_t                                   _firstTime;
+      time_t                                   _lastTime;
     };
     
   }  // namespace Mcping

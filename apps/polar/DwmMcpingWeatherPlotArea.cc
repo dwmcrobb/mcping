@@ -46,7 +46,7 @@ namespace Dwm {
     //------------------------------------------------------------------------
     QRectF WeatherPlotArea::titleArea()
     {
-      float  titleHeight = (titleFontSize() * 2) + 2;
+      float  titleHeight = (titleFontSize() * 3) + 2;
       return QRectF(_area.x(), _area.y(), _area.width(), titleHeight);
     }
     
@@ -55,7 +55,7 @@ namespace Dwm {
     {
       float  yaxisLabelWidth = yaxisLabelFontSize() * _fontRatio * 4;
       float  yaxis2LabelWidth = yaxis2LabelFontSize() * _fontRatio * 4;
-      float  xaxisLabelHeight = xaxisLabelFontSize() + 2;
+      float  xaxisLabelHeight = (xaxisLabelFontSize() * 2) + 2;
       return QRectF(_area.x() + yaxis2LabelWidth,
                     _area.y() + (_area.height() - xaxisLabelHeight),
                     _area.width() - (yaxis2LabelWidth + yaxisLabelWidth),
