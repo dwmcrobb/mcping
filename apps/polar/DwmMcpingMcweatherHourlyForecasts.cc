@@ -245,6 +245,9 @@ namespace Dwm {
       p->setLineWidth(1);
       p->setStrokeStyle(QNanoColor(128,128,128));
       p->beginPath();
+      p->moveTo(wpArea.plotArea().x(), wpArea.titleArea().y());
+      p->lineTo(wpArea.titleArea().x() + wpArea.titleArea().width(),
+                wpArea.titleArea().y());
       for (const auto & marker : _midnightMarkers) {
         float  markerx = wpArea.plotArea().x()
           + (marker * wpArea.plotArea().width());
@@ -289,8 +292,8 @@ namespace Dwm {
           break;
         }
         p->fillText(day.second.dayOfWeek.c_str(),
-                    wpArea.plotArea().x() + day.second.x * wpArea.plotArea().width(),
-                    wpArea.titleArea().y() + 1);
+                    wpArea.plotArea().x() + (day.second.x * wpArea.plotArea().width()),
+                    wpArea.titleArea().y() + 1 + (wpArea.titleFontSize() / 5));
       }
       font.setPixelSize(wpArea.yaxisLabelFontSize() * 1.5);
       p->setFont(font);
@@ -304,12 +307,12 @@ namespace Dwm {
         p->setFillStyle(ColorForTemp(day.second.highTemp));
         p->fillText(qs,
                     wpArea.plotArea().x() + day.second.x * wpArea.plotArea().width(),
-                    wpArea.titleArea().y() + 1 + wpArea.yaxisLabelFontSize() * 1.1);
+                    wpArea.titleArea().y() + 1 + wpArea.yaxisLabelFontSize() * 1.5);
         p->setFillStyle(ColorForTemp(day.second.lowTemp));
         QString  qsl(FMT::format("{}\xC2\xB0", day.second.lowTemp).c_str());
         p->fillText(qsl,
                     wpArea.plotArea().x() + day.second.x * wpArea.plotArea().width(),
-                    wpArea.xaxisLabelArea().y() + 1);
+                    wpArea.xaxisLabelArea().y() + 1 + (wpArea.xaxisLabelFontSize() / 4));
       }
       p->restore();
     }
