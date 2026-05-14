@@ -1140,9 +1140,11 @@ namespace Dwm {
       _candlePlot.drawCandles(p, plotArea.x(), plotArea.y(),
                               plotArea.height(), plotArea.width());
       
-      QNanoColor  barStrokeColor(0,255,0,255);
+      // QNanoColor  barStrokeColor(0,255,0,255);
+      QNanoColor  barStrokeColor(0,255,255,255);
       p->setStrokeStyle(barStrokeColor);
-      QNanoColor  barFillColor(0,192,0,128);
+      // QNanoColor  barFillColor(0,192,0,128);
+      QNanoColor  barFillColor(0,208,208,128);
       p->setFillStyle(barFillColor);
       p->setLineWidth(1);
 
