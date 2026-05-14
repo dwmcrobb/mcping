@@ -203,6 +203,24 @@ namespace Dwm {
       size_t  numPoints = _pointRatios.size();
 
       WeatherPlotArea  wpArea(0, 0, width, height);
+      p->setFillStyle(QNanoColor(0,0,0));
+      p->fillRect(wpArea.titleArea());
+
+      p->setLineWidth(1);
+      p->setStrokeStyle(QNanoColor(128,128,128));
+      p->beginPath();
+      p->moveTo(wpArea.area().x() + wpArea.area().width(),
+                wpArea.area().y());
+      p->lineTo(wpArea.area().x(), wpArea.area().y());
+      p->lineTo(wpArea.area().x(), wpArea.area().y() + wpArea.area().height());
+      for (const auto & marker : _midnightMarkers) {
+        float  markerx = wpArea.plotArea().x()
+          + (marker * wpArea.plotArea().width());
+        p->moveTo(markerx, wpArea.plotArea().y() - wpArea.titleArea().height());
+        p->lineTo(markerx, wpArea.plotArea().y() + wpArea.plotArea().height());
+      }
+      p->stroke();
+
       QNanoLinearGradient  gradient(wpArea.plotArea().x(),
                                     wpArea.plotArea().y(),
                                     wpArea.plotArea().x(),
@@ -221,7 +239,6 @@ namespace Dwm {
       p->fill();
       auto  cit = pit;
       ++cit;
-      // p->beginPath();
       p->moveTo(xpos, ypos);
       for (; cit != _pointRatios.end(); ++cit) {
         p->beginPath();
@@ -231,31 +248,10 @@ namespace Dwm {
         p->setFillStyle(ColorForTemp(cit->first));
         p->setStrokeStyle(ColorForTemp(cit->first));
         p->lineTo(xpos, ypos);
-        p->fill();
         p->stroke();
-        // p->moveTo(xpos, ypos);
+        p->moveTo(xpos, ypos);
         pit = cit;
       }
-      // p->fill();
-      // p->stroke();
-
-      p->setFillStyle(QNanoColor(0,0,0));
-      p->fillRect(wpArea.titleArea());
-
-      p->setLineWidth(1);
-      p->setStrokeStyle(QNanoColor(128,128,128));
-      p->beginPath();
-      p->moveTo(wpArea.plotArea().x(), wpArea.titleArea().y());
-      p->lineTo(wpArea.titleArea().x() + wpArea.titleArea().width(),
-                wpArea.titleArea().y());
-      for (const auto & marker : _midnightMarkers) {
-        float  markerx = wpArea.plotArea().x()
-          + (marker * wpArea.plotArea().width());
-        p->moveTo(markerx, wpArea.plotArea().y() - wpArea.titleArea().height());
-        p->lineTo(markerx, wpArea.plotArea().y() + wpArea.plotArea().height());
-      }
-      p->fill();
-      p->stroke();
 
       p->setLineWidth(1);
       p->setTextBaseline(QNanoPainter::BASELINE_MIDDLE);
@@ -307,7 +303,7 @@ namespace Dwm {
         p->setFillStyle(ColorForTemp(day.second.highTemp));
         p->fillText(qs,
                     wpArea.plotArea().x() + day.second.x * wpArea.plotArea().width(),
-                    wpArea.titleArea().y() + 1 + wpArea.yaxisLabelFontSize() * 1.5);
+                    wpArea.titleArea().y() + 1 + wpArea.yaxisLabelFontSize() * 1.3);
         p->setFillStyle(ColorForTemp(day.second.lowTemp));
         QString  qsl(FMT::format("{}\xC2\xB0", day.second.lowTemp).c_str());
         p->fillText(qsl,
