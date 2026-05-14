@@ -57,6 +57,7 @@ namespace FMT = fmt;
 #include "DwmMcpingUIGlobals.hh"
 #include "DwmMcpingMcweatherHourlyForecasts.hh"
 #include "DwmMcpingWeatherPlotArea.hh"
+#include "DwmMcpingWeatherIcons.hh"
 
 namespace Dwm {
 
@@ -192,7 +193,8 @@ namespace Dwm {
     {
       static const QNanoColor  topColor(255,255,0);
       static const QNanoColor  bottomColor(0,160,255);
-      static QNanoFont         font(g_fontFiraRegular);
+      // static QNanoFont         font(g_fontFiraRegular);
+      static QNanoFont         font(QNanoFont::DEFAULT_FONT_NORMAL);
       
       if (_pointRatios.empty()) {
         return;
@@ -310,6 +312,23 @@ namespace Dwm {
                     wpArea.plotArea().x() + day.second.x * wpArea.plotArea().width(),
                     wpArea.xaxisLabelArea().y() + 1 + (wpArea.xaxisLabelFontSize() / 4));
       }
+
+      DrawRainCloud(p, wpArea.plotArea().x(), wpArea.plotArea().y(),
+                    wpArea.plotArea().width() / 9, wpArea.plotArea().width() / 18);
+      DrawLightning(p, wpArea.plotArea().x() + wpArea.plotArea().width() / 36,
+                    wpArea.plotArea().y() + wpArea.plotArea().width() / 36,
+                    wpArea.plotArea().width() / 36,
+                    wpArea.plotArea().width() / 9);
+#if 0
+      DrawCloud(p, wpArea.plotArea().x(), wpArea.plotArea().y(),
+                wpArea.plotArea().width() / 9, wpArea.plotArea().width() / 18,
+                g_colorWhite);
+      DrawRainDrop(p, wpArea.plotArea().x() + wpArea.plotArea().width() / 18,
+                   wpArea.plotArea().y(),
+                   wpArea.plotArea().width() / 36,
+                   wpArea.plotArea().width() / 9);
+#endif
+      
       p->restore();
     }
     
