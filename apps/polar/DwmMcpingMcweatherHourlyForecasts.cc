@@ -80,39 +80,26 @@ namespace Dwm {
             _minTemperature(0), _maxTemperature(0), _minY(0), _maxY(100),
             _firstTime(0), _lastTime(0)
     {
-      static const  std::array<QNanoColor,5>  k_colors = {
-        QNanoColor(0,0,255),  // blue
-        QNanoColor(0,255,0),   // green
-        QNanoColor(255,255,0),  // yellow
-        QNanoColor(255,165,0),  // orange
-        QNanoColor(255,0,0)     // red
-      };
+      using  ColorEntry = std::pair<int,QNanoColor>;
+      
+      static const  std::array<ColorEntry,6>  k_colors = {{
+        { 0,   QNanoColor(160,0,160) },  // purple
+        { 25,  QNanoColor(0,0,255)   },  // blue
+        { 55,  QNanoColor(0,255,0)   },  // green
+        { 70,  QNanoColor(255,255,0) },  // yellow
+        { 85,  QNanoColor(255,165,0) },  // orange
+        { 100, QNanoColor(255,0,0)   }   // red
+      }};
 
-      for (size_t i = 0; i < 50; ++i) {
-        _tempColors[i] = QNanoColor::fromMix(k_colors[0], k_colors[1], i / 49.0);
-      }
-      for (size_t i = 50; i < 70; ++i) {
-        _tempColors[i] = QNanoColor::fromMix(k_colors[1], k_colors[2],
-                                             (i - 50) / 19.0);
-      }
-      for (size_t i = 70; i < 80; ++i) {
-        _tempColors[i] = QNanoColor::fromMix(k_colors[2], k_colors[3],
-                                             (i - 70) / 10.0);
-      }
-      for (size_t i = 80; i < _tempColors.size(); ++i) {
-        _tempColors[i] = QNanoColor::fromMix(k_colors[3], k_colors[4],
-                                             (i - 80) / 19.0);
-      }
-#if 0
-      size_t degsPerMix = _tempColors.size() / (k_colors.size() - 1);
-      for (size_t  col = 0; col < degsPerMix; ++col) {
-        for (size_t i = 0; i < degsPerMix; ++i) {
-          _tempColors[(col * degsPerMix) + i] =
-            QNanoColor::fromMix(k_colors[col], k_colors[col+1],
-                                (float)(i) / degsPerMix);
+      for (size_t col = 0; col < k_colors.size() - 1; ++col) {
+        for (size_t i = k_colors[col].first; i < k_colors[col+1].first; ++i) {
+          float  mix = ((i - k_colors[col].first)
+                        / (k_colors[col+1].first - (k_colors[col].first + 1.0)));
+          _tempColors[i] = QNanoColor::fromMix(k_colors[col].second,
+                                               k_colors[col+1].second,
+                                               mix);
         }
       }
-#endif
     }
 
     //------------------------------------------------------------------------
@@ -269,10 +256,6 @@ namespace Dwm {
       p->setLineWidth(1);
       p->setTextBaseline(QNanoPainter::BASELINE_MIDDLE);
       p->setTextAlign(QNanoPainter::ALIGN_CENTER);
-#if 0
-      float  fontSize = (wpArea.plotArea().width() / 80) / FIRA_FONT_RATIO;
-      font.setPixelSize(fontSize);
-#endif
       font.setPixelSize(wpArea.yaxisLabelFontSize());
       p->setFont(font);
       
@@ -280,9 +263,7 @@ namespace Dwm {
         QString  lbl = QString::fromStdString(std::to_string((int)lbly) + "\xC2\xB0");
         float    lblypos = wpArea.plotArea().y() +
           ((_maxY - lbly) / (_maxY - _minY)) * wpArea.plotArea().height();
-        QNanoColor  textColor =
-          QNanoColor::fromMix(topColor, bottomColor,
-                              (_maxY - lbly) / (_maxY - _minY));
+        QNanoColor  textColor = ColorForTemp(lbly);
         p->setFillStyle(textColor);
         p->setStrokeStyle(textColor);
         p->fillText(lbl, wpArea.yaxisLabelArea().x()
