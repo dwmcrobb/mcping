@@ -83,8 +83,8 @@ namespace Dwm {
       using  ColorEntry = std::pair<int,QNanoColor>;
       
       static const  std::array<ColorEntry,6>  k_colors = {{
-        { 0,   QNanoColor(160,0,160) },  // purple
-        { 25,  QNanoColor(0,0,255)   },  // blue
+        { 0,   QNanoColor(224,0,224) },  // purple
+        { 35,  QNanoColor(0,176,255) },  // blue
         { 55,  QNanoColor(0,255,0)   },  // green
         { 70,  QNanoColor(255,255,0) },  // yellow
         { 85,  QNanoColor(255,165,0) },  // orange
@@ -243,11 +243,12 @@ namespace Dwm {
       p->fillRect(wpArea.titleArea());
 
       p->setLineWidth(1);
+      p->setStrokeStyle(QNanoColor(128,128,128));
       p->beginPath();
       for (const auto & marker : _midnightMarkers) {
         float  markerx = wpArea.plotArea().x()
           + (marker * wpArea.plotArea().width());
-        p->moveTo(markerx, wpArea.plotArea().y() - wpArea.titleArea().height() / 2);
+        p->moveTo(markerx, wpArea.plotArea().y() - wpArea.titleArea().height());
         p->lineTo(markerx, wpArea.plotArea().y() + wpArea.plotArea().height());
       }
       p->fill();
@@ -259,7 +260,7 @@ namespace Dwm {
       font.setPixelSize(wpArea.yaxisLabelFontSize());
       p->setFont(font);
       
-      for (int lbly = _maxY; lbly >= _minY; lbly -= 5) {
+      for (int lbly = _maxY; lbly >= _minY; lbly -= 10) {
         QString  lbl = QString::fromStdString(std::to_string((int)lbly) + "\xC2\xB0");
         float    lblypos = wpArea.plotArea().y() +
           ((_maxY - lbly) / (_maxY - _minY)) * wpArea.plotArea().height();
