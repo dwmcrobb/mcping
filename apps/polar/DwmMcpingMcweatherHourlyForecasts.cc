@@ -318,6 +318,7 @@ namespace Dwm {
       font.setPixelSize(wpArea.yaxisLabelFontSize());
       p->setFont(font);
       p->setTextBaseline(QNanoPainter::BASELINE_TOP);
+      p->setTextAlign(QNanoPainter::ALIGN_CENTER);
       
       for (const auto & day : _dayData) {
         float  lblx = wpArea.plotArea().x()
