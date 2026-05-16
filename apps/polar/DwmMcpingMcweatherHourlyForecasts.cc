@@ -253,10 +253,25 @@ namespace Dwm {
         p->setStrokeStyle(ColorForTemp(cit->first));
         p->lineTo(xpos, ypos);
         p->stroke();
-        p->moveTo(xpos, ypos);
+        // p->moveTo(xpos, ypos);
         pit = cit;
       }
 
+      //  precipitation probability
+      float  rectWidth = wpArea.plotArea().width() / _precipRatios.size();
+      p->setFillStyle(QNanoColor(0,176,255,128));
+      p->beginPath();
+      for (const auto & precRatio : _precipRatios) {
+        float  rectX =
+          wpArea.plotArea().x() + precRatio.width() * wpArea.plotArea().width();
+        float  rectY = (wpArea.plotArea().y() +
+                        (precRatio.height() * wpArea.plotArea().height()));
+        float  rectHeight = (wpArea.plotArea().y()
+                             + wpArea.plotArea().height()) - rectY;
+        p->rect(rectX, rectY, rectWidth, rectHeight);
+      }
+      p->fill();
+      
       p->setLineWidth(1);
       p->setTextBaseline(QNanoPainter::BASELINE_MIDDLE);
       p->setTextAlign(QNanoPainter::ALIGN_CENTER);
@@ -315,13 +330,13 @@ namespace Dwm {
                     wpArea.xaxisLabelArea().y() + 1 + (wpArea.xaxisLabelFontSize() / 4));
       }
 
+#if 0
       DrawRainCloud(p, wpArea.plotArea().x(), wpArea.plotArea().y(),
                     wpArea.plotArea().width() / 9, wpArea.plotArea().width() / 18);
       DrawLightning(p, wpArea.plotArea().x() + wpArea.plotArea().width() / 36,
                     wpArea.plotArea().y() + wpArea.plotArea().width() / 36,
                     wpArea.plotArea().width() / 36,
                     wpArea.plotArea().width() / 9);
-#if 0
       DrawCloud(p, wpArea.plotArea().x(), wpArea.plotArea().y(),
                 wpArea.plotArea().width() / 9, wpArea.plotArea().width() / 18,
                 g_colorWhite);

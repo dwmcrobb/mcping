@@ -57,6 +57,9 @@ namespace Dwm {
     
     void DrawRainCloud(QNanoPainter *p, float xorig, float yorig, float width,
                       float height);
+
+    void DrawSun(QNanoPainter *p, float xorig, float yorig, float width,
+                 float height);
     
   }  // namespace Mcping
 
