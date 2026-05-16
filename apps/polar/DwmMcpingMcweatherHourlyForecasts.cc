@@ -262,8 +262,9 @@ namespace Dwm {
       p->setFillStyle(QNanoColor(0,176,255,128));
       p->beginPath();
       for (const auto & precRatio : _precipRatios) {
-        float  rectX =
-          wpArea.plotArea().x() + precRatio.width() * wpArea.plotArea().width();
+        float  rectX = wpArea.plotArea().x()
+          + (precRatio.width() * wpArea.plotArea().width())
+          - rectWidth / 2;
         float  rectY = (wpArea.plotArea().y() +
                         (precRatio.height() * wpArea.plotArea().height()));
         float  rectHeight = (wpArea.plotArea().y()
@@ -285,8 +286,10 @@ namespace Dwm {
         QNanoColor  textColor = ColorForTemp(lbly);
         p->setFillStyle(textColor);
         p->setStrokeStyle(textColor);
+#if 0
         p->fillText(lbl, wpArea.yaxisLabelArea().x()
                     + wpArea.yaxisLabelArea().width() / 2, lblypos);
+#endif
         p->fillText(lbl, wpArea.yaxis2LabelArea().x()
                     + wpArea.yaxis2LabelArea().width() / 2, lblypos);
         p->beginPath();
@@ -295,6 +298,21 @@ namespace Dwm {
         p->stroke();
       }
 
+      {
+        p->setFillStyle(QNanoColor(0,176,255,255));
+        p->setTextAlign(QNanoPainter::ALIGN_LEFT);
+        static const QString  lbls[3] = {
+          QString("100%"), QString("50%"), QString("0%")
+        };
+        float  offset = wpArea.yaxisLabelFontSize() * FIRA_FONT_RATIO / 3;
+        float  lblx = wpArea.yaxisLabelArea().x() + offset;
+        p->fillText(lbls[0], lblx, wpArea.plotArea().y());
+        p->fillText(lbls[1], lblx, wpArea.plotArea().y()
+                    + (wpArea.plotArea().height() / 2));
+        p->fillText(lbls[2], lblx, wpArea.plotArea().y()
+                    + wpArea.plotArea().height());
+      }
+      
       p->setFillStyle(g_colorWhite);
       font.setPixelSize(wpArea.yaxisLabelFontSize());
       p->setFont(font);
