@@ -166,6 +166,8 @@ namespace Dwm {
             float  y = (fcast.Temperature() - _minY) / tempSpan;
             y = 1 - y;
             _pointRatios.push_back({fcast.Temperature(), QSizeF(x, y)});
+            y = 1 - fcast.PrecipProbability()/100.0;
+            _precipRatios.push_back(QSizeF(x, y));
             localtime_r(&t, &tm);
             char  dayKeyBuf[9];
             strftime(dayKeyBuf, sizeof(dayKeyBuf), "%Y%m%d", &tm);

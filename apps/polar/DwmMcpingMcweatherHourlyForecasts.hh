@@ -74,6 +74,7 @@ namespace Dwm {
     private:
       std::vector<Mcweather::PeriodForecast>   _hourlyForecasts;
       std::vector<std::pair<int,QSizeF>>       _pointRatios;
+      std::vector<QSizeF>                      _precipRatios;
       std::map<std::string,DayData>            _dayData;
       std::vector<double>                      _midnightMarkers;
       float                                    _minTemperature;

@@ -37,6 +37,8 @@
 //!  @brief NOT YET DOCUMENTED
 //---------------------------------------------------------------------------
 
+#include <cmath>
+
 #include "DwmMcpingUIGlobals.hh"
 #include "DwmMcpingWeatherIcons.hh"
 
