@@ -143,6 +143,33 @@ namespace Dwm {
       return;
     }
     
+    //------------------------------------------------------------------------
+    void DrawSun(QNanoPainter *p, float xorig, float yorig, float width,
+                 float height)
+    {
+      float  size = width;
+      if (width > height) {
+        size = height;
+      }
+      p->save();
+      p->translate(xorig, yorig);
+      QNanoRadialGradient  grad(0, 0, size / 2);
+      grad.setStartColor(QNanoColor(255,255,0));
+      grad.setEndColor(QNanoColor(255,165,0));
+      
+      p->beginPath();
+      p->circle(0, 0, size / 3);
+      for (float angle = 0; angle < M_PI * 2; angle += M_PI_2 / 2) {
+        p->ellipse((size * 5) / 12.0, 0, size / 12, size / 24);
+        p->rotate(M_PI_2 / 2);
+      }
+      p->setFillStyle(grad);
+      p->fill();
+
+      p->restore();
+      
+      return;
+    }
 
   }  // namespace Mcping
 
