@@ -144,6 +144,7 @@ namespace Dwm {
           float  tempSpan = _maxY - _minY;
           
           _pointRatios.clear();
+          _precipRatios.clear();
           _dayData.clear();
           _midnightMarkers.clear();
           
