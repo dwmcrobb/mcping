@@ -53,6 +53,7 @@ namespace FMT = fmt;
 #include "DwmMcweatherWeatherdRequest.hh"
 #include "DwmMcpingUIGlobals.hh"
 #include "DwmMcpingMcweatherDailyForecasts.hh"
+#include "DwmMcpingWeatherUtils.hh"
 
 namespace Dwm {
 
@@ -143,11 +144,19 @@ namespace Dwm {
           if (y > ymax) {
             break;
           }
-          if (forecast.IsDayTime()) { p->setFillStyle(g_colorWhite); }
-          else                      { p->setFillStyle(QNanoColor(0,176,255)); }
+#if 1
+          if (forecast.IsDayTime()) {
+            p->setFillStyle(g_colorWhite);
+          }
+          else {
+            p->setFillStyle(QNanoColor(0,176,255));
+          }
+#endif
           p->fillText(title, rect.TitleRect().x(), rect.TitleRect().y(),
                       width - (leftMargin + rightMargin));
-          p->setFillStyle(g_colorGreen);
+          // p->setFillStyle(g_colorGreen);
+          p->setFillStyle(QNanoColor::fromMix(g_colorWhite, WeatherUtils::ColorForTemperature(forecast.Temperature()),
+                                                0.5));
           p->fillText(detail, rect.DetailRect().x(), rect.DetailRect().y(),
                       rect.DetailRect().width());
           y += rect.WholeRect().height();
