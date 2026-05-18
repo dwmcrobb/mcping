@@ -592,11 +592,12 @@ namespace Dwm {
       font.setPixelSize(fontSize * .75);
       p->setFont(font);
       std::string  datestr =
-        FMT::format("{} {:02d}", sg_month[tm.tm_mon % 12], tm.tm_mday);
+        FMT::format("{} {:2d}", sg_month[tm.tm_mon % 12], tm.tm_mday);
       p->save();
       p->translate(size / 2, size / 2);
-      p->rotate(-0.28 * M_PI);
+      p->rotate(-0.285 * M_PI);
       p->setFillStyle("#30FF30");
+      p->setTextAlign(QNanoPainter::QNanoPainter::ALIGN_LEFT);
       float  txtRadius = (size / 2) + (offset * 1.05);
       for (int i = 0; i < datestr.size(); ++i) {
         QString  tmpstr(datestr[i]);
